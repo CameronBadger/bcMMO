@@ -1,0 +1,155 @@
+{
+  "schema": 2,
+  "skill": "swords",
+  "display_name": "Swords",
+  "description": "Melee with a sword. Almost everything mcMMO offers here is extra damage, which is worthless against endgame gear, so this skill is rebuilt around sustain, speed of killing, and collectibles.",
+  "xp": {
+    "base": 2320,
+    "growth": 0,
+    "estimated_xp_per_hour": 5800,
+    "intended_hours_to_knee": 400,
+    "per_damage_point": 12,
+    "target_multipliers": {
+      "minecraft:zombie": 1,
+      "minecraft:skeleton": 1.1,
+      "minecraft:creeper": 1.2,
+      "minecraft:spider": 1,
+      "minecraft:enderman": 1.6,
+      "minecraft:blaze": 1.6,
+      "minecraft:wither_skeleton": 1.8,
+      "minecraft:piglin_brute": 1.8,
+      "minecraft:warden": 3,
+      "minecraft:ender_dragon": 3,
+      "minecraft:wither": 3,
+      "minecraft:villager": 0,
+      "minecraft:iron_golem": 0,
+      "minecraft:cow": 0.15,
+      "minecraft:pig": 0.15,
+      "minecraft:sheep": 0.15,
+      "minecraft:chicken": 0.15
+    },
+    "fading_sources": {
+      "_comment": "This server has mob farms, so farmed kills must stop carrying the skill.",
+      "spawner_spawned": {
+        "half_value_at_level": 100
+      },
+      "minecraft:zombie": {
+        "half_value_at_level": 300
+      }
+    },
+    "hours_mean": "total play",
+    "rate_basis": "measured",
+    "rate_note": "A fighter dealt 465 damage points per hour of total play. All of it counts when one weapon is used, rather than the half a split player earns."
+  },
+  "perks": [
+    {
+      "id": "lifesteal",
+      "name": "Lifesteal",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 15
+        },
+        "tail_per_1000_levels": 1
+      },
+      "stacking": "additive",
+      "hard_stop": {
+        "value": 50,
+        "reason": "Past this a player out-heals every source of incoming damage and simply cannot die in melee."
+      },
+      "yardstick": "effective_health",
+      "notes": "A share of the damage you deal comes back as health."
+    },
+    {
+      "id": "finisher",
+      "name": "Finisher",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 20
+        },
+        "tail_per_1000_levels": 1
+      },
+      "hard_stop": {
+        "value": 35,
+        "reason": "Above roughly a third of maximum health this stops being an execution and starts one-shotting healthy mobs."
+      },
+      "yardstick": "effective_damage_per_second",
+      "notes": "A mob below this share of its maximum health dies in one hit.",
+      "unlocked_at": 400
+    },
+    {
+      "id": "sever",
+      "name": "Sever",
+      "origin": "new",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 25
+        },
+        "tail_per_1000_levels": 2
+      },
+      "overflow": "clamp",
+      "excludes": [
+        "minecraft:creeper",
+        "minecraft:zombie",
+        "minecraft:skeleton",
+        "minecraft:wither_skeleton",
+        "minecraft:piglin"
+      ],
+      "hard_stop": {
+        "value": 100,
+        "reason": "A chance cannot exceed certainty."
+      },
+      "yardstick": "collectibles_per_hour",
+      "notes": "Chance for a mob to drop its head. The five excluded mobs already drop heads to a charged creeper, so boosting them would duplicate an existing route. Designed to sit alongside the Vanilla Tweaks mob-heads datapack: roll separately on death and spawn the head, never modify loot tables, and skip the roll if a head already dropped.",
+      "unlocked_at": 200
+    },
+    {
+      "id": "momentum",
+      "name": "Momentum",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "health_points",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 4
+        },
+        "tail_per_1000_levels": 0.2
+      },
+      "stacking": "additive",
+      "yardstick": "effective_damage_per_second",
+      "notes": "Bonus damage at a full streak of five unbroken hits, built up a fifth at a time. Taking any damage resets it to nothing.",
+      "unlocked_at": 150
+    }
+  ],
+  "active_ability": {
+    "id": "serrated_strikes",
+    "name": "Serrated Strikes",
+    "origin": "mcmmo",
+    "unlocked_at": 50,
+    "trigger": "Right-click with a sword while not looking at a block to arm it, then strike.",
+    "duration": {
+      "unit": "seconds",
+      "formula": "2 + floor(min(level, 1000) / 50)",
+      "max": 22
+    },
+    "cooldown_seconds": 240,
+    "effect": "Every hit deals 25% of its damage to all enemies within 2.5 blocks of the target. The number of extra targets is set by the sword's material, from 1 for wood to 4 for diamond.",
+    "yardstick": "peak_output_during_window"
+  },
+  "milestones": []
+}

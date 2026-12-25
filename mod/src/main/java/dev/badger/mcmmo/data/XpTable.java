@@ -1,0 +1,156 @@
+package dev.badger.mcmmo.data;
+
+import com.google.gson.JsonObject;
+
+import java.util.Map;
+
+/**
+ * How a skill earns experience, and how experience becomes a level.
+ *
+ * <p>Cost per level is {@code base * level^growth}. Growth is kept at zero across the whole set,
+ * which makes a level a direct measure of hours played: level 1000 arrives after
+ * {@code intendedHoursToKnee} hours of focused play, and the hours axis means total time in the
+ * world rather than time spent on this one skill.
+ */
+public final class XpTable {
+    public final double base;
+    public final double growth;
+    public final double estimatedXpPerHour;
+    public final int intendedHoursToKnee;
+    public final String hoursMean;
+    public final String rateBasis;
+    public final String rateNote;
+
+    /** Experience for breaking a block, keyed by block id. Empty for a combat skill. */
+    public final Map<String, Double> sources;
+
+    /** Experience per point of damage dealt. Zero for a gathering skill. */
+    public final double perDamagePoint;
+
+    /** Multiplier on combat experience, keyed by the target's entity id. */
+    public final Map<String, Double> targetMultipliers;
+
+    /**
+     * Sources whose payout fades as the skill grows, keyed by source name, holding the level at
+     * which the source is worth half. See {@link #fadeMultiplier(String, double)}.
+     */
+    public final Map<String, Double> fadingHalfLevel;
+
+    /**
+     * Conditions that pay nothing at all, whatever the level, keyed by condition name and holding
+     * the reason. These are anti-exploit rules rather than balance curves, so they never soften.
+     */
+    public final Map<String, String> deniedSources;
+
+    /** When true, a block the player placed earns nothing. */
+    public final boolean naturalBlocksOnly;
+
+    private XpTable(double base, double growth, double estimatedXpPerHour, int intendedHoursToKnee,
+                    String hoursMean, String rateBasis, String rateNote,
+                    Map<String, Double> sources, double perDamagePoint,
+                    Map<String, Double> targetMultipliers, Map<String, Double> fadingHalfLevel,
+                    Map<String, String> deniedSources, boolean naturalBlocksOnly) {
+        this.base = base;
+        this.growth = growth;
+        this.estimatedXpPerHour = estimatedXpPerHour;
+        this.intendedHoursToKnee = intendedHoursToKnee;
+        this.hoursMean = hoursMean;
+        this.rateBasis = rateBasis;
+        this.rateNote = rateNote;
+        this.sources = sources;
+        this.perDamagePoint = perDamagePoint;
+        this.targetMultipliers = targetMultipliers;
+        this.fadingHalfLevel = fadingHalfLevel;
+        this.deniedSources = deniedSources;
+        this.naturalBlocksOnly = naturalBlocksOnly;
+    }
+
+    static XpTable read(JsonObject o) {
+        return new XpTable(
+                Json.num(o, "base", 1000.0),
+                Json.num(o, "growth", 0.0),
+                Json.num(o, "estimated_xp_per_hour", 0.0),
+                (int) Json.num(o, "intended_hours_to_knee", 400),
+                Json.str(o, "hours_mean", "total play"),
+                Json.str(o, "rate_basis", "assumed"),
+                Json.str(o, "rate_note", ""),
+                Map.copyOf(Json.numberMap(o, "sources")),
+                Json.num(o, "per_damage_point", 0.0),
+                Map.copyOf(Json.numberMap(o, "target_multipliers")),
+                Map.copyOf(Json.nestedNumberMap(o, "fading_sources", "half_value_at_level")),
+                Map.copyOf(Json.stringMap(o, "denied_sources")),
+                Json.bool(o, "natural_blocks_only", false)
+        );
+    }
+
+    /** Total experience needed to reach a level from nothing. */
+    public double totalXpForLevel(int level) {
+        if (level <= 0) {
+            return 0.0;
+        }
+        if (growth == 0.0) {
+            return base * level;
+        }
+        double total = 0.0;
+        for (int l = 1; l <= level; l++) {
+            total += base * Math.pow(l, growth);
+        }
+        return total;
+    }
+
+    /** The level a total experience figure buys. There is no maximum. */
+    public int levelFor(double totalXp) {
+        if (totalXp < base) {
+            return 0;
+        }
+        if (growth == 0.0) {
+            return (int) Math.floor(totalXp / base);
+        }
+        int level = 0;
+        double spent = 0.0;
+        while (true) {
+            double next = base * Math.pow(level + 1, growth);
+            if (spent + next > totalXp) {
+                return level;
+            }
+            spent += next;
+            level++;
+        }
+    }
+
+    /** Experience still owed before the next level. */
+    public double xpIntoLevel(double totalXp) {
+        return totalXp - totalXpForLevel(levelFor(totalXp));
+    }
+
+    /** Experience the next level costs on its own. */
+    public double xpForNextLevel(double totalXp) {
+        int level = levelFor(totalXp);
+        return totalXpForLevel(level + 1) - totalXpForLevel(level);
+    }
+
+    /**
+     * How much of a fading source still counts at this level.
+     *
+     * <p>The curve is {@code 1 / (1 + level / halfLevel)}, so the source is worth exactly half at
+     * the level named in the data, a third at twice that level, and never quite nothing. Sources
+     * that are not listed never fade.
+     */
+    /** True when this condition pays nothing at all, whatever the level. */
+    public boolean isDenied(String condition) {
+        return deniedSources.containsKey(condition);
+    }
+
+    /** Why a condition is refused, for the command that explains a skill. */
+    public String denialReason(String condition) {
+        return deniedSources.getOrDefault(condition, "");
+    }
+
+    public double fadeMultiplier(String source, double level) {
+        Double halfLevel = fadingHalfLevel.get(source);
+        if (halfLevel == null || halfLevel <= 0.0) {
+            return 1.0;
+        }
+        return 1.0 / (1.0 + level / halfLevel);
+    }
+}

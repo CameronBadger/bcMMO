@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mcmmo_fabric",
+  "version": "${version}",
+  "name": "mcMMO Fabric",
+  "description": "Server-side skills and perks, rebuilt for Fabric from a single set of JSON definitions shared with the balance workbench.",
+  "authors": [
+    "Cameron Badger"
+  ],
+  "license": "GPL-3.0-only",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "dev.badger.mcmmo.McmmoFabric"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

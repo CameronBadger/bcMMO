@@ -1,0 +1,455 @@
+---
+title: mcMMO-Fabric Skill Design
+date: 2026-12-23
+author: Cameron Badger
+tags: [minecraft, fabric, mcmmo, skills, perks, balance]
+---
+
+# Skill Design
+
+The settled perk list for all twelve skills, and the rules used to choose them.
+Companion to `DESIGN.md`, which covers curves, pacing and the data format.
+
+## 1. The server this is for
+
+A long-running private server among friends. Endgame equipment is already standard,
+materials are effectively unlimited, and farms exist. **Time is the only scarce
+resource, with vanilla experience levels a distant second.**
+
+Three consequences drive every decision below:
+
+- Yield perks (double drops, extra materials, durability saved) are worthless here.
+- Damage perks are near-worthless, because existing gear already one-shots most things.
+- The real rewards are deleted chores, new verbs, and collectibles.
+
+## 2. The three rules
+
+**Rule one — no duplication.** A perk is rejected if an enchantment, a potion, or another
+weapon already does it. This killed Quiver (Infinity), Hunter's Mark (spectral arrows),
+Volley (Multishot), Piercing Draw (Piercing), Fletcher (tipped arrows), Master Angler
+(Lure), Field Repair (Mending), and the entire **Diving** skill, whose every idea was
+already Respiration, Depth Strider or Conduit Power.
+
+The rule also applies to *how a thing is obtained*, not only what it does. This is why
+Sever excludes the five mob heads a charged creeper already drops.
+
+**Rule two — hard stops are correctness, not balance.** A limit exists only where exceeding
+it makes the game misbehave. Each one carries a written reason. See section 8.
+
+**Rule three — never make it a chance when materials are free.** A percentage chance to get
+a good result is meaningless when the player can craft a thousand attempts. Where the
+reward is a crafted object, the bonus is guaranteed at a level instead. Where the reward is
+a saved consumable, an asymptotic chance is correct, because a probability genuinely cannot
+pass one hundred percent.
+
+## 3. The curve
+
+Copied from mcMMO below the knee, uncapped above it:
+
+```
+level 0 → 1000 :  straight line to the perk's full value   (identical to mcMMO)
+level 1000+    :  +5% per 1000 levels                      (mcMMO's own Mother Lode pace)
+```
+
+mcMMO's own experience rates are kept. Level 1000 is deliberately hundreds of hours.
+
+### Sources that fade, and sources that never pay
+
+Two different things used to share one field in the data. They are now kept apart, because
+they behave nothing alike.
+
+**Fading sources** pay less as the skill grows. The curve is
+
+```
+share still counted = 1 / (1 + level / half_value_at_level)
+```
+
+so a source is worth exactly half at the level named in the data, a third at twice that
+level, and never quite nothing. This is what pushes a miner off plain stone and a fighter
+off farmed zombies.
+
+**Denied sources** pay nothing at all, whatever the level. These are anti-exploit rules
+rather than balance curves: a drop chamber, a pearl in hand, a boat taking the fall, an
+almost-undamaged item repaired again. Each one carries its reason in the data.
+
+They were separated after the first pass at the mod tried to read four of these refusals
+as "halves at level 1", which is arithmetic nonsense dressed as a rule.
+
+## 4. The twelve skills
+
+Every perk below is settled. Nothing is left open.
+
+### Mining
+- **Vein Miner** — one swing takes the whole connected ore vein
+- **Ore Sense** — ore glows through stone, radius scales with level
+- **Tailings** — up to five declared spoil blocks yield nothing at all, so the pack never fills
+  with stone; off until switched on, because a voided block cannot be recovered
+- **Stone Fist** — break stone-tier blocks bare-handed, with drops, **deliberately slower
+  than a pickaxe**; the point is no tool swap and no durability while shaping a build
+- **Super Breaker** (active, mcMMO) — speed burst only, triple drops removed
+- **Blast Mining** (active, mcMMO) — eight ranks, detonate TNT at range
+
+### Woodcutting
+- **Timber Haul** — felled logs land in your pack, no dropped items to chase
+- **Forester** — a felled tree replants itself from its own saplings
+- **Leaf Blower** (mcMMO) — instant leaf breaking, unchanged
+- **Tree Feller** (active, mcMMO) — block budget scales with level instead of a flat setting
+- **Rhythm** — breaking a log grants a short Haste buff, four ranks: Haste I to IV
+
+> Rhythm's top rank is the point of it. A log is hardness 2.0, so instant breaking needs a
+> mining speed of 60. Tool base speeds are diamond 8, netherite 9. An Efficiency V diamond
+> axe reaches 34 and a netherite axe 35; Haste III takes those to 54 and 56, and only
+> Haste IV reaches 61 and 63. Haste IV cannot be obtained in vanilla, where a beacon tops
+> out at Haste II, so the last rank is a genuine new capability.
+
+### Excavation
+- **Archaeology** (mcMMO) — eight ranks, with the treasure table rewritten (section 5)
+- **Giga Drill Breaker** (active, mcMMO) — unchanged
+
+Nothing added. The treasure table is where the value is.
+
+### Herbalism
+- **Double Drops** (mcMMO) — kept, because several plants genuinely cannot be farmed
+- **Green Thumb** (mcMMO) — four ranks of auto-replanting
+- **Farmer's Diet** (mcMMO) — five ranks, food restores more hunger
+- **Green Terra** (active, mcMMO) — unchanged
+- **Row Harvest** — one break harvests a whole row of crops
+
+### Fishing
+- **Treasure Hunter** (mcMMO) — eight ranks of loot
+- **Magic Hunter** (mcMMO) — enchanted books in the pool
+- **Ice Fishing** (mcMMO) — melts a hole to fish in frozen biomes
+- **Shake** (mcMMO) — pull a held item off a mob in water
+
+Master Angler cut: it is the Lure enchantment. Angler's Pull cut: it is the grapple already
+rejected for Archery.
+
+### Swords
+- **Serrated Strikes** (active, mcMMO) — unchanged
+- **Lifesteal** — a share of damage dealt returns as health
+- **Finisher** — mobs below a health threshold die in one hit
+- **Sever** — mob heads drop far more often (details below)
+- **Momentum** — an unbroken hit streak adds a little flat sword damage; a hit taken resets it
+
+Rupture, Stab, Counter Attack, Limit Break and Riposte all dropped. Riposte died because
+swords cannot block in this version, making it secretly a shield perk.
+
+**Sever in detail.** It exists to generate collectibles, not materials, and it is designed
+around the Vanilla Tweaks mob-heads datapack.
+
+- Excluded entirely: creeper, zombie, skeleton, wither skeleton and piglin heads, all
+  already obtainable with a charged creeper.
+- Boosted: everything else in the long tail, which nobody can farm.
+- Do not modify loot tables. Roll separately on death and spawn the head, so it works with
+  or without the datapack.
+- Skip the roll if a head already dropped, or the two systems double up.
+
+### Axes
+- **Critical Strikes** (mcMMO) — to 37.5% at level 1000
+- **Greater Impact** (mcMMO) — flat 25% against unarmoured targets
+- **Disarm** — knock a held item off a **mob**, not a player; taking a bow off a skeleton or
+  a crossbow off a pillager is a real tool, and vanilla axes already disable shields
+- **Skull Splitter** (active, mcMMO) — plus a knockback shockwave on cleave
+
+Axe Mastery, Armor Impact and Limit Break dropped.
+
+### Archery
+- **Arrow Retrieval** (mcMMO) — recover spent arrows
+- **Steady Aim** — the bow reaches full draw faster; bows have no vanilla draw-speed enchantment
+- **Recall** — fired arrows return to you, tipped and spectral arrows included, which
+  Infinity cannot do
+
+No active ability, matching mcMMO. Grapple, Weak Point and Arrow Storm rejected.
+
+### Maces
+- **Crush** (mcMMO, modified) — a small **percentage** damage bonus, not a flat one
+- **Cripple** (mcMMO) — chance of slowness on hit
+- **Ground Pound** — the slam shockwave radius grows with level
+- **Safe Landing** — a mace slam cancels your own fall damage
+
+### Acrobatics
+- **Roll / Graceful Roll** (mcMMO) — chance to cancel fall damage, reaching 100% at level 1000.
+  It is **not** fall immunity: a normal Roll negates at most 7 HP, and sneaking doubles both
+  the chance and the cap, to 14 HP. Anything above that still hurts.
+- **Dodge** (mcMMO) — chance to halve an incoming hit, 0% to **20%** at level 1000, and it
+  never procs when the halved damage would still kill you
+- **Silent Step** — reduces **hearing**: sculk sensors, vibrations, footfall reactions
+- **Soft Boots** — reduces **sight**: the radius at which a mob spots you, plus no trampled crops
+- **Trailblazer** — movement speed on dirt path blocks, scaling with level
+
+Ledge Grab and Wall Kick rejected.
+
+### Alchemy
+- **Catalysis** (mcMMO) — brewing up to four times faster
+- **Concoctions** (mcMMO) — eight ranks of non-vanilla potions
+- **Longer Fuse** — potion durations beyond the vanilla maximum
+- **Stable Mixture** — splash potions lose no strength at range
+
+Batch Brewing cut: more potions is a yield perk in disguise.
+
+### Smithing
+Repair and Smithing are **merged into one skill**. Its job: everything you make, mend and
+improve. Its identity: gear you make yourself beats gear you trade for.
+
+- **Forging** — crafted equipment gains +1 to three enchantments, past their natural maximum
+- **Template Saver** — asymptotic chance to keep a smithing template on use
+- **Mending Efficiency** — each experience orb Mending consumes restores more durability
+- **Reforge** — reroll one enchantment's level at a price (details below)
+- **Disenchant** — pull one chosen enchantment onto a book, leaving the rest of the item
+- **Understanding the Art** (mcMMO Smelting) — more vanilla experience from smelting
+
+Repair Mastery, Super Repair, Arcane Forging, Scrap Collector, Fuel Efficiency and Second
+Smelt all dropped. Arcane Forging is worse than useless: even at rank 8, level 1000, it
+keeps only 60% of an item's enchantments per repair, so Mending beats it outright.
+
+**Forging in detail.** The bonus applies at the moment of crafting and cannot be retrofitted,
+which is the entire incentive. It is guaranteed, not a chance, by rule three.
+
+| Unlock | Grants |
+|---|---|
+| Level 100 | +1 Unbreaking on anything you craft |
+| Level 400 | +1 Efficiency on crafted tools |
+| Level 800 | +1 Protection on crafted armour |
+
+Only those three enchantments, and deliberately no damage ones.
+
+The Efficiency step lands on a precise and satisfying threshold. Instant-breaking stone
+needs a mining speed of 45. A diamond pickaxe with Efficiency V reaches 34 and netherite
+35; with Efficiency VI, diamond reaches exactly 45 and netherite 46. **A crafted pickaxe
+instant-breaks stone and a traded one never can.** The diamond case sits exactly on the
+line and wants testing in game.
+
+Four implementation catches:
+
+1. Vanilla anvil logic clamps every enchantment to its natural maximum, so the bonus must be
+   stored apart from the enchantment and reapplied after any anvil operation.
+2. The tooltip must read Efficiency VI, or nobody will believe it is there.
+3. It must survive Mending and repair, or the first durability tick undoes it.
+4. Existing kit gains nothing. This is correct, and worth saying before anyone asks.
+
+**Template Saver in detail.**
+
+```
+save chance = 100% × level / (level + 300)
+```
+
+Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%, and it never quite reaches
+certainty. A ceiling is wrong for an open-ended bonus and right for a probability.
+
+**Reforge in detail.** This is new work, not an mcMMO feature.
+
+1. Stand at an anvil holding an enchanted item and pick one enchantment on it.
+2. Pay experience levels, roughly three times the level being attempted, so Efficiency IV
+   to V costs fifteen.
+3. That one enchantment rerolls: it rises by one, holds, or falls by one. Nothing else on
+   the item is touched.
+4. Skill level sets the odds.
+
+| Smithing level | Rises | Holds | Falls |
+|---|---|---|---|
+| 1 | 20% | 40% | 40% |
+| 500 | 45% | 40% | 15% |
+| 1000 | 60% | 35% | 5% |
+
+It never exceeds an enchantment's natural maximum, and never destroys the enchantment. The
+worst outcome is a lost level and the experience spent. The point is the sink: it consumes
+the one currency that is still scarce, and guarantees nothing.
+
+**Disenchant** is its mirror, also costing experience levels. The grindstone cannot do this,
+because it strips everything and returns nothing.
+
+### Experience for Smithing
+
+Smithing levels from **deliberate anvil and smithing-table work**, because every one of those
+actions already costs something real.
+
+| Action | Relative value |
+|---|---|
+| Netherite upgrade | highest |
+| Applying an armour trim | high |
+| Combining two enchanted items or a book | medium |
+| Repairing on an anvil | scales with durability actually restored |
+| Smelting | low, the mcMMO Smelting source |
+
+Crafting does **not** grant experience, because infinite materials would mean crafting ten
+thousand pickaxes. Repairing an almost-undamaged item must pay almost nothing, or a single
+item becomes a repair treadmill.
+
+### Dropped skills
+
+| Skill | Reason |
+|---|---|
+| Diving | Every idea was already Respiration, Depth Strider or Conduit Power |
+| Unarmed | Reduced to two perks; Disarm moved to Axes, Stone Fist to Mining |
+| Repair | Merged into Smithing, since both lived at an anvil |
+
+## 5. The treasure table
+
+Excavation's Archaeology drops are fully configurable. The default table is mostly junk and
+should be replaced.
+
+| Tier | Contents | Odds each |
+|---|---|---|
+| Collectible | The 22 pottery sherds | ~0.05% |
+| Trophy | The 16 armour trim templates | ~0.01% |
+| Trophy | Flow and Guster sherds, Bolt trim | rarer still |
+| Trophy | Heart of the Sea | unchanged from mcMMO |
+
+- Source blocks match origin: sherds from sand and gravel, trims from soil suiting their biome.
+- A trim is a one-time unlock, because finding one allows infinite duplication with diamonds.
+- Silence, Ward and Wayfinder stay ancient-city-only if the deep dark should keep its draw.
+- Delete the junk rows entirely: sticks, feathers, gunpowder, bones, string, cobweb.
+
+This makes mcMMO's Archaeology converge on vanilla's own archaeology, which is brushing
+suspicious sand for exactly these two things.
+
+## 6. Pacing, checked
+
+`tools/check-pacing.mjs` sweeps every skill file and reports problems. Run it from the
+project root with `node tools/check-pacing.mjs`. It checks four things: whether any skill
+climbs far faster or slower than the rest, whether a perk is still near-worthless after
+250 hours, whether a skill has nothing happening in its early game, and when each hard
+stop is actually reached.
+
+Its first run found three skills with no events at all in their first hundred hours, which
+is the worst failure this design can have: on mcMMO's slow pacing the percentages are tiny
+early, so the opening hours are carried entirely by things unlocking.
+
+The fix was to let a scaling perk also carry an `unlocked_at` level, so it is an event as
+well as a curve. Every skill now has something happen inside its first sixty hours.
+
+The three pacing bands this section originally set out were replaced by the measurement
+in section 7. Every skill now reaches level 1000 at four hundred hours of focused play,
+and the differences between skills come from how much of their time players really give
+them, which is measured rather than invented. The first event in every skill falls within
+the first forty hours.
+
+One note the check raises and that is fine: most hard stops are only reached after many
+thousands of hours. They are correctness guardrails, not balance levers, so never firing
+is the expected outcome.
+
+## 7. Measured against real play
+
+The pacing above was, until now, circular. Each skill's cost per level was set equal to an
+assumed experience-per-hour multiplied by an intended time to reach level 1000, so asking
+the workbench how long level 1000 takes only returned the figure that had been typed in.
+The experience tables played no part in it.
+
+Real statistics now break that circle. Minecraft records, per player, every block broken,
+every mob killed, the damage dealt and the total time played. Those records were copied
+from the two servers into `data/measured/raw/`, and `tools/measure-rates.mjs` turns them
+into real experience-per-hour figures using the same tables the mod will use.
+
+| Skill | Assumed | Measured, 1480 hours | Ratio |
+|---|---|---|---|
+| Mining | 30,000 | 30,795 | 1.03x |
+| Excavation | 50,000 | 10,887 | 0.22x |
+| Axes | 20,000 | 3,066 | 0.15x |
+| Swords | 20,000 | 2,581 | 0.13x |
+| Smithing | 5,000 | 448 | 0.09x |
+| Woodcutting | 72,000 | 4,346 | 0.06x |
+| Herbalism | 40,000 | 734 | 0.02x |
+| Alchemy | 6,000 | 116 | 0.02x |
+| Archery | 15,000 | 157 | 0.01x |
+| Fishing | 8,000 | 5 | 0.00x |
+
+Mining landing within three percent of the assumption is luck, not vindication. The real
+finding is the definition underneath: an assumed rate is what a player earns while doing
+nothing but that skill, whereas the model treats the hours axis as total time played. A
+player spends their hours on one or two activities, so every other skill earns a fraction
+of its assumed rate. Mining matches only because this player mined almost continuously.
+
+### The decision, and what it changed
+
+**Hours mean total time played.** Every skill now reaches level 1000 at four hundred hours
+of play for someone whose main activity it is. A player who splits their time levels
+proportionally slower in everything they are not concentrating on, which is correct and is
+now visible rather than hidden.
+
+That made the rates themselves answerable. A focused rate is what a player earns per hour
+of total play while the skill is their main activity, and eight of the twelve are now
+derived from the recorded statistics rather than guessed.
+
+| Skill | Cost per level, before | After | Basis |
+|---|---|---|---|
+| Mining | 12,000 | 17,000 | measured: 725 blocks an hour at 42.5 xp each |
+| Woodcutting | 28,800 | 20,000 | measured value per log, assumed 600 logs an hour |
+| Excavation | 20,000 | 15,840 | measured: 275 blocks an hour at 39.6 xp each |
+| Herbalism | 16,000 | 15,440 | measured value per crop, assumed 1,000 an hour |
+| Swords, Axes | 10,000 | 2,320 | measured: 465 damage points an hour |
+| Archery | 7,500 | 2,720 | the same damage rate at archery's value per point |
+| Maces | 7,500 | 1,960 | the same damage rate at the mace's value per point |
+| Fishing | 4,800 | 32,000 | assumed 100 catches an hour; nobody fishes |
+| Alchemy | 3,600 | 4,800 | assumed 40 effect potions an hour |
+| Smithing | 3,000 | 2,800 | assumed 10 anvil operations an hour |
+| Acrobatics | 3,600 | 2,400 | assumed 10 health points of fall damage an hour |
+
+The combat skills moved furthest, and in the direction nobody expected: they were four
+times too expensive. A real fighter deals about 465 damage points an hour of total play,
+not the 1,667 the old rate implied.
+
+Every file now carries `rate_basis`, either `measured` or `assumed`, so the guesses stay
+visible as guesses.
+
+### Where the recorded players land
+
+`node tools/measure-rates.mjs` prints this, and the workbench draws the same players as
+dots on the pacing curve.
+
+| Player | Hours | Mining | Excav. | Axes | Swords | Wood | Smith | Herb |
+|---|---|---|---|---|---|---|---|---|
+| Player 10, Survival 1 | 1,480 | 2,682 | 1,017 | 1,956 | 1,647 | 322 | 237 | 70 |
+| Player 6, Perpetual | 152 | 217 | 71 | 180 | 199 | 34 | 72 | 22 |
+| Player 10, Perpetual | 92 | 234 | 52 | 76 | 56 | 22 | 11 | 11 |
+
+This is the shape the design wanted and never had: the veteran is deep into the tail in
+four skills and still has visible room in seven, while a hundred and fifty hours leaves a
+player in the low hundreds everywhere. Nobody is maxed, and nobody is stuck at zero.
+
+
+Three further things the measurement showed, all of which matter more than the rates:
+
+- **Farms dominate the kill counts.** One player recorded 2.8 million mob kills but dealt
+  only 653,000 points of damage, because raid and mob farms killed the rest. Experience
+  must come from damage the player actually dealt, which is what the tool measures and
+  what the data files already specify.
+- **Fishing is effectively unplayed.** Ten fish in fourteen hundred hours. A skill whose
+  whole reward is treasure, on a server where nobody fishes, is dead content before it
+  ships.
+- **Acrobatics cannot be measured this way.** The game records distance fallen but not
+  damage taken from falling, so no honest rate can be derived from these files.
+
+The weapon split is the weakest part of the measurement: recorded axe use counts chopping
+as well as fighting, so Axes is an upper bound and Swords a matching lower bound. Alchemy
+and Smithing count how often a station was opened, not how many brews or upgrades were
+finished, so both are upper bounds too.
+
+## 8. Hard stops
+
+| Perk | Stop | Reason |
+|---|---|---|
+| Dodge | Halves damage, never avoids, as mcMMO | Keeps combat real at any level |
+| Silent Step / Soft Boots | Mobs always notice within 4 blocks | Otherwise you walk through a zombie's face untouched |
+| Silent Step / Soft Boots | No effect on the Warden | The deep dark must stay frightening |
+| Trailblazer | About +50% movement | Past this the world cannot load chunks fast enough and you rubber-band |
+| Tree Feller | 400 blocks | Beyond this the server visibly stalls |
+| Vein Miner | To be set | Same stall risk as Tree Feller |
+| Reforge | An enchantment's natural maximum | Unsafe levels break balance outright |
+| Forging | +1 only, on three named enchantments | The deliberate, accepted exception to the line above |
+
+## 9. Still to check in game
+
+- Whether a diamond pickaxe at Efficiency VI, speed exactly 45, genuinely instant-breaks
+  stone or falls one point short of the check.
+- Whether Feather Falling already prevents crop trampling in this version. The number of mods
+  that exist purely to add it suggests vanilla does not, but it was not confirmed.
+- The exact detection attribute to modify for Silent Step and Soft Boots.
+- Whether Haste IV applied as a status effect reaches speed 61 in practice, or whether a
+  temporary Efficiency buff is the better mechanism, as mcMMO uses for Super Breaker.
+- Whether the vanilla item tags name swords, axes, bows and the mace in this version. The mod
+  currently decides which weapon dealt a hit by matching the item's registered name, because
+  recent versions describe a weapon with data components rather than a class per weapon.
+- How to record a placed block properly. There is no "a block was placed" event in Fabric, so
+  the mod marks the spot a player aimed a block item at, and forgets every mark on restart.
+  Until that is replaced with a mixin into placement and per-chunk storage, **natural blocks
+  only** is softer than this document asks for.

@@ -1,0 +1,58 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+    archivesName = project.archives_base_name
+}
+
+// The twelve skill files in ../data/skills are the single source of truth for both
+// this mod and the balance workbench. They are copied into the jar at build time so
+// that nothing has to be kept in step by hand.
+// Loom refuses to work in a directory whose path contains a space, and the share this
+// project lives on has one, so the Gradle project is built from a space-free copy. The skill
+// files are still read from wherever the real project is: pass -PskillDataDir=<path> to point
+// at it. A plain file copy has no trouble with spaces or with a network path.
+def skillSourceDir = providers.gradleProperty('skillDataDir')
+        .map { path -> file(path) }
+        .getOrElse(rootProject.file('../data/skills'))
+tasks.named('processResources') {
+    from(skillSourceDir) {
+        include '*.json'
+        into 'mcmmo_fabric/skills'
+    }
+
+    def modVersion = project.version
+    inputs.property 'version', modVersion
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': modVersion
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Minecraft 26.x ships Java 25 bytecode, so the toolchain is not negotiable. Naming the
+// toolchain lets Gradle find an installed JDK 25 by itself, rather than depending on
+// whichever Java happens to be on PATH.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+// CurveCheck is a runnable tool with a main method, not a JUnit suite, so there is nothing
+// here for Gradle to discover. Without this, `build` fails on an empty test run.
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+}

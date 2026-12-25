@@ -1,0 +1,86 @@
+{
+  "schema": 2,
+  "skill": "fishing",
+  "display_name": "Fishing",
+  "description": "Fishing was only ever about novelty rather than materials, so mcMMO's set survives almost untouched. Master Angler is the one cut: it is the Lure enchantment.",
+  "xp": {
+    "base": 32000,
+    "growth": 0,
+    "estimated_xp_per_hour": 80000,
+    "intended_hours_to_knee": 400,
+    "action_values": {
+      "fish_caught": 800,
+      "treasure_caught": 2000,
+      "junk_caught": 200
+    },
+    "hours_mean": "total play",
+    "rate_basis": "assumed",
+    "rate_note": "Ten fish in 1,480 recorded hours, so there is nothing to measure. A hundred catches an hour is assumed for someone actually fishing."
+  },
+  "perks": [
+    {
+      "id": "treasure_hunter",
+      "name": "Treasure Hunter",
+      "origin": "mcmmo",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        {
+          "level": 1,
+          "value": 1
+        },
+        {
+          "level": 150,
+          "value": 2
+        },
+        {
+          "level": 300,
+          "value": 3
+        },
+        {
+          "level": 450,
+          "value": 4
+        },
+        {
+          "level": 600,
+          "value": 5
+        },
+        {
+          "level": 750,
+          "value": 6
+        },
+        {
+          "level": 875,
+          "value": 7
+        },
+        {
+          "level": 1000,
+          "value": 8
+        }
+      ],
+      "yardstick": "collectibles_per_hour",
+      "notes": "mcMMO's eight ranks. The rank is which tier of the treasure pool is reachable; each treasure keeps its own odds."
+    }
+  ],
+  "active_ability": null,
+  "milestones": [
+    {
+      "level": 50,
+      "id": "ice_fishing",
+      "name": "Ice Fishing",
+      "effect": "The bobber melts a three-by-three hole in ice where it lands, so frozen biomes can be fished. Copied from mcMMO."
+    },
+    {
+      "level": 150,
+      "id": "shake",
+      "name": "Shake",
+      "effect": "Cast at a mob in water to force it to drop its held item, as though it were killed with Looting. Copied from mcMMO."
+    },
+    {
+      "level": 200,
+      "id": "magic_hunter",
+      "name": "Magic Hunter",
+      "effect": "Enchanted books enter the treasure pool. Copied from mcMMO."
+    }
+  ]
+}

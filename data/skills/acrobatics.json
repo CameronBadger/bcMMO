@@ -1,0 +1,149 @@
+{
+  "schema": 2,
+  "skill": "acrobatics",
+  "display_name": "Acrobatics",
+  "description": "Surviving falls, slipping punches and moving quietly. Copied from mcMMO almost unchanged, because mobility was never about scarcity. The only skill with no active ability.",
+  "xp": {
+    "base": 2400,
+    "growth": 0,
+    "estimated_xp_per_hour": 6000,
+    "intended_hours_to_knee": 400,
+    "action_values": {
+      "fall_damage_taken_per_hp": 600,
+      "roll_success_per_hp": 600,
+      "dodge_success_per_hp": 800
+    },
+    "denied_sources": {
+      "_comment": "mcMMO's own anti-exploit rules, kept in full. This server has farms and a drop chamber would otherwise level the skill overnight.",
+      "repeated_identical_fall": "The same fall repeated from the same place is a drop chamber, not acrobatics.",
+      "ender_pearl_held": "A pearl in hand means the fall was deliberate and free.",
+      "inside_vehicle": "A boat or minecart takes the fall, so the player risked nothing."
+    },
+    "hours_mean": "total play",
+    "rate_basis": "assumed",
+    "rate_note": "The game records distance fallen but not damage taken from it, so this cannot be measured. Ten health points of fall damage an hour in normal play is assumed."
+  },
+  "perks": [
+    {
+      "id": "roll",
+      "name": "Roll",
+      "origin": "mcmmo",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 100
+        },
+        "tail_per_1000_levels": 0
+      },
+      "overflow": "clamp",
+      "hard_stop": {
+        "value": 100,
+        "reason": "A chance cannot exceed certainty."
+      },
+      "yardstick": "effective_health",
+      "notes": "Copied exactly from mcMMO. This is NOT fall immunity: a normal Roll negates at most 7 HP of fall damage. Sneaking while falling makes it a Graceful Roll, which doubles both the chance and the cap, to 14 HP. Anything above that still hurts, which is why no tail is needed."
+    },
+    {
+      "id": "dodge",
+      "name": "Dodge",
+      "origin": "mcmmo",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 20
+        },
+        "tail_per_1000_levels": 0.5
+      },
+      "overflow": "clamp",
+      "hard_stop": {
+        "value": 40,
+        "reason": "mcMMO halves damage rather than avoiding it, which is their safest design decision. Even so, dodging more often than two hits in five makes a player effectively unkillable in melee."
+      },
+      "yardstick": "effective_health",
+      "notes": "Halves the incoming hit rather than avoiding it. It never procs when the halved damage would still be lethal."
+    },
+    {
+      "id": "silent_step",
+      "name": "Silent Step",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 60
+        },
+        "tail_per_1000_levels": 2
+      },
+      "excludes": [
+        "minecraft:warden"
+      ],
+      "hard_stop": {
+        "value": 90,
+        "reason": "Mobs must always notice you within about four blocks, or you walk through a zombie's face untouched."
+      },
+      "yardstick": "effective_health",
+      "notes": "Reduces HEARING only: sculk sensors, vibrations and mobs reacting to footfalls. The Warden is excluded deliberately, so the deep dark stays frightening.",
+      "unlocked_at": 100
+    },
+    {
+      "id": "soft_boots",
+      "name": "Soft Boots",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 40
+        },
+        "tail_per_1000_levels": 2
+      },
+      "excludes": [
+        "minecraft:warden"
+      ],
+      "hard_stop": {
+        "value": 90,
+        "reason": "Same four-block floor as Silent Step: something adjacent must always see you."
+      },
+      "yardstick": "effective_health",
+      "notes": "Reduces SIGHT only: the radius at which a mob spots you and starts pathing over. Also stops you trampling crops, which may already be a Feather Falling behaviour and needs checking in game.",
+      "unlocked_at": 250
+    },
+    {
+      "id": "trailblazer",
+      "name": "Trailblazer",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 40
+        },
+        "tail_per_1000_levels": 1
+      },
+      "applies_to": [
+        "minecraft:dirt_path"
+      ],
+      "hard_stop": {
+        "value": 50,
+        "reason": "Past about half again walking speed the world cannot load chunks fast enough and the player rubber-bands."
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Movement speed on dirt path blocks, lingering a second after leaving the path so junctions do not stutter. Gives paths a reason to exist, which no vanilla mechanic does. Not Soul Speed: different block, different world.",
+      "unlocked_at": 400
+    }
+  ],
+  "active_ability": null,
+  "milestones": []
+}

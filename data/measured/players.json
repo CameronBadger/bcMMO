@@ -1,0 +1,19 @@
+{
+  "_comment": "Labels for the recorded statistics. The real account names and UUIDs were removed on 1 January 2027, before this repository was published: the numbering is the old UUID order and nothing here identifies anybody. The statistics themselves are untouched, which is the whole point of keeping them.",
+  "_note": "A player who appears in both worlds keeps the same number in both, so cross-world comparisons still work.",
+  "player-01": "Player 1",
+  "player-02": "Player 2",
+  "player-03": "Player 3",
+  "player-04": "Player 4",
+  "player-05": "Player 5",
+  "player-06": "Player 6",
+  "player-07": "Player 7",
+  "player-08": "Player 8",
+  "player-09": "Player 9",
+  "player-10": "Player 10",
+  "player-11": "Player 11",
+  "player-12": "Player 12",
+  "player-13": "Player 13",
+  "player-14": "Player 14",
+  "player-15": "Player 15"
+}

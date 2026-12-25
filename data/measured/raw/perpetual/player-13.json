@@ -1,0 +1,12 @@
+{
+  "stats": {
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 83210,
+      "minecraft:total_world_time": 83210,
+      "minecraft:damage_taken": 10,
+      "minecraft:play_time": 83210,
+      "minecraft:time_since_death": 83210
+    }
+  },
+  "DataVersion": 5136
+}

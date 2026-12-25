@@ -1,0 +1,82 @@
+{
+  "stats": {
+    "minecraft:killed_by": {
+      "minecraft:player": 24,
+      "minecraft:vindicator": 1,
+      "minecraft:vex": 1,
+      "minecraft:zombie": 2
+    },
+    "minecraft:broken": {
+      "minecraft:diamond_sword": 1
+    },
+    "minecraft:killed": {
+      "minecraft:pillager": 7846,
+      "minecraft:evoker": 1792,
+      "minecraft:witch": 1672,
+      "minecraft:vex": 1891,
+      "minecraft:vindicator": 6596,
+      "minecraft:ravager": 1453
+    },
+    "minecraft:dropped": {
+      "minecraft:wooden_sword": 2
+    },
+    "minecraft:mined": {
+      "minecraft:soul_soil": 3
+    },
+    "minecraft:picked_up": {
+      "minecraft:diamond_axe": 1,
+      "minecraft:diamond_sword": 4,
+      "minecraft:ominous_bottle": 321,
+      "minecraft:stick": 72,
+      "minecraft:totem_of_undying": 8,
+      "minecraft:wooden_sword": 175,
+      "minecraft:saddle": 6,
+      "minecraft:diamond_helmet": 5,
+      "minecraft:sugar_cane": 3,
+      "minecraft:player_head": 7,
+      "minecraft:diamond_boots": 5,
+      "minecraft:iron_axe": 2,
+      "minecraft:redstone": 37,
+      "minecraft:oak_sapling": 1334,
+      "minecraft:diamond_chestplate": 4,
+      "minecraft:glass_bottle": 2,
+      "minecraft:white_banner": 7,
+      "minecraft:emerald": 57,
+      "minecraft:gunpowder": 65,
+      "minecraft:spider_eye": 3,
+      "minecraft:diamond_leggings": 4,
+      "minecraft:sugar": 3,
+      "minecraft:bone_meal": 8153
+    },
+    "minecraft:used": {
+      "minecraft:diamond_helmet": 4,
+      "minecraft:bone_meal": 8378,
+      "minecraft:diamond_axe": 10,
+      "minecraft:ominous_bottle": 262,
+      "minecraft:oak_sapling": 2264,
+      "minecraft:diamond_leggings": 4,
+      "minecraft:diamond_sword": 78769,
+      "minecraft:diamond_chestplate": 4,
+      "minecraft:diamond_boots": 4
+    },
+    "minecraft:custom": {
+      "minecraft:damage_resisted": 32027,
+      "minecraft:time_since_rest": 922888,
+      "minecraft:leave_game": 36,
+      "minecraft:mob_kills": 21258,
+      "minecraft:damage_taken": 149248,
+      "minecraft:boat_one_cm": 40,
+      "minecraft:play_time": 10808518,
+      "minecraft:damage_dealt": 1320,
+      "minecraft:time_since_death": 922888,
+      "minecraft:drop": 2,
+      "minecraft:inspect_hopper": 2,
+      "minecraft:fall_one_cm": 2161,
+      "minecraft:total_world_time": 10808518,
+      "minecraft:raid_trigger": 230,
+      "minecraft:deaths": 30,
+      "minecraft:raid_win": 223
+    }
+  },
+  "DataVersion": 5023
+}

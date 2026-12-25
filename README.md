@@ -1,0 +1,155 @@
+---
+title: mcMMO-Fabric
+date: 2026-12-21
+author: Cameron Badger
+tags: [minecraft, fabric, mcmmo, skills, server-side]
+---
+
+# mcMMO-Fabric
+
+A server-side skill-levelling mod for Fabric, in the spirit of mcMMO. Private server use.
+
+- **Target game version**: Minecraft 26.4
+- **Install side**: server only — vanilla clients can join unchanged
+- **Skills**: twelve — Mining, Woodcutting, Excavation, Herbalism, Fishing, Swords, Axes,
+  Archery, Maces, Acrobatics, Alchemy, Smithing
+- **Level cap**: none
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `data/skills/*.json` | The single source of truth: every curve, cost and limit |
+| `schema/skill.schema.json` | Validates those files and documents every field |
+| `tools/balance/index.html` | The tuning page — sliders, curves and the table view |
+| `tools/check-pacing.mjs` | Sweeps every skill for dead content and empty early game |
+| `tools/measure-rates.mjs` | Turns recorded play statistics into real experience rates |
+| `data/measured/raw/` | Vanilla statistics copied from the two servers |
+| `data/measured/observed.json` | What those statistics work out to, per player, per skill |
+| `docs/SKILL-DESIGN.md` | **The current reference**: every skill, perk and limit |
+| `docs/DESIGN.md` | The earlier curve and format notes, partly superseded |
+| `docs/pitch/` | The pitch document: the whole design in one PDF, and the page it is built from |
+| `tools/build-pitch.mjs` | Rebuilds that document from the data files, so no figure in it can drift |
+| `tools/build-mod.ps1` | Builds the mod: stages it off the share, compiles, copies the jar back |
+| `mod/` | The Fabric mod itself: a Gradle project that reads the same skill files |
+| `mod/src/main/java/dev/badger/mcmmo/data/` | The skill model and the curve maths, with no Minecraft code in it |
+| `mod/src/test/java/.../CurveCheck.java` | Runs that maths on any JDK and prints it for comparison |
+
+## Running the balance workbench
+
+```
+python -m http.server 8099
+```
+
+Then open `http://localhost:8099/tools/balance/`.
+
+## What an hour means
+
+```
+every skill : level 1000 at 400 hours of play, if that skill is your main activity
+a split player : levels each skill by the share of those hours it actually got
+```
+
+## The curve, in one line
+
+```
+level 0 to 1000 : straight climb to the perk's full value, exactly as mcMMO does it
+level 1000+     : a slow tail, forever, so nothing is ever capped
+```
+
+See `docs/SKILL-DESIGN.md` for the perks, the rules behind them and every hard stop.
+
+## Checking the numbers against real play
+
+```
+node tools/check-pacing.mjs     # dead content, empty early game, hard stops
+node tools/measure-rates.mjs    # real experience per hour, from recorded statistics
+```
+
+Both run from the project root. The second reads the statistics in `data/measured/raw/`
+and rewrites `data/measured/observed.json`, which the workbench draws as its
+"Measured against assumed" chart.
+
+## Rebuilding the pitch document
+
+```
+node tools/build-pitch.mjs
+```
+
+Then print `docs/pitch/mcmmo-fabric-pitch.html` to PDF with a headless browser:
+
+```
+chrome --headless --no-pdf-header-footer --print-to-pdf=docs/pitch/mcmmo-fabric-pitch.pdf http://localhost:8099/docs/pitch/mcmmo-fabric-pitch.html
+```
+
+## Building the mod
+
+The mod lives in `mod/` and is a normal Fabric Loom project. The skill files are copied
+into the jar at build time from `data/skills`, so the mod and the workbench can never
+disagree about a number.
+
+```
+powershell -ExecutionPolicy Bypass -File tools\build-mod.ps1 -Task clean,build
+```
+
+The jar lands in `mod/build/libs`.
+
+### Why a script and not just gradlew
+
+Fabric Loom refuses to work in a directory whose path contains a space, and this project
+lives on a share whose path has one (`5 - PLAY`). The script copies the Gradle project to
+a space-free folder under your user profile, builds it there, and copies the jar back. The
+skill files are **not** copied: the build reads them straight from this project through
+`-PskillDataDir`, so there is still one source of truth for every number.
+
+It also finds the installed JDK 25 and points the build at it.
+
+### What it is built against
+
+| Piece | Version | Where it came from |
+|---|---|---|
+| Minecraft | 26.4.1 | the newest stable release Fabric lists |
+| Fabric Loader | 0.20.1 | `meta.fabricmc.net` |
+| Fabric Loom | 1.20-SNAPSHOT | Fabric's own 26.4.1 example project |
+| Fabric API | 0.170.0+26.4.1 | Fabric's Maven |
+| Java | **25** | Minecraft 26.x ships Java 25 bytecode |
+
+Java 25 is not optional. Nothing in `mod/` compiles on an older JDK, because Loom has to
+read Minecraft's own class files. Yarn mappings no longer exist for 26.x, so the code is
+written against Mojang's official names, which is why the game's classes read as
+`ServerPlayer` and `Identifier` rather than their old community names.
+
+Three things this version renamed, found the hard way by compiling against it:
+
+| Was | Is now |
+|---|---|
+| `ResourceLocation` | `Identifier`, and `ResourceKey.location()` is `ResourceKey.identifier()` |
+| `source.hasPermission(2)` | `CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions())` |
+| `SharedSuggestionProvider.suggest(...)` | gone; suggestions are built with Brigadier directly |
+
+Weapons are no longer a class each, so the mod decides which skill a hit belongs to by the
+item's registered name rather than by testing for a `SwordItem`.
+
+### Checking the maths without Minecraft
+
+Nothing in `dev.badger.mcmmo.data` touches a Minecraft class, so the curve and level maths
+can be compiled and run on any recent JDK with only Gson on the classpath. `CurveCheck`
+prints the same figures the pacing sweep prints, so the two can be compared line by line.
+Every perk value it produces has been checked against `tools/check-pacing.mjs` and agrees
+to the last decimal place.
+
+## Status
+
+All twelve skills have data files and the workbench reads them. The mod now exists as a
+Fabric project that **compiles and produces a jar**: it loads those files, keeps a level per
+player, awards experience for breaking blocks and for damage dealt, and answers `/skills`.
+
+**Nothing has run inside Minecraft yet.** The jar has never been loaded by a server, so
+every behaviour in it is unproven, however well it compiles.
+
+Pacing is calibrated against about 1,750 hours of recorded play across two servers.
+Hours mean **total time played**: every skill reaches level 1000 at four hundred hours
+for a player whose main activity it is, and anything they do less of levels proportionally
+slower. Eight of the twelve rates are derived from the statistics; the other four are
+stated assumptions, marked `rate_basis: assumed` in their files. See section 7 of
+`docs/SKILL-DESIGN.md`.

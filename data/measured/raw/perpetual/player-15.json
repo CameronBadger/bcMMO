@@ -1,0 +1,20 @@
+{
+  "stats": {
+    "minecraft:picked_up": {
+      "minecraft:dirt": 3
+    },
+    "minecraft:killed_by": {
+      "minecraft:player": 1
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 178224,
+      "minecraft:total_world_time": 179998,
+      "minecraft:leave_game": 2,
+      "minecraft:damage_taken": 460,
+      "minecraft:play_time": 179998,
+      "minecraft:deaths": 1,
+      "minecraft:time_since_death": 178224
+    }
+  },
+  "DataVersion": 5023
+}

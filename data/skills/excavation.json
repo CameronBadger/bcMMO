@@ -1,0 +1,196 @@
+{
+  "schema": 2,
+  "skill": "excavation",
+  "display_name": "Excavation",
+  "description": "Digging with a shovel. Nothing was added to mcMMO here. The whole value of the skill is the treasure table, which is rewritten from junk into collectibles.",
+  "xp": {
+    "base": 15840,
+    "growth": 0,
+    "estimated_xp_per_hour": 39600,
+    "intended_hours_to_knee": 400,
+    "natural_blocks_only": true,
+    "sources": {
+      "minecraft:muddy_mangrove_roots": 90,
+      "minecraft:mud": 80,
+      "minecraft:rooted_dirt": 60,
+      "minecraft:clay": 40,
+      "minecraft:coarse_dirt": 40,
+      "minecraft:dirt": 40,
+      "minecraft:grass_block": 40,
+      "minecraft:gravel": 40,
+      "minecraft:mycelium": 40,
+      "minecraft:podzol": 40,
+      "minecraft:red_sand": 40,
+      "minecraft:sand": 40,
+      "minecraft:snow_block": 40,
+      "minecraft:soul_sand": 40,
+      "minecraft:soul_soil": 40,
+      "minecraft:snow": 20
+    },
+    "hours_mean": "total play",
+    "rate_basis": "measured",
+    "rate_note": "The same player broke 275 of these blocks per hour alongside mining, at 39.6 xp a block. Scaled to 1,000 blocks an hour focused."
+  },
+  "perks": [
+    {
+      "id": "archaeology",
+      "name": "Archaeology",
+      "origin": "mcmmo_modified",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        {
+          "level": 1,
+          "value": 1,
+          "note": "rank 1"
+        },
+        {
+          "level": 250,
+          "value": 2,
+          "note": "rank 2"
+        },
+        {
+          "level": 350,
+          "value": 3,
+          "note": "rank 3"
+        },
+        {
+          "level": 500,
+          "value": 4,
+          "note": "rank 4"
+        },
+        {
+          "level": 650,
+          "value": 5,
+          "note": "rank 5"
+        },
+        {
+          "level": 750,
+          "value": 6,
+          "note": "rank 6"
+        },
+        {
+          "level": 850,
+          "value": 7,
+          "note": "rank 7"
+        },
+        {
+          "level": 1000,
+          "value": 8,
+          "note": "rank 8, the full table"
+        }
+      ],
+      "yardstick": "collectibles_per_hour",
+      "notes": "mcMMO's eight ranks are kept exactly. The rank is which tier of the treasure table is reachable, not a percentage. Each treasure keeps its own odds."
+    }
+  ],
+  "treasure": {
+    "_comment": "Replaces mcMMO's default table. The junk rows are deleted outright: sticks, feathers, gunpowder, bones, string and cobweb are worthless on this server.",
+    "_verify": "Regenerate the sherd and trim lists from the game's item registry at build time rather than trusting these literals.",
+    "tiers": [
+      {
+        "tier": "collectible",
+        "min_rank": 3,
+        "drop_chance_each": 0.05,
+        "source_blocks": [
+          "minecraft:sand",
+          "minecraft:red_sand",
+          "minecraft:gravel"
+        ],
+        "_comment": "Sand and gravel, matching vanilla's own suspicious blocks.",
+        "items": [
+          "minecraft:angler_pottery_sherd",
+          "minecraft:archer_pottery_sherd",
+          "minecraft:arms_up_pottery_sherd",
+          "minecraft:blade_pottery_sherd",
+          "minecraft:brewer_pottery_sherd",
+          "minecraft:burn_pottery_sherd",
+          "minecraft:danger_pottery_sherd",
+          "minecraft:explorer_pottery_sherd",
+          "minecraft:friend_pottery_sherd",
+          "minecraft:heart_pottery_sherd",
+          "minecraft:heartbreak_pottery_sherd",
+          "minecraft:howl_pottery_sherd",
+          "minecraft:miner_pottery_sherd",
+          "minecraft:mourner_pottery_sherd",
+          "minecraft:plenty_pottery_sherd",
+          "minecraft:prize_pottery_sherd",
+          "minecraft:scrape_pottery_sherd",
+          "minecraft:sheaf_pottery_sherd",
+          "minecraft:shelter_pottery_sherd",
+          "minecraft:skull_pottery_sherd",
+          "minecraft:snort_pottery_sherd"
+        ]
+      },
+      {
+        "tier": "trophy",
+        "min_rank": 6,
+        "drop_chance_each": 0.01,
+        "source_blocks": [
+          "minecraft:dirt",
+          "minecraft:coarse_dirt",
+          "minecraft:podzol",
+          "minecraft:grass_block",
+          "minecraft:mycelium",
+          "minecraft:clay",
+          "minecraft:soul_sand",
+          "minecraft:soul_soil"
+        ],
+        "_comment": "Soil suiting each trim's origin biome. A trim is a one-time unlock: finding one allows infinite duplication with diamonds.",
+        "excludes": [
+          "minecraft:silence_armor_trim_smithing_template",
+          "minecraft:ward_armor_trim_smithing_template",
+          "minecraft:wayfinder_armor_trim_smithing_template"
+        ],
+        "excludes_reason": "Left ancient-city-only so the deep dark keeps its draw.",
+        "items": [
+          "minecraft:coast_armor_trim_smithing_template",
+          "minecraft:dune_armor_trim_smithing_template",
+          "minecraft:eye_armor_trim_smithing_template",
+          "minecraft:host_armor_trim_smithing_template",
+          "minecraft:raiser_armor_trim_smithing_template",
+          "minecraft:rib_armor_trim_smithing_template",
+          "minecraft:sentry_armor_trim_smithing_template",
+          "minecraft:shaper_armor_trim_smithing_template",
+          "minecraft:snout_armor_trim_smithing_template",
+          "minecraft:spire_armor_trim_smithing_template",
+          "minecraft:tide_armor_trim_smithing_template",
+          "minecraft:vex_armor_trim_smithing_template",
+          "minecraft:wild_armor_trim_smithing_template"
+        ]
+      },
+      {
+        "tier": "trophy_rare",
+        "min_rank": 8,
+        "drop_chance_each": 0.004,
+        "source_blocks": [
+          "minecraft:mud",
+          "minecraft:muddy_mangrove_roots"
+        ],
+        "items": [
+          "minecraft:flow_pottery_sherd",
+          "minecraft:guster_pottery_sherd",
+          "minecraft:bolt_armor_trim_smithing_template",
+          "minecraft:flow_armor_trim_smithing_template",
+          "minecraft:heart_of_the_sea"
+        ]
+      }
+    ]
+  },
+  "active_ability": {
+    "id": "giga_drill_breaker",
+    "name": "Giga Drill Breaker",
+    "origin": "mcmmo",
+    "unlocked_at": 50,
+    "trigger": "Right-click with a shovel while not looking at a block to arm it, then break a block.",
+    "duration": {
+      "unit": "seconds",
+      "formula": "2 + floor(min(level, 1000) / 50)",
+      "max": 22
+    },
+    "cooldown_seconds": 240,
+    "effect": "A temporary Efficiency +5 on the shovel, near-instant digging, and three treasure rolls per block instead of one.",
+    "yardstick": "peak_output_during_window"
+  },
+  "milestones": []
+}

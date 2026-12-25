@@ -1,0 +1,121 @@
+{
+  "schema": 2,
+  "skill": "alchemy",
+  "display_name": "Alchemy",
+  "description": "Brewing. One of only three skills that survives this server almost unchanged, because potions were never about materials. Batch Brewing was cut as a yield perk in disguise.",
+  "xp": {
+    "base": 4800,
+    "growth": 0,
+    "estimated_xp_per_hour": 12000,
+    "intended_hours_to_knee": 400,
+    "action_values": {
+      "brew_base_potion": 60,
+      "brew_effect_potion": 300,
+      "brew_extended": 200,
+      "brew_amplified": 400,
+      "brew_splash_or_lingering": 150,
+      "brew_non_vanilla": 800
+    },
+    "hours_mean": "total play",
+    "rate_basis": "assumed",
+    "rate_note": "Recorded brewing-stand use is too casual to calibrate on. Forty effect potions an hour is assumed for a focused brewer."
+  },
+  "perks": [
+    {
+      "id": "catalysis",
+      "name": "Catalysis",
+      "origin": "mcmmo",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 300
+        },
+        "tail_per_1000_levels": 0
+      },
+      "hard_stop": {
+        "value": 300,
+        "reason": "mcMMO's own ceiling of four times brewing speed. Faster than this and the brewing stand finishes before its animation, which looks broken."
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Brewing speed, from normal at level 0 to four times as fast at level 1000. Written as the percentage ADDED, so 300% is mcMMO's 4.0x."
+    },
+    {
+      "id": "longer_fuse",
+      "name": "Longer Fuse",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 50
+        },
+        "tail_per_1000_levels": 2
+      },
+      "hard_stop": {
+        "value": 150,
+        "reason": "Effects lasting beyond about half an hour stop being potions and become permanent attributes."
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Potion durations past the vanilla maximum. Redstone already extends them; the headroom above the cap is the new part."
+    },
+    {
+      "id": "stable_mixture",
+      "name": "Stable Mixture",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 100
+        },
+        "tail_per_1000_levels": 0
+      },
+      "hard_stop": {
+        "value": 100,
+        "reason": "Full strength at the edge of the splash is the whole effect; there is nothing beyond it."
+      },
+      "yardstick": "effective_health",
+      "notes": "How much of the normal falloff is removed from a splash potion at range. At 100% a splash potion is full strength anywhere in its radius. Nothing in vanilla does this."
+    }
+  ],
+  "active_ability": null,
+  "milestones": [
+    {
+      "level": 100,
+      "id": "concoctions_1",
+      "name": "Concoctions I",
+      "effect": "First set of brewing ingredients vanilla does not accept. mcMMO's rank 1."
+    },
+    {
+      "level": 250,
+      "id": "concoctions_3",
+      "name": "Concoctions III",
+      "effect": "mcMMO's rank 3 ingredient set."
+    },
+    {
+      "level": 500,
+      "id": "concoctions_5",
+      "name": "Concoctions V",
+      "effect": "mcMMO's rank 5 ingredient set."
+    },
+    {
+      "level": 750,
+      "id": "concoctions_7",
+      "name": "Concoctions VII",
+      "effect": "mcMMO's rank 7 ingredient set."
+    },
+    {
+      "level": 1000,
+      "id": "concoctions_8",
+      "name": "Concoctions VIII",
+      "effect": "The full non-vanilla potion list. mcMMO's rank 8."
+    }
+  ]
+}

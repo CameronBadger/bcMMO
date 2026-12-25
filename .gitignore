@@ -1,0 +1,15 @@
+# Gradle build output. The jar is rebuilt from source with tools/build-mod.ps1.
+mod/build/
+mod/.gradle/
+mod/run/
+
+# The space-free staging copy the build script makes lives outside this folder,
+# but ignore it here too in case anyone stages inside the project.
+mcmmo-fabric-build/
+
+# Editor and operating-system noise
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+desktop.ini

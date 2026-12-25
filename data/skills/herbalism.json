@@ -1,0 +1,160 @@
+{
+  "schema": 2,
+  "skill": "herbalism",
+  "display_name": "Herbalism",
+  "description": "Harvesting crops and plants. The one gathering skill that keeps its double drops, because several plants genuinely cannot be farmed.",
+  "xp": {
+    "base": 15440,
+    "growth": 0,
+    "estimated_xp_per_hour": 38600,
+    "intended_hours_to_knee": 400,
+    "natural_blocks_only": true,
+    "sources": {
+      "minecraft:wheat": 50,
+      "minecraft:carrots": 50,
+      "minecraft:potatoes": 50,
+      "minecraft:beetroots": 50,
+      "minecraft:nether_wart": 60,
+      "minecraft:cocoa": 40,
+      "minecraft:sugar_cane": 30,
+      "minecraft:bamboo": 10,
+      "minecraft:cactus": 30,
+      "minecraft:melon": 40,
+      "minecraft:pumpkin": 40,
+      "minecraft:sweet_berry_bush": 50,
+      "minecraft:glow_berries": 80,
+      "minecraft:chorus_plant": 120,
+      "minecraft:brown_mushroom": 80,
+      "minecraft:red_mushroom": 80,
+      "minecraft:vine": 10,
+      "minecraft:lily_pad": 60,
+      "minecraft:sea_pickle": 60,
+      "minecraft:short_grass": 5,
+      "minecraft:fern": 5,
+      "minecraft:dead_bush": 10,
+      "minecraft:torchflower": 400,
+      "minecraft:pitcher_plant": 400,
+      "minecraft:wither_rose": 300,
+      "minecraft:spore_blossom": 250,
+      "minecraft:glow_lichen": 120,
+      "minecraft:pink_petals": 60
+    },
+    "fading_sources": {
+      "_comment": "The farmable staples stop carrying the skill. The rare plants never fade, which is the whole point.",
+      "minecraft:wheat": {
+        "half_value_at_level": 200
+      },
+      "minecraft:sugar_cane": {
+        "half_value_at_level": 150
+      },
+      "minecraft:bamboo": {
+        "half_value_at_level": 50
+      },
+      "minecraft:short_grass": {
+        "half_value_at_level": 50
+      }
+    },
+    "hours_mean": "total play",
+    "rate_basis": "measured",
+    "rate_note": "Recorded crops are worth 38.6 xp each on average. A thousand an hour is assumed for a focused farmer, which the fading staples then pull back."
+  },
+  "perks": [
+    {
+      "id": "double_drops",
+      "name": "Double Drops",
+      "origin": "mcmmo",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 100
+        },
+        "tail_per_1000_levels": 5
+      },
+      "overflow": "cascade",
+      "stacking": "additive",
+      "yardstick": "resources_per_hour",
+      "notes": "Copied from mcMMO. Kept despite the no-yield rule because flowers, rare plants and decorative growth cannot be farmed. Past 100% the overflow cascades into triples."
+    },
+    {
+      "id": "farmers_diet",
+      "name": "Farmer's Diet",
+      "origin": "mcmmo",
+      "shape": "scalar",
+      "unit": "health_points",
+      "ranks": [
+        {
+          "level": 1,
+          "value": 1
+        },
+        {
+          "level": 200,
+          "value": 2
+        },
+        {
+          "level": 400,
+          "value": 3
+        },
+        {
+          "level": 600,
+          "value": 4
+        },
+        {
+          "level": 800,
+          "value": 5
+        }
+      ],
+      "yardstick": "effective_health",
+      "notes": "Extra hunger points restored when eating. mcMMO's five ranks, unchanged."
+    }
+  ],
+  "active_ability": {
+    "id": "green_terra",
+    "name": "Green Terra",
+    "origin": "mcmmo",
+    "unlocked_at": 50,
+    "trigger": "Right-click with a hoe while not looking at a block to arm it.",
+    "duration": {
+      "unit": "seconds",
+      "formula": "2 + floor(min(level, 1000) / 50)",
+      "max": 22
+    },
+    "cooldown_seconds": 240,
+    "effect": "Triple drops while active, and interacting with dirt or dirt path converts it to grass. Kept for its terraforming value.",
+    "yardstick": "peak_output_during_window"
+  },
+  "milestones": [
+    {
+      "level": 100,
+      "id": "green_thumb_1",
+      "name": "Green Thumb I",
+      "effect": "A harvested crop replants itself as a young plant, consuming one seed. mcMMO's rank 1."
+    },
+    {
+      "level": 300,
+      "id": "green_thumb_2",
+      "name": "Green Thumb II",
+      "effect": "Replanting becomes reliable. mcMMO's rank 2."
+    },
+    {
+      "level": 600,
+      "id": "green_thumb_3",
+      "name": "Green Thumb III",
+      "effect": "mcMMO's rank 3."
+    },
+    {
+      "level": 1000,
+      "id": "green_thumb_4",
+      "name": "Green Thumb IV",
+      "effect": "Replanting never fails. mcMMO's rank 4."
+    },
+    {
+      "level": 400,
+      "id": "row_harvest",
+      "name": "Row Harvest",
+      "effect": "Breaking one mature crop harvests the whole connected row, replanting each as it goes."
+    }
+  ]
+}

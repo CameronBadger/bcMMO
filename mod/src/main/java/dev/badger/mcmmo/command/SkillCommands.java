@@ -1,0 +1,184 @@
+package dev.badger.mcmmo.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import dev.badger.mcmmo.data.Milestone;
+import dev.badger.mcmmo.data.Perk;
+import dev.badger.mcmmo.data.SkillDefinition;
+import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.player.PlayerSkills;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * The player-facing commands.
+ *
+ * <pre>
+ *   /skills                          every skill, with its level
+ *   /skills &lt;skill&gt;                  one skill in full: perks, their current values, what is next
+ *   /skills set &lt;player&gt; &lt;skill&gt; &lt;level&gt;   operators only
+ *   /skills add &lt;player&gt; &lt;skill&gt; &lt;xp&gt;      operators only
+ * </pre>
+ */
+public final class SkillCommands {
+    private SkillCommands() {
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
+                                SkillRegistry registry) {
+        dispatcher.register(Commands.literal("skills")
+                .executes(context -> listAll(context, registry))
+                .then(Commands.literal("set")
+                        .requires(source -> CommandPermissionLevels.LEVEL_GAMEMASTERS
+                                .check(source.permissions()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("skill", StringArgumentType.word())
+                                        .suggests(skillNames(registry))
+                                        .then(Commands.argument("level",
+                                                        IntegerArgumentType.integer(0))
+                                                .executes(context ->
+                                                        setLevel(context, registry))))))
+                .then(Commands.literal("add")
+                        .requires(source -> CommandPermissionLevels.LEVEL_GAMEMASTERS
+                                .check(source.permissions()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("skill", StringArgumentType.word())
+                                        .suggests(skillNames(registry))
+                                        .then(Commands.argument("xp",
+                                                        DoubleArgumentType.doubleArg(0))
+                                                .executes(context ->
+                                                        addXp(context, registry))))))
+                .then(Commands.argument("skill", StringArgumentType.word())
+                        .suggests(skillNames(registry))
+                        .executes(context -> describe(context, registry))));
+    }
+
+    /**
+     * Suggests skill names as the player types.
+     *
+     * <p>Built straight from Brigadier rather than from a Minecraft helper, because the shared
+     * suggestion class those helpers used to live in no longer exists in this version.
+     */
+    private static SuggestionProvider<CommandSourceStack> skillNames(SkillRegistry registry) {
+        return (context, builder) -> {
+            String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
+            for (String id : registry.ids()) {
+                if (id.startsWith(typed)) {
+                    builder.suggest(id);
+                }
+            }
+            return builder.buildFuture();
+        };
+    }
+
+    private static int listAll(CommandContext<CommandSourceStack> context, SkillRegistry registry)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        context.getSource().sendSuccess(() -> Component.literal("Your skills"), false);
+
+        for (SkillDefinition skill : registry.all()) {
+            int level = PlayerSkills.level(player, skill);
+            double total = PlayerSkills.total(player, skill);
+            double into = skill.xp.xpIntoLevel(total);
+            double needed = skill.xp.xpForNextLevel(total);
+            String line = String.format(Locale.ROOT, "  %-12s %5d   %,.0f / %,.0f to next",
+                    skill.displayName, level, into, needed);
+            context.getSource().sendSuccess(() -> Component.literal(line), false);
+        }
+        return registry.all().size();
+    }
+
+    private static int describe(CommandContext<CommandSourceStack> context, SkillRegistry registry)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        String name = StringArgumentType.getString(context, "skill");
+
+        Optional<SkillDefinition> found = PlayerSkills.resolve(registry, name);
+        if (found.isEmpty()) {
+            context.getSource().sendFailure(Component.literal("No skill called '" + name + "'"));
+            return 0;
+        }
+
+        SkillDefinition skill = found.get();
+        int level = PlayerSkills.level(player, skill);
+        context.getSource().sendSuccess(
+                () -> Component.literal(skill.displayName + " \u2014 level " + level), false);
+        context.getSource().sendSuccess(() -> Component.literal("  " + skill.description), false);
+
+        for (Perk perk : skill.perks) {
+            double value = perk.valueAt(level);
+            String shown;
+            if (perk.isLocked(level)) {
+                shown = "locked until level " + perk.unlockedAt;
+            } else if (Double.isNaN(value)) {
+                shown = "on";
+            } else {
+                shown = String.format(Locale.ROOT, "%.2f %s", value, perk.unit);
+            }
+            String line = String.format(Locale.ROOT, "  %-20s %s", perk.name, shown);
+            context.getSource().sendSuccess(() -> Component.literal(line), false);
+        }
+
+        for (Milestone milestone : skill.milestonesAt(level)) {
+            context.getSource().sendSuccess(
+                    () -> Component.literal("  [unlocked] " + milestone.name()), false);
+        }
+        skill.nextMilestone(level).ifPresent(next -> context.getSource().sendSuccess(
+                () -> Component.literal("  Next: " + next.name() + " at level " + next.level()),
+                false));
+
+        return level;
+    }
+
+    private static int setLevel(CommandContext<CommandSourceStack> context, SkillRegistry registry)
+            throws CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String name = StringArgumentType.getString(context, "skill");
+        int level = IntegerArgumentType.getInteger(context, "level");
+
+        Optional<SkillDefinition> found = PlayerSkills.resolve(registry, name);
+        if (found.isEmpty()) {
+            context.getSource().sendFailure(Component.literal("No skill called '" + name + "'"));
+            return 0;
+        }
+
+        SkillDefinition skill = found.get();
+        PlayerSkills.setLevel(target, skill, level);
+        context.getSource().sendSuccess(() -> Component.literal(
+                target.getName().getString() + " is now " + skill.displayName
+                        + " level " + level), true);
+        return level;
+    }
+
+    private static int addXp(CommandContext<CommandSourceStack> context, SkillRegistry registry)
+            throws CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String name = StringArgumentType.getString(context, "skill");
+        double amount = DoubleArgumentType.getDouble(context, "xp");
+
+        Optional<SkillDefinition> found = PlayerSkills.resolve(registry, name);
+        if (found.isEmpty()) {
+            context.getSource().sendFailure(Component.literal("No skill called '" + name + "'"));
+            return 0;
+        }
+
+        SkillDefinition skill = found.get();
+        int level = PlayerSkills.award(target, skill, amount);
+        context.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "%s gained %,.0f %s experience and is now level %d",
+                target.getName().getString(), amount, skill.displayName, level)), true);
+        return level;
+    }
+}

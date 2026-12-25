@@ -1,0 +1,1131 @@
+{
+  "generated": "2027-01-01",
+  "worlds": {
+    "perpetual": [
+      {
+        "player": "Player 6",
+        "hours": 152,
+        "xp_per_hour": {
+          "mining": 24235,
+          "woodcutting": 4379,
+          "excavation": 7391,
+          "herbalism": 2225,
+          "swords": 3043,
+          "axes": 2746,
+          "archery": 64,
+          "maces": 0,
+          "fishing": 58,
+          "alchemy": 813,
+          "smithing": 1330,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 44388
+          },
+          "woodcutting": {
+            "blocks": 8274
+          },
+          "excavation": {
+            "blocks": 28638
+          },
+          "herbalism": {
+            "blocks": 11015
+          },
+          "swords": {
+            "share_of_weapon_use": 0.521,
+            "avg_multiplier": 1.05
+          },
+          "axes": {
+            "share_of_weapon_use": 0.47,
+            "avg_multiplier": 1.05
+          },
+          "archery": {
+            "share_of_weapon_use": 0.009,
+            "avg_multiplier": 1.05
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1.05
+          },
+          "damage_points": 70617,
+          "mob_kills_recorded": 39308,
+          "kills_by_hand": 39188,
+          "fishing": {
+            "fish_caught": 11
+          },
+          "alchemy": {
+            "brewing_stand_uses": 412,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 186,
+            "smithing_table_uses": 9
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 4210584
+          }
+        }
+      },
+      {
+        "player": "Player 12",
+        "hours": 150.1,
+        "xp_per_hour": {
+          "mining": 0,
+          "woodcutting": 0,
+          "excavation": 1,
+          "herbalism": 0,
+          "swords": 11,
+          "axes": 0,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 0
+          },
+          "woodcutting": {
+            "blocks": 0
+          },
+          "excavation": {
+            "blocks": 3
+          },
+          "herbalism": {
+            "blocks": 0
+          },
+          "swords": {
+            "share_of_weapon_use": 1,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 132,
+          "mob_kills_recorded": 21258,
+          "kills_by_hand": 21250,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 2161
+          }
+        }
+      },
+      {
+        "player": "Player 10",
+        "hours": 91.6,
+        "xp_per_hour": {
+          "mining": 43365,
+          "woodcutting": 4509,
+          "excavation": 8915,
+          "herbalism": 1791,
+          "swords": 1428,
+          "axes": 1927,
+          "archery": 85,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 331,
+          "smithing": 595,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 38615
+          },
+          "woodcutting": {
+            "blocks": 5182
+          },
+          "excavation": {
+            "blocks": 21949
+          },
+          "herbalism": {
+            "blocks": 4311
+          },
+          "swords": {
+            "share_of_weapon_use": 0.417,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0.562,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0.021,
+            "avg_multiplier": 1.01
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 26054,
+          "mob_kills_recorded": 21628,
+          "kills_by_hand": 21331,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 101,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 55,
+            "smithing_table_uses": 2
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 2293691
+          }
+        }
+      },
+      {
+        "player": "Player 3",
+        "hours": 24.8,
+        "xp_per_hour": {
+          "mining": 31905,
+          "woodcutting": 595,
+          "excavation": 877,
+          "herbalism": 548,
+          "swords": 946,
+          "axes": 988,
+          "archery": 61,
+          "maces": 0,
+          "fishing": 1452,
+          "alchemy": 36,
+          "smithing": 169,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 4484
+          },
+          "woodcutting": {
+            "blocks": 198
+          },
+          "excavation": {
+            "blocks": 547
+          },
+          "herbalism": {
+            "blocks": 422
+          },
+          "swords": {
+            "share_of_weapon_use": 0.476,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0.497,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0.026,
+            "avg_multiplier": 1
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 4087,
+          "mob_kills_recorded": 3692,
+          "kills_by_hand": 3627,
+          "fishing": {
+            "fish_caught": 45
+          },
+          "alchemy": {
+            "brewing_stand_uses": 3,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 6,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 536714
+          }
+        }
+      },
+      {
+        "player": "Player 11",
+        "hours": 22.2,
+        "xp_per_hour": {
+          "mining": 30163,
+          "woodcutting": 1325,
+          "excavation": 759,
+          "herbalism": 2552,
+          "swords": 93,
+          "axes": 1623,
+          "archery": 7,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 5204
+          },
+          "woodcutting": {
+            "blocks": 356
+          },
+          "excavation": {
+            "blocks": 422
+          },
+          "herbalism": {
+            "blocks": 4223
+          },
+          "swords": {
+            "share_of_weapon_use": 0.054,
+            "avg_multiplier": 0.9
+          },
+          "axes": {
+            "share_of_weapon_use": 0.942,
+            "avg_multiplier": 0.9
+          },
+          "archery": {
+            "share_of_weapon_use": 0.003,
+            "avg_multiplier": 0.9
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.9
+          },
+          "damage_points": 3558,
+          "mob_kills_recorded": 228,
+          "kills_by_hand": 218,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 1166786
+          }
+        }
+      },
+      {
+        "player": "Player 7",
+        "hours": 21.4,
+        "xp_per_hour": {
+          "mining": 33819,
+          "woodcutting": 507,
+          "excavation": 3135,
+          "herbalism": 1435,
+          "swords": 4813,
+          "axes": 2994,
+          "archery": 477,
+          "maces": 74,
+          "fishing": 0,
+          "alchemy": 701,
+          "smithing": 4559,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 9887
+          },
+          "woodcutting": {
+            "blocks": 126
+          },
+          "excavation": {
+            "blocks": 2074
+          },
+          "herbalism": {
+            "blocks": 678
+          },
+          "swords": {
+            "share_of_weapon_use": 0.58,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0.361,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0.049,
+            "avg_multiplier": 1.01
+          },
+          "maces": {
+            "share_of_weapon_use": 0.011,
+            "avg_multiplier": 1.01
+          },
+          "damage_points": 14748,
+          "mob_kills_recorded": 7949,
+          "kills_by_hand": 7917,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 50,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 48,
+            "smithing_table_uses": 8
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 1182116
+          }
+        }
+      },
+      {
+        "player": "Player 8",
+        "hours": 21.1,
+        "xp_per_hour": {
+          "mining": 60503,
+          "woodcutting": 3619,
+          "excavation": 8847,
+          "herbalism": 1952,
+          "swords": 637,
+          "axes": 1888,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 3783,
+          "alchemy": 0,
+          "smithing": 132,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 5520
+          },
+          "woodcutting": {
+            "blocks": 861
+          },
+          "excavation": {
+            "blocks": 4695
+          },
+          "herbalism": {
+            "blocks": 1217
+          },
+          "swords": {
+            "share_of_weapon_use": 0.252,
+            "avg_multiplier": 0.86
+          },
+          "axes": {
+            "share_of_weapon_use": 0.748,
+            "avg_multiplier": 0.86
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.86
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.86
+          },
+          "damage_points": 5179,
+          "mob_kills_recorded": 1359,
+          "kills_by_hand": 1191,
+          "fishing": {
+            "fish_caught": 100
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 4,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 768381
+          }
+        }
+      },
+      {
+        "player": "Player 14",
+        "hours": 9.9,
+        "xp_per_hour": {
+          "mining": 17712,
+          "woodcutting": 21708,
+          "excavation": 12572,
+          "herbalism": 755,
+          "swords": 33,
+          "axes": 1052,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 61,
+          "smithing": 71,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 848
+          },
+          "woodcutting": {
+            "blocks": 2686
+          },
+          "excavation": {
+            "blocks": 3241
+          },
+          "herbalism": {
+            "blocks": 197
+          },
+          "swords": {
+            "share_of_weapon_use": 0.03,
+            "avg_multiplier": 0.97
+          },
+          "axes": {
+            "share_of_weapon_use": 0.97,
+            "avg_multiplier": 0.97
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.97
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.97
+          },
+          "damage_points": 920,
+          "mob_kills_recorded": 51,
+          "kills_by_hand": 50,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 2,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 1,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 302367
+          }
+        }
+      },
+      {
+        "player": "Player 1",
+        "hours": 7.2,
+        "xp_per_hour": {
+          "mining": 28857,
+          "woodcutting": 4243,
+          "excavation": 3169,
+          "herbalism": 38,
+          "swords": 166,
+          "axes": 324,
+          "archery": 2,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 83,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 935
+          },
+          "woodcutting": {
+            "blocks": 341
+          },
+          "excavation": {
+            "blocks": 573
+          },
+          "herbalism": {
+            "blocks": 35
+          },
+          "swords": {
+            "share_of_weapon_use": 0.337,
+            "avg_multiplier": 0.47
+          },
+          "axes": {
+            "share_of_weapon_use": 0.659,
+            "avg_multiplier": 0.47
+          },
+          "archery": {
+            "share_of_weapon_use": 0.004,
+            "avg_multiplier": 0.47
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.47
+          },
+          "damage_points": 626,
+          "mob_kills_recorded": 53,
+          "kills_by_hand": 52,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 2,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 67664
+          }
+        }
+      },
+      {
+        "player": "Player 15",
+        "hours": 2.5,
+        "xp_per_hour": {
+          "mining": 0,
+          "woodcutting": 0,
+          "excavation": 0,
+          "herbalism": 0,
+          "swords": 0,
+          "axes": 0,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 0
+          },
+          "woodcutting": {
+            "blocks": 0
+          },
+          "excavation": {
+            "blocks": 0
+          },
+          "herbalism": {
+            "blocks": 0
+          },
+          "swords": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 0,
+          "mob_kills_recorded": 0,
+          "kills_by_hand": 0,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 0
+          }
+        }
+      },
+      {
+        "player": "Player 4",
+        "hours": 2.2,
+        "xp_per_hour": {
+          "mining": 90423,
+          "woodcutting": 1023,
+          "excavation": 553,
+          "herbalism": 247,
+          "swords": 1091,
+          "axes": 652,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 607
+          },
+          "woodcutting": {
+            "blocks": 27
+          },
+          "excavation": {
+            "blocks": 30
+          },
+          "herbalism": {
+            "blocks": 17
+          },
+          "swords": {
+            "share_of_weapon_use": 0.626,
+            "avg_multiplier": 0.43
+          },
+          "axes": {
+            "share_of_weapon_use": 0.374,
+            "avg_multiplier": 0.43
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.43
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.43
+          },
+          "damage_points": 734,
+          "mob_kills_recorded": 66,
+          "kills_by_hand": 66,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 133088
+          }
+        }
+      },
+      {
+        "player": "Player 9",
+        "hours": 2,
+        "xp_per_hour": {
+          "mining": 99209,
+          "woodcutting": 1534,
+          "excavation": 822,
+          "herbalism": 281,
+          "swords": 682,
+          "axes": 5078,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 487
+          },
+          "woodcutting": {
+            "blocks": 34
+          },
+          "excavation": {
+            "blocks": 41
+          },
+          "herbalism": {
+            "blocks": 13
+          },
+          "swords": {
+            "share_of_weapon_use": 0.118,
+            "avg_multiplier": 0.72
+          },
+          "axes": {
+            "share_of_weapon_use": 0.882,
+            "avg_multiplier": 0.72
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.72
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 0.72
+          },
+          "damage_points": 1331,
+          "mob_kills_recorded": 81,
+          "kills_by_hand": 80,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 104779
+          }
+        }
+      },
+      {
+        "player": "Player 2",
+        "hours": 1.7,
+        "xp_per_hour": {
+          "mining": 0,
+          "woodcutting": 0,
+          "excavation": 0,
+          "herbalism": 0,
+          "swords": 0,
+          "axes": 0,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 0
+          },
+          "woodcutting": {
+            "blocks": 0
+          },
+          "excavation": {
+            "blocks": 0
+          },
+          "herbalism": {
+            "blocks": 0
+          },
+          "swords": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 0,
+          "mob_kills_recorded": 0,
+          "kills_by_hand": 0,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 0
+          }
+        }
+      },
+      {
+        "player": "Player 13",
+        "hours": 1.2,
+        "xp_per_hour": {
+          "mining": 0,
+          "woodcutting": 0,
+          "excavation": 0,
+          "herbalism": 0,
+          "swords": 0,
+          "axes": 0,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 0
+          },
+          "woodcutting": {
+            "blocks": 0
+          },
+          "excavation": {
+            "blocks": 0
+          },
+          "herbalism": {
+            "blocks": 0
+          },
+          "swords": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 0,
+          "mob_kills_recorded": 0,
+          "kills_by_hand": 0,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 0
+          }
+        }
+      }
+    ],
+    "survival1": [
+      {
+        "player": "Player 10",
+        "hours": 1480.4,
+        "xp_per_hour": {
+          "mining": 30795,
+          "woodcutting": 4119,
+          "excavation": 10887,
+          "herbalism": 734,
+          "swords": 2581,
+          "axes": 3066,
+          "archery": 157,
+          "maces": 0,
+          "fishing": 5,
+          "alchemy": 116,
+          "smithing": 448,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 1073746
+          },
+          "woodcutting": {
+            "blocks": 76799
+          },
+          "excavation": {
+            "blocks": 406994
+          },
+          "herbalism": {
+            "blocks": 27495
+          },
+          "swords": {
+            "share_of_weapon_use": 0.446,
+            "avg_multiplier": 1.09
+          },
+          "axes": {
+            "share_of_weapon_use": 0.53,
+            "avg_multiplier": 1.09
+          },
+          "archery": {
+            "share_of_weapon_use": 0.023,
+            "avg_multiplier": 1.09
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1.09
+          },
+          "damage_points": 653198,
+          "mob_kills_recorded": 2816327,
+          "kills_by_hand": 349748,
+          "fishing": {
+            "fish_caught": 10
+          },
+          "alchemy": {
+            "brewing_stand_uses": 570,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 479,
+            "smithing_table_uses": 41
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 19077629
+          }
+        }
+      },
+      {
+        "player": "Player 5",
+        "hours": 24.9,
+        "xp_per_hour": {
+          "mining": 0,
+          "woodcutting": 7,
+          "excavation": 0,
+          "herbalism": 0,
+          "swords": 0,
+          "axes": 0,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 0
+          },
+          "woodcutting": {
+            "blocks": 2
+          },
+          "excavation": {
+            "blocks": 0
+          },
+          "herbalism": {
+            "blocks": 0
+          },
+          "swords": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 1,
+          "mob_kills_recorded": 0,
+          "kills_by_hand": 0,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 21472
+          }
+        }
+      },
+      {
+        "player": "Player 12",
+        "hours": 2.3,
+        "xp_per_hour": {
+          "mining": 0,
+          "woodcutting": 0,
+          "excavation": 0,
+          "herbalism": 0,
+          "swords": 0,
+          "axes": 0,
+          "archery": 0,
+          "maces": 0,
+          "fishing": 0,
+          "alchemy": 0,
+          "smithing": 0,
+          "acrobatics": 0
+        },
+        "evidence": {
+          "mining": {
+            "blocks": 0
+          },
+          "woodcutting": {
+            "blocks": 0
+          },
+          "excavation": {
+            "blocks": 0
+          },
+          "herbalism": {
+            "blocks": 0
+          },
+          "swords": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "axes": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "archery": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "maces": {
+            "share_of_weapon_use": 0,
+            "avg_multiplier": 1
+          },
+          "damage_points": 0,
+          "mob_kills_recorded": 0,
+          "kills_by_hand": 0,
+          "fishing": {
+            "fish_caught": 0
+          },
+          "alchemy": {
+            "brewing_stand_uses": 0,
+            "note": "An interaction is not a finished brew, so this is an upper bound."
+          },
+          "smithing": {
+            "anvil_uses": 0,
+            "smithing_table_uses": 0
+          },
+          "acrobatics": {
+            "note": "Not recorded by the game in a usable form; left unmeasured.",
+            "fall_cm": 0
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "schema": 2,
+  "skill": "woodcutting",
+  "display_name": "Woodcutting",
+  "description": "Felling trees with an axe. The only skill whose ability breaks hundreds of blocks at once, so its limits matter more than its bonuses.",
+  "xp": {
+    "base": 20000,
+    "growth": 0,
+    "estimated_xp_per_hour": 50000,
+    "intended_hours_to_knee": 400,
+    "natural_blocks_only": true,
+    "sources": {
+      "minecraft:oak_log": 70,
+      "minecraft:spruce_log": 80,
+      "minecraft:birch_log": 90,
+      "minecraft:jungle_log": 100,
+      "minecraft:acacia_log": 90,
+      "minecraft:dark_oak_log": 90,
+      "minecraft:cherry_log": 105,
+      "minecraft:mangrove_log": 95,
+      "minecraft:pale_oak_log": 130,
+      "minecraft:crimson_stem": 35,
+      "minecraft:warped_stem": 35,
+      "minecraft:shroomlight": 100,
+      "minecraft:mushroom_stem": 80,
+      "minecraft:red_mushroom_block": 70,
+      "minecraft:brown_mushroom_block": 70,
+      "minecraft:mangrove_roots": 10
+    },
+    "hours_mean": "total play",
+    "rate_basis": "measured",
+    "rate_note": "Recorded logs are worth 83.6 xp each on average. Nobody on the server mains woodcutting, so 600 logs an hour is assumed for a player who does."
+  },
+  "perks": [
+    {
+      "id": "rhythm",
+      "name": "Rhythm",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "levels",
+      "ranks": [
+        {
+          "level": 100,
+          "value": 1,
+          "note": "Haste I"
+        },
+        {
+          "level": 300,
+          "value": 2,
+          "note": "Haste II"
+        },
+        {
+          "level": 600,
+          "value": 3,
+          "note": "Haste III"
+        },
+        {
+          "level": 1000,
+          "value": 4,
+          "note": "Haste IV: the point of the perk"
+        }
+      ],
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Breaking a log grants a short Haste buff, refreshed on each log. A log is hardness 2.0, so instant breaking needs a mining speed of 60. An Efficiency V diamond axe reaches 34 and netherite 35; Haste III takes those to 54 and 56, and only Haste IV reaches 61 and 63. Haste IV cannot be obtained in vanilla."
+    }
+  ],
+  "active_ability": {
+    "id": "tree_feller",
+    "name": "Tree Feller",
+    "origin": "mcmmo_modified",
+    "unlocked_at": 50,
+    "trigger": "Right-click with an axe while not looking at a block to arm it, then break a log.",
+    "duration": {
+      "unit": "seconds",
+      "formula": "2 + floor(min(level, 1000) / 50)",
+      "max": 22
+    },
+    "cooldown_seconds": 300,
+    "effect": "Fells a connected tree in one swing. The axe takes durability damage in proportion to the blocks felled.",
+    "block_budget": {
+      "unit": "blocks",
+      "_comment": "mcMMO uses a flat 1000 from config. Scaling it with level is the one place this mod improves on them.",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 150
+        },
+        "tail_per_1000_levels": 25,
+        "floor": 20
+      },
+      "hard_stop": {
+        "value": 400,
+        "reason": "Beyond this the server visibly stalls while resolving the break."
+      }
+    },
+    "yardstick": "peak_output_during_window"
+  },
+  "milestones": [
+    {
+      "level": 100,
+      "id": "forester",
+      "name": "Forester",
+      "effect": "A felled tree replants itself from its own saplings."
+    },
+    {
+      "level": 150,
+      "id": "leaf_blower",
+      "name": "Leaf Blower",
+      "effect": "Leaves and other non-wood tree parts break instantly while holding an axe. No experience is granted for them. Copied unchanged from mcMMO."
+    },
+    {
+      "level": 300,
+      "id": "timber_haul",
+      "name": "Timber Haul",
+      "effect": "Felled logs go straight to your pack, with no dropped items to chase and no entity load on the server."
+    }
+  ]
+}

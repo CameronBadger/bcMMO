@@ -1,0 +1,144 @@
+{
+  "schema": 2,
+  "skill": "smithing",
+  "display_name": "Smithing",
+  "description": "Repair and Smithing merged into one skill. Its job: everything you make, mend and improve. Its identity: gear you make yourself beats gear you trade for.",
+  "xp": {
+    "base": 2800,
+    "growth": 0,
+    "estimated_xp_per_hour": 7000,
+    "intended_hours_to_knee": 400,
+    "action_values": {
+      "netherite_upgrade": 8000,
+      "apply_armour_trim": 3000,
+      "combine_enchanted_items": 900,
+      "apply_enchanted_book": 700,
+      "anvil_repair_per_durability_point": 1.2,
+      "smelt_one_item": 10,
+      "craft_anything": 0
+    },
+    "fading_sources": {
+      "_comment": "Smelting stops carrying the skill on its own, pushing players toward deliberate anvil and smithing-table work.",
+      "smelt_one_item": {
+        "half_value_at_level": 200
+      }
+    },
+    "denied_sources": {
+      "_comment": "Payment follows durability actually restored, not the number of repair actions.",
+      "repeated_trivial_repair": "Repairing an almost-undamaged item is a treadmill; payment follows durability actually restored."
+    },
+    "hours_mean": "total play",
+    "rate_basis": "assumed",
+    "rate_note": "Recorded anvil use runs at three operations an hour. Ten an hour is assumed for a player deliberately smithing."
+  },
+  "perks": [
+    {
+      "id": "mending_efficiency",
+      "name": "Mending Efficiency",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "percent_of_vanilla",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 100
+        },
+        "tail_per_1000_levels": 5
+      },
+      "hard_stop": {
+        "value": 300,
+        "reason": "Four times the durability per orb makes experience effectively free for repair, which removes the only economy this server has left."
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Each experience orb that Mending consumes restores more durability. This matters precisely because vanilla experience is the one thing still scarce here."
+    },
+    {
+      "id": "template_saver",
+      "name": "Template Saver",
+      "origin": "new",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "asymptotic": {
+        "shape": "asymptotic",
+        "half_point": 300
+      },
+      "overflow": "clamp",
+      "hard_stop": {
+        "value": 100,
+        "reason": "A chance cannot exceed certainty."
+      },
+      "yardstick": "collectibles_per_hour",
+      "notes": "Chance to keep a smithing template when it is consumed. The asymptotic curve is correct here and nowhere else in this mod: a probability genuinely cannot pass 100%, so approaching it forever is the right shape. Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%."
+    },
+    {
+      "id": "reforge",
+      "name": "Reforge",
+      "origin": "new",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 60
+        },
+        "tail_per_1000_levels": 1
+      },
+      "overflow": "clamp",
+      "hard_stop": {
+        "value": 85,
+        "reason": "Reforge must stay a gamble. Near-certain success turns it into a button that maxes every enchantment given enough time."
+      },
+      "yardstick": "collectibles_per_hour",
+      "notes": "At an anvil, pick ONE enchantment and pay experience levels, roughly three times the level being attempted, so Efficiency IV to V costs fifteen. That enchantment then rises by one, holds, or falls by one, and nothing else on the item is touched. The number here is the chance it rises; the chance it falls runs from 40% down to 5% across the same range. It never exceeds an enchantment's natural maximum and never destroys it.",
+      "reforge_fall_chance": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 5
+        },
+        "tail_per_1000_levels": 0
+      }
+    }
+  ],
+  "active_ability": null,
+  "milestones": [
+    {
+      "level": 100,
+      "id": "forging_unbreaking",
+      "name": "Forging: Unbreaking",
+      "effect": "Anything you craft yourself gains +1 Unbreaking, past its natural maximum."
+    },
+    {
+      "level": 200,
+      "id": "disenchant",
+      "name": "Disenchant",
+      "effect": "Pull one chosen enchantment off an item onto a book for a price in experience levels, leaving the rest of the item intact. The grindstone strips everything and returns nothing."
+    },
+    {
+      "level": 400,
+      "id": "forging_efficiency",
+      "name": "Forging: Efficiency",
+      "effect": "Crafted tools gain +1 Efficiency. Instant-breaking stone needs a mining speed of 45: a diamond pickaxe at Efficiency V reaches 34 and netherite 35, but at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe instant-breaks stone and a traded one never can."
+    },
+    {
+      "level": 600,
+      "id": "understanding_the_art",
+      "name": "Understanding the Art",
+      "effect": "Smelting yields considerably more vanilla experience. mcMMO's Smelting sub-skill, kept because experience is scarce here."
+    },
+    {
+      "level": 800,
+      "id": "forging_protection",
+      "name": "Forging: Protection",
+      "effect": "Crafted armour gains +1 Protection, past its natural maximum."
+    }
+  ],
+  "implementation_notes": [
+    "Vanilla anvil logic clamps every enchantment to its natural maximum, so the Forging bonus must be stored apart from the enchantment and reapplied after any anvil operation.",
+    "The tooltip must read Efficiency VI, or nobody will believe it is there.",
+    "The bonus must survive Mending and repair, or the first durability tick undoes it.",
+    "Forging applies at the moment of crafting and cannot be retrofitted. Existing kit gains nothing, which is the entire incentive."
+  ]
+}

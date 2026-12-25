@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cairn.local/mcmmo-fabric/skill.schema.json",
+  "title": "mcMMO-Fabric skill definition",
+  "type": "object",
+  "required": [
+    "schema",
+    "skill",
+    "display_name",
+    "xp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "skill": {
+      "type": "string",
+      "pattern": "^[a-z_]+$"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "xp": {
+      "type": "object",
+      "required": [
+        "base",
+        "growth"
+      ],
+      "properties": {
+        "base": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Experience per level. Derived from estimated_xp_per_hour x intended_hours_to_knee / knee level."
+        },
+        "growth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Cost per level is base x level^growth. Kept at 0: levels are then a direct measure of hours played."
+        },
+        "estimated_xp_per_hour": {
+          "type": "number",
+          "description": "Experience a player earns per hour of TOTAL play while this skill is their main activity. Cost per level is this times intended_hours_to_knee, divided by 1000."
+        },
+        "intended_hours_to_knee": {
+          "type": "number",
+          "description": "How long level 1000 is meant to take. mcMMO's own pacing is deliberately hundreds of hours."
+        },
+        "natural_blocks_only": {
+          "type": "boolean",
+          "description": "Refuse experience for blocks a player placed."
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "per_damage_point": {
+          "type": "number"
+        },
+        "target_multipliers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "action_values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "For skills levelled by deliberate actions rather than blocks."
+        },
+        "fading_sources": {
+          "type": "object",
+          "description": "Sources whose payout halves as the skill grows, pushing players toward richer content.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "half_value_at_level": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "denied_sources": {
+          "type": "object",
+          "description": "Conditions under which an action pays nothing at all, whatever the level. These are anti-exploit rules, not balance curves: a condition listed here is refused outright.",
+          "additionalProperties": {
+            "type": "string",
+            "description": "Why the condition is refused."
+          }
+        },
+        "_comment": {
+          "type": "string"
+        },
+        "hours_mean": {
+          "enum": [
+            "total play"
+          ],
+          "description": "What the hours axis counts. Always total time played: a skill levels from the share of those hours a player gives it."
+        },
+        "rate_basis": {
+          "enum": [
+            "measured",
+            "assumed"
+          ],
+          "description": "Whether estimated_xp_per_hour comes from recorded play in data/measured, or from a stated assumption because nobody on the server does this."
+        },
+        "rate_note": {
+          "type": "string",
+          "description": "Where the rate came from, in one or two sentences."
+        }
+      }
+    },
+    "treasure": {
+      "type": "object",
+      "description": "Only Excavation uses this. Replaces mcMMO's default Archaeology table with collectibles rather than junk.",
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "_verify": {
+          "type": "string"
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tier",
+              "items"
+            ],
+            "properties": {
+              "tier": {
+                "type": "string"
+              },
+              "min_rank": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "drop_chance_each": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "source_blocks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "excludes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "excludes_reason": {
+                "type": "string"
+              },
+              "_comment": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "implementation_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Things that will bite when this skill is built, written down where the builder will see them."
+    },
+    "perks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/perk"
+      }
+    },
+    "active_ability": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/ability"
+        }
+      ]
+    },
+    "milestones": {
+      "type": "array",
+      "description": "Flat capabilities granted at a fixed level. These do not scale and must not pretend to.",
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "id",
+          "name",
+          "effect"
+        ],
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "curve": {
+      "type": "object",
+      "description": "Linear to the knee, then a slow tail forever. value(L) = knee.value x L / knee.level below the knee; above it, knee.value plus tail_per_1000_levels for every 1000 levels past the knee. There is no maximum level and no ceiling.",
+      "required": [
+        "shape",
+        "knee"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "const": "linear_then_tail"
+        },
+        "knee": {
+          "type": "object",
+          "required": [
+            "level",
+            "value"
+          ],
+          "description": "Where the straight climb ends. mcMMO uses level 1000 for everything.",
+          "properties": {
+            "level": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "value": {
+              "type": "number"
+            }
+          }
+        },
+        "tail_per_1000_levels": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Added for every 1000 levels past the knee. 5 matches mcMMO's own Mother Lode pace."
+        },
+        "floor": {
+          "type": "number",
+          "description": "Minimum value once the perk is unlocked, for counts that are meaningless below 1."
+        }
+      }
+    },
+    "asymptotic_curve": {
+      "type": "object",
+      "description": "value(L) = 100 x L / (L + half_point). Correct only for probabilities, which cannot pass 100% anyway.",
+      "required": [
+        "shape",
+        "half_point"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "const": "asymptotic"
+        },
+        "half_point": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The level at which the chance is exactly 50%."
+        }
+      }
+    },
+    "ranks": {
+      "type": "array",
+      "description": "A stepped perk. Each entry is a level and the value from that level on.",
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "value"
+        ],
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "value": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hard_stop": {
+      "type": "object",
+      "description": "A correctness limit, not a balance opinion. Required wherever exceeding a value makes the game misbehave rather than merely strong.",
+      "required": [
+        "value",
+        "reason"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10
+        }
+      }
+    },
+    "yardstick": {
+      "enum": [
+        "resources_per_hour",
+        "collectibles_per_hour",
+        "effective_damage_per_second",
+        "effective_health",
+        "minutes_saved_per_hour",
+        "peak_output_during_window"
+      ],
+      "description": "The common unit this perk is converted into so it can be compared against perks from other skills."
+    },
+    "perk": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "shape",
+        "unit",
+        "yardstick"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "mcmmo",
+            "mcmmo_modified",
+            "new"
+          ],
+          "description": "Where the perk came from, so mcMMO's own tuning can be told apart from new work."
+        },
+        "shape": {
+          "enum": [
+            "chance",
+            "scalar",
+            "count",
+            "radius",
+            "thrift",
+            "window",
+            "unlock"
+          ]
+        },
+        "unlocked_at": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The level this perk starts working at. A scaling perk with an unlock level is an event as well as a curve, which is how a skill gets something to happen in its first hundred hours."
+        },
+        "unit": {
+          "enum": [
+            "percent_chance",
+            "percent_of_vanilla",
+            "health_points",
+            "seconds",
+            "ticks",
+            "blocks",
+            "levels"
+          ]
+        },
+        "curve": {
+          "$ref": "#/$defs/curve"
+        },
+        "asymptotic": {
+          "$ref": "#/$defs/asymptotic_curve"
+        },
+        "ranks": {
+          "$ref": "#/$defs/ranks"
+        },
+        "overflow": {
+          "enum": [
+            "cascade",
+            "clamp"
+          ],
+          "description": "cascade: value past 100% becomes a guaranteed result plus a chance at the next one. clamp: the value simply stops."
+        },
+        "stacking": {
+          "enum": [
+            "additive",
+            "multiplicative"
+          ]
+        },
+        "applies_to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Targets this perk must not affect, usually because vanilla already provides the thing another way."
+        },
+        "hard_stop": {
+          "$ref": "#/$defs/hard_stop"
+        },
+        "yardstick": {
+          "$ref": "#/$defs/yardstick"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "ability": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "unlocked_at",
+        "duration",
+        "cooldown_seconds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "mcmmo",
+            "mcmmo_modified",
+            "new"
+          ]
+        },
+        "unlocked_at": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "object",
+          "required": [
+            "unit"
+          ],
+          "properties": {
+            "unit": {
+              "enum": [
+                "seconds",
+                "ticks"
+              ]
+            },
+            "formula": {
+              "type": "string",
+              "description": "mcMMO's own: 2 + floor(min(level, 1000) / 50) seconds."
+            },
+            "max": {
+              "type": "number"
+            }
+          }
+        },
+        "cooldown_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "effect": {
+          "type": "string"
+        },
+        "block_budget": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "const": "blocks"
+            },
+            "curve": {
+              "$ref": "#/$defs/curve"
+            },
+            "hard_stop": {
+              "$ref": "#/$defs/hard_stop"
+            },
+            "_comment": {
+              "type": "string"
+            }
+          }
+        },
+        "yardstick": {
+          "$ref": "#/$defs/yardstick"
+        }
+      }
+    }
+  }
+}

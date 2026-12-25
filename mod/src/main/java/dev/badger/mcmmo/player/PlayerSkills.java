@@ -1,0 +1,110 @@
+package dev.badger.mcmmo.player;
+
+import dev.badger.mcmmo.data.Milestone;
+import dev.badger.mcmmo.data.SkillDefinition;
+import dev.badger.mcmmo.data.SkillRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Optional;
+
+/**
+ * Reads and writes a player's skills, and tells them when something changes.
+ *
+ * <p>State rides on Fabric's attachment API, so it saves with the player file and survives death
+ * without a mixin anywhere.
+ */
+public final class PlayerSkills {
+    public static final Identifier ATTACHMENT_ID =
+            Identifier.fromNamespaceAndPath("mcmmo_fabric", "skills");
+
+    private static AttachmentType<SkillState> attachment;
+
+    private PlayerSkills() {
+    }
+
+    public static void register() {
+        attachment = AttachmentRegistry.create(ATTACHMENT_ID, builder -> builder
+                .persistent(SkillState.CODEC)
+                .copyOnDeath()
+                .initializer(SkillState::empty));
+    }
+
+    private static AttachmentType<SkillState> attachment() {
+        if (attachment == null) {
+            throw new IllegalStateException("PlayerSkills.register() has not run yet");
+        }
+        return attachment;
+    }
+
+    public static SkillState of(ServerPlayer player) {
+        return player.getAttachedOrCreate(attachment());
+    }
+
+    private static void store(ServerPlayer player, SkillState state) {
+        player.setAttached(attachment(), state);
+    }
+
+    public static int level(ServerPlayer player, SkillDefinition skill) {
+        return skill.xp.levelFor(of(player).total(skill.id));
+    }
+
+    public static double total(ServerPlayer player, SkillDefinition skill) {
+        return of(player).total(skill.id);
+    }
+
+    /**
+     * Awards experience, saves it, and announces any level crossed.
+     *
+     * @return the level after the award
+     */
+    public static int award(ServerPlayer player, SkillDefinition skill, double amount) {
+        if (amount <= 0.0) {
+            return level(player, skill);
+        }
+
+        SkillState state = of(player);
+        int before = skill.xp.levelFor(state.total(skill.id));
+        double after = state.add(skill.id, amount);
+        store(player, state);
+
+        int now = skill.xp.levelFor(after);
+        if (now > before) {
+            announce(player, skill, before, now);
+        }
+        return now;
+    }
+
+    public static void setLevel(ServerPlayer player, SkillDefinition skill, int level) {
+        SkillState state = of(player);
+        state.set(skill.id, skill.xp.totalXpForLevel(level));
+        store(player, state);
+    }
+
+    private static void announce(ServerPlayer player, SkillDefinition skill, int before, int now) {
+        int gained = now - before;
+        String headline = gained == 1
+                ? skill.displayName + " is now level " + now
+                : skill.displayName + " is now level " + now + " (up " + gained + ")";
+        player.sendSystemMessage(Component.literal(headline));
+
+        for (Milestone milestone : skill.milestones) {
+            if (milestone.level() > before && milestone.level() <= now) {
+                player.sendSystemMessage(Component.literal(
+                        "Unlocked: " + milestone.name() + " \u2014 " + milestone.effect()));
+            }
+        }
+    }
+
+    /** The skill a name refers to, accepting either the id or the display name. */
+    public static Optional<SkillDefinition> resolve(SkillRegistry registry, String name) {
+        String wanted = name.toLowerCase(java.util.Locale.ROOT);
+        return registry.all().stream()
+                .filter(s -> s.id.equals(wanted)
+                        || s.displayName.toLowerCase(java.util.Locale.ROOT).equals(wanted))
+                .findFirst();
+    }
+}
