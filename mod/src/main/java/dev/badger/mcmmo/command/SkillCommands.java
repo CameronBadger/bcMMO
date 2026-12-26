@@ -1,9 +1,6 @@
 package dev.badger.mcmmo.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -15,9 +12,13 @@ import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.permissions.PermissionProviderCheck;
 
 import java.util.Locale;
@@ -59,22 +60,22 @@ public final class SkillCommands {
                 .then(Commands.literal("set")
                         .requires(OPERATOR)
                         .then(Commands.argument("player", EntityArgument.player())
-                                .then(Commands.argument("skill", StringArgumentType.word())
+                                .then(Commands.argument("skill", StringArgument.word())
                                         .suggests(skillNames(registry))
                                         .then(Commands.argument("level",
-                                                        IntegerArgumentType.integer(0))
+                                                        IntegerArgument.integer(0))
                                                 .executes(context ->
                                                         setLevel(context, registry))))))
                 .then(Commands.literal("add")
                         .requires(OPERATOR)
                         .then(Commands.argument("player", EntityArgument.player())
-                                .then(Commands.argument("skill", StringArgumentType.word())
+                                .then(Commands.argument("skill", StringArgument.word())
                                         .suggests(skillNames(registry))
                                         .then(Commands.argument("xp",
-                                                        DoubleArgumentType.doubleArg(0))
+                                                        DoubleArgument.doubleArg(0))
                                                 .executes(context ->
                                                         addXp(context, registry))))))
-                .then(Commands.argument("skill", StringArgumentType.word())
+                .then(Commands.argument("skill", StringArgument.word())
                         .suggests(skillNames(registry))
                         .executes(context -> describe(context, registry))));
     }
@@ -82,11 +83,14 @@ public final class SkillCommands {
     /**
      * Suggests skill names as the player types.
      *
-     * <p>Built straight from Brigadier rather than from a Minecraft helper, because the shared
-     * suggestion class those helpers used to live in no longer exists in this version.
+     * <p>This cannot be a bare Brigadier lambda either. Minecraft 26.x has to tell the client
+     * how a node's suggestions are produced, so it only accepts a suggestion it recognises;
+     * anything else is rejected at registration time. Wrapping it as server-only means the
+     * client is told to ask the server, which is right here: the answer depends on which
+     * skills this server loaded.
      */
     private static SuggestionProvider<CommandSourceStack> skillNames(SkillRegistry registry) {
-        return (context, builder) -> {
+        return SuggestionProviders.serverOnly((server, context, builder) -> {
             String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
             for (String id : registry.ids()) {
                 if (id.startsWith(typed)) {
@@ -94,7 +98,7 @@ public final class SkillCommands {
                 }
             }
             return builder.buildFuture();
-        };
+        });
     }
 
     private static int listAll(CommandContext<CommandSourceStack> context, SkillRegistry registry)
@@ -117,7 +121,7 @@ public final class SkillCommands {
     private static int describe(CommandContext<CommandSourceStack> context, SkillRegistry registry)
             throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String name = StringArgumentType.getString(context, "skill");
+        String name = StringArgument.getString(context, "skill");
 
         Optional<SkillDefinition> found = PlayerSkills.resolve(registry, name);
         if (found.isEmpty()) {
@@ -159,8 +163,8 @@ public final class SkillCommands {
     private static int setLevel(CommandContext<CommandSourceStack> context, SkillRegistry registry)
             throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        String name = StringArgumentType.getString(context, "skill");
-        int level = IntegerArgumentType.getInteger(context, "level");
+        String name = StringArgument.getString(context, "skill");
+        int level = IntegerArgument.getInteger(context, "level");
 
         Optional<SkillDefinition> found = PlayerSkills.resolve(registry, name);
         if (found.isEmpty()) {
@@ -179,8 +183,8 @@ public final class SkillCommands {
     private static int addXp(CommandContext<CommandSourceStack> context, SkillRegistry registry)
             throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        String name = StringArgumentType.getString(context, "skill");
-        double amount = DoubleArgumentType.getDouble(context, "xp");
+        String name = StringArgument.getString(context, "skill");
+        double amount = DoubleArgument.getDouble(context, "xp");
 
         Optional<SkillDefinition> found = PlayerSkills.resolve(registry, name);
         if (found.isEmpty()) {
