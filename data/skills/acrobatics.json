@@ -56,14 +56,14 @@
         "shape": "linear_then_tail",
         "knee": {
           "level": 1000,
-          "value": 20
+          "value": 50
         },
         "tail_per_1000_levels": 0.5
       },
       "overflow": "clamp",
       "hard_stop": {
-        "value": 40,
-        "reason": "mcMMO halves damage rather than avoiding it, which is their safest design decision. Even so, dodging more often than two hits in five makes a player effectively unkillable in melee."
+        "value": 60,
+        "reason": "mcMMO halves damage rather than avoiding it, which is their safest design decision, and that is what makes a high chance survivable here: a dodged hit still lands for half. Half of all hits softened is a deliberate choice for this server, so the ceiling sits just above it rather than below."
       },
       "yardstick": "effective_health",
       "notes": "Halves the incoming hit rather than avoiding it. It never procs when the halved damage would still be lethal."

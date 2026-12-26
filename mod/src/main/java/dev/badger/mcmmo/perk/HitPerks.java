@@ -3,7 +3,10 @@ package dev.badger.mcmmo.perk;
 import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.feedback.Feedback;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -104,6 +107,9 @@ public final class HitPerks {
         double extra = damageTaken * (multiplier - 1.0);
         PerkLog.note(player, "Critical Strikes " + PerkLog.chance(chance)
                 + " booked " + PerkLog.amount(extra));
+        // The game's own critical-hit sound and sparks, because that is exactly what happened.
+        Feedback.sound(victim, SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 1.0f);
+        Feedback.particles(victim, ParticleTypes.CRIT, 12, 0.3);
         DeferredDamage.queue(victim, source, (float) extra, player);
     }
 
@@ -141,8 +147,13 @@ public final class HitPerks {
         if (full <= 0.0) {
             return;
         }
-        int streak = Math.min(MOMENTUM_FULL_STREAK,
-                streaks.merge(player.getUUID(), 1, Integer::sum));
+        int unbroken = streaks.merge(player.getUUID(), 1, Integer::sum);
+        int streak = Math.min(MOMENTUM_FULL_STREAK, unbroken);
+        if (unbroken == MOMENTUM_FULL_STREAK) {
+            // Once, on the hit that reaches full strength. Momentum adds to every sword blow, so
+            // marking every one of them would be noise rather than information.
+            Feedback.sound(player, SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, 1.2f);
+        }
         double extra = full * streak / MOMENTUM_FULL_STREAK;
         PerkLog.note(player, "Momentum streak " + streak + "/" + MOMENTUM_FULL_STREAK
                 + " booked " + PerkLog.amount(extra));
@@ -163,6 +174,9 @@ public final class HitPerks {
         if (victim.getHealth() > 0.0f && victim.getHealth() <= threshold) {
             PerkLog.note(player, "Finisher: " + PerkLog.amount(victim.getHealth())
                     + " left, under " + PerkLog.amount(threshold) + ", finished");
+            // The crit sound dropped low, which reads as heavier than an ordinary critical.
+            Feedback.sound(victim, SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 0.6f);
+            Feedback.particles(victim, ParticleTypes.ENCHANTED_HIT, 16, 0.4);
             DeferredDamage.queue(victim, source, victim.getHealth(), player);
         } else {
             PerkLog.note(player, "Finisher: " + PerkLog.amount(victim.getHealth())

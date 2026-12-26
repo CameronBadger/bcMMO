@@ -101,6 +101,14 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 - [x] **Arrow Retrieval, on a kill** - confirmed working in play.
 
+- [ ] **Arrow Retrieval with an empty quiver** - carry exactly one arrow, **fill the rest of your
+      inventory**, then shoot something.
+      **Expect:** the arrow comes back. If there is genuinely no room for it, it drops **at your
+      feet**, not at the mob.
+      **Wrong if:** it appears where the mob was standing, or not at all. This is the case that
+      used to look like the perk failing on the last arrow: with arrows still in the pack the
+      returned one merges into that stack, so a full inventory never came into it.
+
 - [ ] **Arrow Retrieval, on any hit** - `/skills set <you> archery 1000`, then shoot a mob and
       let it survive.
       **Expect:** the arrow comes back from that hit too, not only from the hit that kills, and a
@@ -136,7 +144,8 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       is deliberately not.
 
 - [ ] **Dodge** - same level. Stand still and let a mob hit you ten times.
-      **Expect:** about two of the ten land for half damage.
+      **Expect:** about **five of the ten** land for half damage, each with the missed-swing sound
+      and a puff of cloud.
       **Wrong if:** you take no damage at all, or a hit that should have killed you is halved -
       the perk is meant to stand down when half the hit would still be fatal.
 
@@ -160,6 +169,26 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       breaking the next block re-arms it, which would mean the cooldown is not being set.
       **Note:** deepslate **ore** is harder than deepslate and stays slower on purpose. Arming,
       the window and the cooldown live in memory, so a restart forgets them.
+
+---
+
+### Sounds and signals
+
+- [ ] **A level makes a sound** - `/skills add <you> mining 200000`, which goes through the same
+      path as earning it.
+      **Expect:** a short bright ping, and the usual chat line.
+      **Wrong if:** silence, or it sounds exactly like picking up experience orbs while mining.
+- [ ] **An unlock sounds different** - add enough experience to cross level 150 in mining, or
+      level 400 in acrobatics.
+      **Expect:** the experience-level fanfare instead of the ping, and a chat line naming what
+      was unlocked. Perks and abilities are now named on unlock too, not only milestones.
+      **Wrong if:** you get the ping and the fanfare together, or the fanfare on every level.
+- [ ] **Extra damage is audible** - at axes 1000, hit a mob repeatedly.
+      **Expect:** the game's own critical-hit sound and sparks on roughly three hits in eight.
+      Finisher is the same sound pitched low with enchanted sparks. Momentum makes one sound on
+      the fifth unbroken hit and then stays quiet.
+      **Wrong if:** a sound on every single hit. Crush and Momentum below full streak are
+      deliberately silent, because they fire on every blow and a sound each time is noise.
 
 ---
 

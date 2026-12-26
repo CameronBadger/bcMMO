@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -48,6 +49,7 @@ public final class ArrowRetrieval {
             return;
         }
         if (arrow.pickup != AbstractArrow.Pickup.ALLOWED) {
+            PerkLog.note(player, "Arrow Retrieval: that arrow was never spent, nothing to return");
             return;
         }
 
@@ -64,17 +66,30 @@ public final class ArrowRetrieval {
         boolean cascade = archery.perk("arrow_retrieval").map(p -> p.cascades()).orElse(false);
         int count = Perks.times(percent, cascade, player.getRandom());
         if (count <= 0) {
+            PerkLog.note(player, "Arrow Retrieval " + PerkLog.chance(percent) + " no");
             return;
         }
 
         ItemStack recovered = arrow.getPickupItemStackOrigin().copy();
         if (recovered.isEmpty()) {
-            return;
+            // The arrow could not say what it was, so hand back the ordinary kind rather than
+            // nothing at all. An arrow that struck something was certainly spent.
+            recovered = new ItemStack(Items.ARROW);
         }
         recovered.setCount(count);
 
-        if (!player.addItem(recovered)) {
-            Block.popResource(victim.level(), victim.blockPosition(), recovered);
+        boolean taken = player.addItem(recovered);
+        if (!taken) {
+            // At the player's feet, never at the target. The thing that was hit may be across a
+            // ravine, in lava, or thirty blocks up, and an arrow left there is an arrow lost.
+            //
+            // This is the case that looks exactly like the perk failing on the last arrow: while
+            // there are arrows left in the pack the returned one merges into that stack, so a
+            // full inventory never comes into it. Fire the last one and there is no stack to
+            // merge into, so a full pack means the arrow needs a free slot it cannot get.
+            Block.popResource(player.level(), player.blockPosition(), recovered);
         }
+        PerkLog.note(player, "Arrow Retrieval " + PerkLog.chance(percent) + " returned " + count
+                + (taken ? " to the pack" : " at your feet, pack was full"));
     }
 }

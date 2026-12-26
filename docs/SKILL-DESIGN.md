@@ -727,7 +727,7 @@ the design intended but is not the same as being confirmed.
 | Double Drops | Herbalism | a harvest yields twice, and past certainty sometimes three times | always doubles |
 | Rhythm | Woodcutting | haste while chopping, refreshed by each log | Haste IV |
 | Roll | Acrobatics | a chance to absorb a fixed bite out of a fall | always, 7 or 14 points |
-| Dodge | Acrobatics | a chance to halve an incoming hit | 20% of hits |
+| Dodge | Acrobatics | a chance to halve an incoming hit | 50% of hits |
 | Trailblazer | Acrobatics | faster on a dirt path | +80%, which is Speed IV |
 | Super Breaker | Mining | an armed burst of mining speed | Haste IX for 22s, every 4 minutes |
 
@@ -809,6 +809,23 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 It also made one thing visible that was not obvious from the code: on a sword, Lifesteal heals
 from the booked hit as well as the blow, because the booked hit is damage dealt like any other.
 That is recorded rather than quietly changed.
+
+### Saying so out loud
+
+Every sound the mod plays is one the game already ships, used for what it already means:
+
+| What happened | What you hear | What you see |
+|---|---|---|
+| A level | a short bright ping | the chat line |
+| Something unlocked | the experience-level fanfare | a line naming it |
+| Critical Strikes | the critical-hit sound | critical sparks |
+| Finisher | the same sound, pitched low | enchanted sparks |
+| Momentum reaching full streak | one strong-attack sound, once | nothing |
+| Dodge or Roll | the missed-swing sound | a puff of cloud |
+
+Crush, and Momentum below full streak, make no sound at all. They fire on every single blow, and
+a sound on every swing stops being information within a minute. The same reasoning is why a level
+is a quiet ping and only an unlock gets the fanfare.
 
 ### Why the remaining seventeen perks and five abilities are not built
 

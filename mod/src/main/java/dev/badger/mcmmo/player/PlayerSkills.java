@@ -1,13 +1,17 @@
 package dev.badger.mcmmo.player;
 
+import dev.badger.mcmmo.data.Ability;
 import dev.badger.mcmmo.data.Milestone;
+import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.feedback.Feedback;
 import dev.badger.mcmmo.hud.ProgressHud;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Optional;
@@ -86,6 +90,14 @@ public final class PlayerSkills {
         store(player, state);
     }
 
+    /**
+     * Says that a level was reached, and names anything it unlocked.
+     *
+     * <p>Two sounds, both the game's own. A level is a short bright ping, because levels arrive
+     * often and anything louder would wear out. An unlock is the experience-level fanfare, which
+     * already means "something new is available" to anyone who has played the game, and it
+     * replaces the ping rather than piling on top of it.
+     */
     private static void announce(ServerPlayer player, SkillDefinition skill, int before, int now) {
         int gained = now - before;
         String headline = gained == 1
@@ -93,11 +105,38 @@ public final class PlayerSkills {
                 : skill.displayName + " is now level " + now + " (up " + gained + ")";
         player.sendSystemMessage(Component.literal(headline));
 
+        boolean unlockedSomething = false;
+
         for (Milestone milestone : skill.milestones) {
             if (milestone.level() > before && milestone.level() <= now) {
                 player.sendSystemMessage(Component.literal(
                         "Unlocked: " + milestone.name() + " \u2014 " + milestone.effect()));
+                unlockedSomething = true;
             }
+        }
+
+        // A perk that was waiting for a level is an unlock too, and was never announced before.
+        for (Perk perk : skill.perks) {
+            if (perk.unlockedAt != null && perk.unlockedAt > before && perk.unlockedAt <= now) {
+                // The perk's own notes are design prose and far too long for chat, so this
+                // names it and leaves the detail to /skills <skill>.
+                player.sendSystemMessage(Component.literal(
+                        "Unlocked: " + perk.name + " \u2014 see /skills " + skill.id));
+                unlockedSomething = true;
+            }
+        }
+
+        Ability ability = skill.activeAbility().orElse(null);
+        if (ability != null && ability.unlockedAt() > before && ability.unlockedAt() <= now) {
+            player.sendSystemMessage(Component.literal("Unlocked: " + ability.name()
+                    + " \u2014 " + ability.trigger()));
+            unlockedSomething = true;
+        }
+
+        if (unlockedSomething) {
+            Feedback.sound(player, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
+        } else {
+            Feedback.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7f, 1.5f);
         }
     }
 
