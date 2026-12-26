@@ -53,7 +53,7 @@
         "shape": "linear_then_tail",
         "knee": {
           "level": 1000,
-          "value": 37.5
+          "value": 45
         },
         "tail_per_1000_levels": 1
       },
@@ -63,7 +63,7 @@
         "reason": "Critting more often than not stops reading as a critical hit and becomes the base damage."
       },
       "yardstick": "effective_damage_per_second",
-      "notes": "mcMMO's own number: 0% at level 0 to 37.5% at level 1000. Kept because crits feel good even when the damage is unnecessary."
+      "notes": "mcMMO's own number was 0% at level 0 to 37.5% at level 1000. Raised to 45% after play, because a critical is the main thing an axe does and three hits in eight read as too few. Crits feel good even when the damage itself is unnecessary, which is the whole reason this is kept on a post-scarcity server."
     },
     {
       "id": "disarm",

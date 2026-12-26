@@ -78,7 +78,8 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 ### Axes
 
 - [ ] **Critical Strikes** - `/skills set <you> axes 1000`, then hit mobs with an axe.
-      **Expect:** roughly three hits in eight land for double damage. Count twenty hits.
+      **Expect:** roughly **four hits in nine** land for double damage, each with a trident
+      impact and sparks. Count twenty hits.
       **Wrong if:** you never see a doubled hit, or you see a hit land three or four times over,
       which would mean a critical is setting off another critical.
 
@@ -188,10 +189,10 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
       | Perk | Listen for |
       |---|---|
-      | Critical Strikes | the critical-hit sound and sparks |
-      | Finisher | the same sound pitched low, enchanted sparks |
-      | Momentum | a quiet thud each hit, pitch climbing, then one strong hit at five |
-      | Disarm | something lifted out of a frame, and a sweep |
+      | Critical Strikes | a trident impact, pitched up, and sparks |
+      | Finisher | the same impact pitched low, enchanted sparks |
+      | Momentum | a chime each hit with the pitch climbing, then a bell at five |
+      | Disarm | an anvil clang, pitched up, and a sweep |
       | Crush | a quiet heavy thud on every mace blow |
       | Cripple | honey sliding, and slime |
       | Lifesteal | a small glug and hearts |
@@ -202,9 +203,10 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       | Dodge, Roll | the missed-swing sound and cloud |
       | Super Breaker | a beacon powering up, a conduit when it fires, a note when it is ready |
 
-      **Wrong if:** Momentum or Crush is as loud as the rest - both fire on every blow and are
-      meant to sit under the game's own hit sound; or Rhythm and Trailblazer sound on every log
-      and every step rather than only when the effect is new.
+      **Wrong if:** you hear nothing at all for one of them. Check the readout line first: a line
+      with no sound is a sound problem, no line at all is a perk problem.
+      **Also wrong if:** Rhythm and Trailblazer sound on every log and every step rather than only
+      when the effect is new. Crush stays quiet on purpose, because it fires on every mace blow.
 - [ ] **Momentum's pitch tells you the streak.** Hit a mob five times unbroken, then let
       something hit you, then hit it again.
       **Expect:** the pitch climbs over the five, one louder hit at the fifth, and the pitch

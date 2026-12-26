@@ -17,11 +17,16 @@ import net.minecraft.world.entity.Entity;
  * indistinguishable from a perk that is broken, and the whole point of these is that they make
  * the levels feel like they bought something.
  *
- * <p>Every sound here is one the game already ships, used for what it already means: the
- * critical-hit sound for a blow that landed harder, the missed-swing sound for one turned aside,
- * the item-pickup sound for something returned to the pack, a beacon powering up for an ability
- * armed. Inventing new ones would mean teaching players a second vocabulary for mechanics they
- * already understand.
+ * <p>Every sound here is one the game already ships, used close to what it already means: the
+ * missed-swing sound for a blow turned aside, the item-pickup sound for something returned to the
+ * pack, a beacon powering up for an ability armed. Inventing new ones would mean teaching players
+ * a second vocabulary for mechanics they already understand.
+ *
+ * <p>With one exception, learned in play: a cue that fires <em>during a hit</em> must not be a
+ * sound the game itself plays during a hit. The first attempt gave Critical Strikes the vanilla
+ * critical sound and Momentum the vanilla weak-attack sound, and neither could be heard, because
+ * each was competing with the identical sound the game had just played. They now use impacts
+ * nothing else makes mid-fight.
  *
  * <p>The perks that fire on every single blow are quiet rather than absent. Momentum and Crush
  * are a third of the volume of the perks that fire sometimes, so they sit under the game's own
@@ -43,15 +48,20 @@ public final class Feedback {
         sound(player, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
     }
 
-    /** Axes, Critical Strikes: the hit landed twice over. */
+    /**
+     * Axes, Critical Strikes: the hit landed twice over.
+     *
+     * <p>A trident landing, pitched up. Nothing in melee makes this sound, which is the point: the
+     * vanilla critical sound was tried first and vanished under the game's own hit.
+     */
     public static void criticalHit(Entity victim) {
-        sound(victim, SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 1.0f);
-        particles(victim, ParticleTypes.CRIT, 12, 0.3);
+        sound(victim, SoundEvents.TRIDENT_HIT, 1.2f, 1.3f);
+        particles(victim, ParticleTypes.CRIT, 14, 0.3);
     }
 
-    /** Swords, Finisher: the same sound dropped low, which reads as heavier and final. */
+    /** Swords, Finisher: the same impact dropped low, which reads as heavier and final. */
     public static void finished(Entity victim) {
-        sound(victim, SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 0.6f);
+        sound(victim, SoundEvents.TRIDENT_HIT, 1.3f, 0.6f);
         particles(victim, ParticleTypes.ENCHANTED_HIT, 16, 0.4);
     }
 
@@ -63,19 +73,24 @@ public final class Feedback {
      * building without a word on screen, and hear it reset when they are hit.
      */
     public static void momentumBuilding(ServerPlayer player, int streak, int fullStreak) {
-        float pitch = 0.9f + 0.1f * Math.min(streak, fullStreak);
-        sound(player, SoundEvents.PLAYER_ATTACK_WEAK, 0.35f, pitch);
+        float pitch = 0.9f + 0.12f * Math.min(streak, fullStreak);
+        sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, pitch);
     }
 
-    /** Swords, Momentum at full strength: once, louder, with sparks. */
+    /** Swords, Momentum at full strength: a bell, once, so the top of the climb is unmistakable. */
     public static void momentumFull(ServerPlayer player) {
-        sound(player, SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, 1.4f);
-        particles(player, ParticleTypes.CRIT, 6, 0.1);
+        sound(player, SoundEvents.BELL_BLOCK, 0.6f, 1.5f);
+        particles(player, ParticleTypes.CRIT, 8, 0.1);
     }
 
-    /** Axes, Disarm: the sound of something being taken out of a frame, and a sweep. */
+    /**
+     * Axes, Disarm: a metal clang and a sweep.
+     *
+     * <p>An anvil landing, pitched up until it is a clink rather than a crash. The first attempt
+     * used the sound of an item lifted out of a frame, which is far too quiet to hear in a fight.
+     */
     public static void disarmed(Entity victim) {
-        sound(victim, SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0f, 0.8f);
+        sound(victim, SoundEvents.ANVIL_LAND, 0.6f, 1.5f);
         particles(victim, ParticleTypes.SWEEP_ATTACK, 1, 0.0);
     }
 
@@ -101,7 +116,13 @@ public final class Feedback {
         sound(player, SoundEvents.ITEM_PICKUP, 0.6f, 1.4f);
     }
 
-    /** Herbalism, Double Drops: a bright chime at the block, and the bone-meal sparkle. */
+    /**
+     * Herbalism, Double Drops: a bright chime at the block, and the bone-meal sparkle.
+     *
+     * <p>The same chime Momentum climbs through. They share it deliberately: one happens with a
+     * sword in hand and the other while breaking crops, so they never sound in the same minute,
+     * and a smaller vocabulary is easier to learn than a larger one.
+     */
     public static void extraDrop(ServerLevel level, BlockPos pos) {
         level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.PLAYERS, 0.5f, 1.4f);
