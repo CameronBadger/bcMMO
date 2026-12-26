@@ -26,6 +26,7 @@ public final class Perk {
     public final String name;
     public final String origin;
     public final String unit;
+    public final String overflow;
     public final String notes;
     public final Integer unlockedAt;
     public final List<Rank> ranks;
@@ -37,14 +38,16 @@ public final class Perk {
     public final Double hardStop;
     public final String hardStopReason;
 
-    private Perk(String id, String name, String origin, String unit, String notes,
-                 Integer unlockedAt, List<Rank> ranks, Double asymptoticHalfPoint,
-                 Double kneeLevel, Double kneeValue, double tailPer1000Levels, Double floor,
-                 Double hardStop, String hardStopReason) {
+    private Perk(String id, String name, String origin, String unit, String overflow,
+                 String notes, Integer unlockedAt, List<Rank> ranks,
+                 Double asymptoticHalfPoint, Double kneeLevel, Double kneeValue,
+                 double tailPer1000Levels, Double floor, Double hardStop,
+                 String hardStopReason) {
         this.id = id;
         this.name = name;
         this.origin = origin;
         this.unit = unit;
+        this.overflow = overflow;
         this.notes = notes;
         this.unlockedAt = unlockedAt;
         this.ranks = ranks;
@@ -79,6 +82,7 @@ public final class Perk {
                 Json.str(o, "name", o.get("id").getAsString()),
                 Json.str(o, "origin", "new"),
                 Json.str(o, "unit", ""),
+                Json.str(o, "overflow", "clamp"),
                 Json.str(o, "notes", ""),
                 Json.intOrNull(o, "unlocked_at"),
                 List.copyOf(ranks),
@@ -90,6 +94,17 @@ public final class Perk {
                 stop == null ? null : Json.doubleOrNull(stop, "value"),
                 stop == null ? "" : Json.str(stop, "reason", "")
         );
+    }
+
+    /**
+     * True when a value past one hundred percent spills into a second helping rather than
+     * being thrown away.
+     *
+     * <p>Double Drops is the case this exists for: at 150% every harvest doubles and half of
+     * them treble. A chance that cannot pass certainty, such as a head drop, clamps instead.
+     */
+    public boolean cascades() {
+        return "cascade".equals(overflow);
     }
 
     /** True when this perk does nothing at all at the given level. */

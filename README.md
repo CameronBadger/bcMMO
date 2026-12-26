@@ -160,10 +160,15 @@ that it compiled:
 | Placed blocks paying nothing | confirmed |
 | Experience awarded for damage dealt | not yet confirmed |
 | The progress line above the hotbar | confirmed |
+| Lifesteal, Arrow Retrieval and Double Drops | built, not yet seen in game |
 | `/skills display on\|off` turns that line off for one player | built, not yet seen in game |
 
-No perk does anything. Reaching a milestone announces it, but Vein Miner, Tailings, Super
-Breaker, Archaeology and the rest are data only; the mod counts and reports, and nothing more.
+Three of the twenty-eight perks now happen in the game: Lifesteal, Arrow Retrieval and Double
+Drops. Each only adds something, so none of them changes a number the game has already worked
+out. The rest are still data only, and `/skills <skill>` marks each of those **(not built
+yet)** rather than letting a player assume otherwise. Section 12 of `docs/SKILL-DESIGN.md`
+groups the remainder by what each needs; the largest single win is a hook that can resize a
+hit, which would release six perks at once.
 
 The four gathering skills paced far faster than the recorded data assumed once a beacon was
 involved: mining came in at one to two minutes a level against an intended twenty-four,

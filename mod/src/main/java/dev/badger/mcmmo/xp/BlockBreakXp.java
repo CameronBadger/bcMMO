@@ -16,6 +16,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>A block appears in at most one skill's source table, so there is no sharing rule to argue
  * about. The payout is the table value, reduced by the fading curve for that block, and refused
  * outright when the player put the block there and the skill asks for natural blocks only.
+ *
+ * <p>Whether the player placed the block is passed in rather than looked up here. The perks ask
+ * the same question about the same break, and the record of a placement is spent when it is
+ * read, so one caller has to read it and hand the answer to everybody.
  */
 public final class BlockBreakXp {
     private final SkillRegistry registry;
@@ -24,7 +28,8 @@ public final class BlockBreakXp {
         this.registry = registry;
     }
 
-    public void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state) {
+    public void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state,
+                              boolean wasPlaced) {
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
@@ -33,7 +38,6 @@ public final class BlockBreakXp {
         }
 
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        boolean wasPlaced = PlacedBlocks.consume(level, pos);
 
         for (SkillDefinition skill : registry.skillsForBlock(blockId)) {
             if (skill.xp.naturalBlocksOnly && wasPlaced) {

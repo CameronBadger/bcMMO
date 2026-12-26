@@ -9,6 +9,7 @@ import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.hud.ProgressHud;
+import dev.badger.mcmmo.perk.Perks;
 import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -152,6 +153,9 @@ public final class SkillCommands {
                 shown = "on";
             } else {
                 shown = String.format(Locale.ROOT, "%.2f %s", value, perk.unit);
+            }
+            if (!Perks.isBuilt(skill.id, perk.id)) {
+                shown = shown + "  (not built yet)";
             }
             String line = String.format(Locale.ROOT, "  %-20s %s", perk.name, shown);
             context.getSource().sendSuccess(() -> Component.literal(line), false);

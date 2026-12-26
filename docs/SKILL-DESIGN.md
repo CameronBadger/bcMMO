@@ -698,3 +698,67 @@ Two things this leaves standing:
 
 Levels already banked fall wherever a cost rose, because experience is stored as a total and the
 level has always been derived from it. Nothing was lost; a level simply buys less.
+
+
+## 12. Perks that do something
+
+Twenty-eight perks are described in this document. Three of them now happen in the game. The rest
+are still numbers it reports and never acts on, and `/skills <skill>` marks each of those
+**(not built yet)** so nobody has to guess which is which.
+
+### The three that work
+
+| Perk | Skill | What it does | At level 1000 |
+|---|---|---|---|
+| Lifesteal | Swords | a share of melee damage comes back as health | 15% of the hit |
+| Arrow Retrieval | Archery | the arrow that killed something returns | always |
+| Double Drops | Herbalism | a harvest yields twice, and past certainty sometimes three times | always doubles |
+
+These three were first on purpose: **each one only adds.** None of them changes a number the game
+has already worked out, so there is no way for the mod and the game to disagree about how hard a
+hit landed or what a block dropped. Each also exercises a different mechanism, which is what makes
+them worth building first - healing, giving an item back, and duplicating a loot table - so the
+shared machinery is proven three ways rather than one.
+
+Two rules live in that machinery rather than in each perk:
+
+- **A clamping perk fires at most once**, because its number is a probability and a probability
+  cannot pass certainty. A cascading perk takes one helping per whole hundred and rolls for the
+  remainder, so 150% always doubles and trebles half the time. Only Double Drops cascades.
+- **Nothing decides a number locally.** Every perk asks the data what it is worth at the player's
+  level, through the same call `/skills` uses, so the figure a player reads and the figure that
+  fires are the same figure by construction.
+
+### Double Drops refuses a block the player placed
+
+Almost every herbalism block can be placed from the inventory - a flower, a lily pad, bamboo, a
+pumpkin - so without that rule, placing one and breaking it again would hand back two. At level
+1000 the perk is certain, which makes that an unlimited supply of anything herbalism touches.
+Experience can afford to be generous about placed blocks because experience is not an item. A drop
+cannot.
+
+The cost is real: the mod cannot tell a replanted crop from a placed block, so a farm harvested in
+the same session it was sown loses the perk. It is also forgotten on restart, like every placement
+record. Erring against an unlimited supply is the right way round, but this is the clearest reason
+yet to replace the in-memory record with proper per-chunk storage, which section 9 already lists.
+
+### Why the rest are not built, grouped by what each group needs
+
+| Needs | Perks waiting on it |
+|---|---|
+| **A hook that can resize a hit.** Fabric's damage event can cancel a hit but not change its size, so all of these want a mixin into the damage path. One piece of work, six perks. | Critical Strikes, Crush, Momentum, Finisher, Dodge, Roll |
+| **A timer that applies a vanilla effect.** Haste, speed and the like, granted and refreshed while an activity runs. | Rhythm, Trailblazer, Cripple |
+| **A mixin into one specific vanilla system**, a different one each. | Catalysis, Longer Fuse, Stable Mixture, Mending Efficiency, Template Saver, Reforge, Farmer's Diet |
+| **Mob detection ranges**, which are per-mob attributes rather than one setting. | Silent Step, Soft Boots |
+| **Multi-block breaking**, the largest job here, and the one with a hard stop for a reason. | Vein Miner, and the active abilities: Super Breaker, Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter |
+| **Data that does not exist yet.** There is no treasure table in any skill file, so there is nothing to roll on. | Archaeology, Treasure Hunter |
+| **Another mod's data.** Sever is designed around the Vanilla Tweaks mob-heads datapack, and the five mobs it excludes are exactly the ones with a vanilla head, so every mob it applies to has no head item the mod can name. | Sever |
+| **Client-side drawing.** Outlining ore through stone means sending the client something to draw. | Ore Sense |
+| **A disarm mechanic**, taking a held item off a mob and dropping it. | Disarm |
+| **Bow draw speed**, which the client runs. | Steady Aim |
+| **Tracking a fired arrow after it lands.** | Recall |
+| **Shockwave geometry.** | Ground Pound |
+| **Brewing recipe changes.** | Concoctions |
+
+The damage hook is the obvious next piece of work: it is one mechanism and it releases six perks,
+more than any other single thing on that list.

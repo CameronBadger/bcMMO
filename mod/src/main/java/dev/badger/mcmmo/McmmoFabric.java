@@ -4,6 +4,9 @@ import dev.badger.mcmmo.command.SkillCommands;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.hud.ProgressHud;
+import dev.badger.mcmmo.perk.ArrowRetrieval;
+import dev.badger.mcmmo.perk.DoubleDrops;
+import dev.badger.mcmmo.perk.Lifesteal;
 import dev.badger.mcmmo.player.PlayerSkills;
 import dev.badger.mcmmo.xp.BlockBreakXp;
 import dev.badger.mcmmo.xp.CombatXp;
@@ -14,6 +17,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.BlockEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
 import org.slf4j.Logger;
@@ -58,13 +63,29 @@ public final class McmmoFabric implements ModInitializer {
 
         BlockBreakXp blockBreak = new BlockBreakXp(registry);
         CombatXp combat = new CombatXp(registry);
+        DoubleDrops doubleDrops = new DoubleDrops(registry);
+        Lifesteal lifesteal = new Lifesteal(registry);
+        ArrowRetrieval arrowRetrieval = new ArrowRetrieval(registry);
 
-        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) ->
-                blockBreak.onBlockBroken(level, player, pos, state));
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            // Read once. A placement record is spent when it is read, so experience and the
+            // perks have to be given the same answer rather than each asking for themselves.
+            boolean wasPlaced = PlacedBlocks.consume(level, pos);
+            blockBreak.onBlockBroken(level, player, pos, state, wasPlaced);
+            if (level instanceof ServerLevel serverLevel
+                    && player instanceof ServerPlayer serverPlayer) {
+                doubleDrops.onBlockBroken(
+                        serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
+            }
+        });
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register(
-                (entity, source, baseDamageTaken, damageTaken, blocked) ->
-                        combat.onDamage(entity, source, damageTaken));
+                (entity, source, baseDamageTaken, damageTaken, blocked) -> {
+                    combat.onDamage(entity, source, damageTaken);
+                    lifesteal.onDamage(entity, source, damageTaken);
+                });
+
+        ServerLivingEntityEvents.AFTER_DEATH.register(arrowRetrieval::onDeath);
 
         // Marks where a player aimed a block item, so that breaking your own wall earns nothing.
         // A block normally goes against the face that was clicked, but when the clicked block is
