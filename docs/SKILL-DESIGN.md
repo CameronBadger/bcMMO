@@ -453,3 +453,65 @@ finished, so both are upper bounds too.
   the mod marks the spot a player aimed a block item at, and forgets every mark on restart.
   Until that is replaced with a mixin into placement and per-chunk storage, **natural blocks
   only** is softer than this document asks for.
+
+## 10. Showing progress
+
+Nothing in this section is built. It is recorded here so the shape is settled before anyone
+writes it.
+
+### The gap it exists to close
+
+Levelling works and `/skills` reports it, but a player who is not typing commands sees almost
+nothing. Confirmed in play: a miner who reaches level 150 is told about Tailings, then hears
+nothing at all until Stone Fist at level 400. That is 250 levels of silence.
+
+The perks are not idle in that stretch. Vein Miner is on a straight line to 64 blocks at level
+1000, so it grows by about six hundredths of a block per level. The number is moving the whole
+time; the player simply has no way to see it. A level is 17,000 experience in every skill, so
+an hour of focused work is between two and three levels in a gathering skill, and less than one
+in a combat skill.
+
+So the problem is not pacing. It is that real progress is invisible between milestones.
+
+### What to show, and where
+
+Three surfaces exist, and all three are driven from the server with no client mod. Checked
+against this version:
+
+| Surface | How | Suits |
+|---|---|---|
+| Above the hotbar | `ServerPlayer.sendOverlayMessage` | a brief line while an activity is running |
+| Chat | `ServerPlayer.sendSystemMessage` | levels and milestones, as now |
+| Bar at the top | `ServerBossEvent.setProgress` | a filling bar during a burst of activity |
+
+The above-hotbar line is the one this section proposes, because it appears and then leaves on
+its own, and it never scrolls chat away.
+
+### The rules it must obey
+
+- **Only while the activity is running.** It appears on an action that earned experience, and
+  stops appearing once the player stops. It is not a permanent overlay.
+- **One skill at a time.** The skill that was just paid, not a summary of all twelve.
+- **Never more than once a second.** Vein Miner breaks up to 256 blocks in one swing; a message
+  per block is unusable.
+- **Off by a per-player switch.** A long-running server has players who want nothing on screen.
+  The switch belongs on the player, stored the same way levels are, so it survives a restart.
+- **It carries no information `/skills` does not.** This is the same number, shown without
+  asking, so the two can never disagree.
+
+### What it should say
+
+A line short enough to read at a glance while mining. Three things, in this order: the skill,
+the level, and how far through the level the player is.
+
+```
+Mining 150  ▏████████░░░░░░░░▏ 8,430 / 17,000
+```
+
+Open questions, to settle before writing it:
+
+- Whether the bar is drawn from block characters or left out entirely in favour of a percentage.
+- Whether a near-level-up, say the last five hundred experience, is worth a different colour.
+- Whether a skill whose experience faded, such as plain stone past level 300, should say so.
+  It is the clearest place to teach a player why their stone pays less than it used to, but it
+  also risks reading as a fault.
