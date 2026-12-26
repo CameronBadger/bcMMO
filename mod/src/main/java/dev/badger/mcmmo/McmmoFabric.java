@@ -5,7 +5,11 @@ import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.hud.ProgressHud;
 import dev.badger.mcmmo.perk.ArrowRetrieval;
+import dev.badger.mcmmo.perk.DefencePerks;
+import dev.badger.mcmmo.perk.DeferredDamage;
 import dev.badger.mcmmo.perk.DoubleDrops;
+import dev.badger.mcmmo.perk.EffectPerks;
+import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
 import dev.badger.mcmmo.player.PlayerSkills;
 import dev.badger.mcmmo.xp.BlockBreakXp;
@@ -15,6 +19,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.BlockEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -66,6 +72,9 @@ public final class McmmoFabric implements ModInitializer {
         DoubleDrops doubleDrops = new DoubleDrops(registry);
         Lifesteal lifesteal = new Lifesteal(registry);
         ArrowRetrieval arrowRetrieval = new ArrowRetrieval(registry);
+        HitPerks hitPerks = new HitPerks(registry);
+        DefencePerks defencePerks = new DefencePerks(registry);
+        EffectPerks effectPerks = new EffectPerks(registry);
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             // Read once. A placement record is spent when it is read, so experience and the
@@ -76,6 +85,7 @@ public final class McmmoFabric implements ModInitializer {
                     && player instanceof ServerPlayer serverPlayer) {
                 doubleDrops.onBlockBroken(
                         serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
+                effectPerks.onLogBroken(serverPlayer, state);
             }
         });
 
@@ -83,9 +93,22 @@ public final class McmmoFabric implements ModInitializer {
                 (entity, source, baseDamageTaken, damageTaken, blocked) -> {
                     combat.onDamage(entity, source, damageTaken);
                     lifesteal.onDamage(entity, source, damageTaken);
+                    hitPerks.onDamage(entity, source, damageTaken);
                 });
 
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(defencePerks::allowDamage);
+
         ServerLivingEntityEvents.AFTER_DEATH.register(arrowRetrieval::onDeath);
+
+        // Damage a perk has booked arrives here, a tick after the blow it belongs to, and
+        // the walking-speed check runs in the same pass.
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            DeferredDamage.tick(server);
+            effectPerks.tick(server);
+        });
+
+        ServerPlayConnectionEvents.DISCONNECT.register(
+                (handler, server) -> hitPerks.forget(handler.getPlayer().getUUID()));
 
         // Marks where a player aimed a block item, so that breaking your own wall earns nothing.
         // A block normally goes against the face that was clicked, but when the clicked block is

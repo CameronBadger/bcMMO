@@ -5,7 +5,9 @@ import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One perk of one skill, together with the shape that turns a level into its value.
@@ -38,11 +40,21 @@ public final class Perk {
     public final Double hardStop;
     public final String hardStopReason;
 
+    /**
+     * Any other plain number the perk carries.
+     *
+     * <p>A few perks need a second figure that the curve does not describe. Critical Strikes
+     * is the first: the curve says how often a critical lands and this says how hard. Keeping
+     * them here means such a figure still comes from the data rather than being invented in
+     * the code, which is the whole point of the skill files.
+     */
+    public final Map<String, Double> extras;
+
     private Perk(String id, String name, String origin, String unit, String overflow,
                  String notes, Integer unlockedAt, List<Rank> ranks,
                  Double asymptoticHalfPoint, Double kneeLevel, Double kneeValue,
                  double tailPer1000Levels, Double floor, Double hardStop,
-                 String hardStopReason) {
+                 String hardStopReason, Map<String, Double> extras) {
         this.id = id;
         this.name = name;
         this.origin = origin;
@@ -58,6 +70,7 @@ public final class Perk {
         this.floor = floor;
         this.hardStop = hardStop;
         this.hardStopReason = hardStopReason;
+        this.extras = extras;
     }
 
     static Perk read(JsonObject o) {
@@ -70,6 +83,20 @@ public final class Perk {
                         Json.str(r, "note", "")));
             }
             Collections.sort(ranks);
+        }
+
+        // Any number sitting directly on the perk that is not part of its shape. Keys that
+        // start with an underscore are notes for a reader and are skipped.
+        Map<String, Double> extras = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : o.entrySet()) {
+            String key = entry.getKey();
+            if (Json.isNote(key) || !entry.getValue().isJsonPrimitive()
+                    || !entry.getValue().getAsJsonPrimitive().isNumber()) {
+                continue;
+            }
+            if (!key.equals("unlocked_at")) {
+                extras.put(key, entry.getValue().getAsDouble());
+            }
         }
 
         JsonObject asymptotic = Json.obj(o, "asymptotic");
@@ -92,7 +119,8 @@ public final class Perk {
                 curve == null ? 0.0 : Json.num(curve, "tail_per_1000_levels", 0.0),
                 curve == null ? null : Json.doubleOrNull(curve, "floor"),
                 stop == null ? null : Json.doubleOrNull(stop, "value"),
-                stop == null ? "" : Json.str(stop, "reason", "")
+                stop == null ? "" : Json.str(stop, "reason", ""),
+                Map.copyOf(extras)
         );
     }
 
@@ -105,6 +133,11 @@ public final class Perk {
      */
     public boolean cascades() {
         return "cascade".equals(overflow);
+    }
+
+    /** One of the perk's extra numbers, or the fallback when the data does not carry it. */
+    public double extra(String key, double fallback) {
+        return extras.getOrDefault(key, fallback);
     }
 
     /** True when this perk does nothing at all at the given level. */

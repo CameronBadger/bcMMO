@@ -1,0 +1,174 @@
+# What to test
+
+Everything in this list was written and compiled, and the shipped jar was checked to be calling
+the methods it should. **None of it has been watched working in a real world.** That is what this
+list is for.
+
+Work down it in order. Each check says what to do, what should happen, and what would mean
+something is wrong - the last of those matters most, because a perk that silently never fires
+looks exactly like a perk that is simply rare.
+
+---
+
+## Before you start
+
+- [ ] **Restart Minecraft.** The jar is installed but a running game holds the old one.
+- [ ] **Be in Survival.** Every perk and every point of experience is refused to creative and
+      spectator players, by design. In creative the whole mod looks broken.
+- [ ] **Cheats on**, so `/skills set` works. Testing a perk at your natural level is pointless:
+      these grow in a straight line to level 1000, so at level 30 most of them are worth under 1%.
+- [ ] Have a mob handy that will not kill you - a zombie in a hole is ideal - and a skeleton or
+      pillager for the disarm check.
+
+---
+
+## 1. The groundwork, already confirmed
+
+No need to repeat these unless something looks wrong later.
+
+- [x] All twelve skill files load, and the start-up log prints each skill's rate
+- [x] `/skills` and `/skills <skill>` report levels, progress and perk values
+- [x] `/skills set` and `/skills add` change a level and announce it
+- [x] Breaking a block pays the exact figure the data says
+- [x] A block you placed pays nothing in mining and excavation
+- [x] The progress line appears above the hotbar and fades
+
+## 2. Still unconfirmed from before the perks
+
+- [ ] **Experience for damage dealt.** Hit a mob with a sword and watch Swords rise in `/skills`.
+      This has never been checked, and it is the foundation every combat perk sits on.
+- [ ] **`/skills display off`** stops the progress line, and `/skills display on` brings it back.
+
+---
+
+## 3. The thirteen perks that are built
+
+Set the level first in each case. Values below are what the data gives at level 1000.
+
+### Swords
+
+- [ ] **Lifesteal** - `/skills set <you> swords 1000`, then hit a mob with a sword.
+      **Expect:** your health rises by about 15% of the damage you dealt, every hit.
+      **Wrong if:** nothing happens on any hit, or it also heals you when you shoot a bow.
+
+- [ ] **Momentum** - same level. Hit a mob five times without taking any damage yourself.
+      **Expect:** the hits get harder, reaching 4 extra health points of damage on the fifth.
+      Then let the mob hit you once; the next sword hit should be back to the weakest step.
+      **Wrong if:** the damage never climbs, or it stays high after you take a hit.
+
+- [ ] **Finisher** - same level. Whittle a mob down to under a fifth of its health.
+      **Expect:** the next hit kills it outright regardless of how weak the hit was.
+      **Wrong if:** a nearly-dead mob survives a hit, or healthy mobs die in one hit.
+
+### Axes
+
+- [ ] **Critical Strikes** - `/skills set <you> axes 1000`, then hit mobs with an axe.
+      **Expect:** roughly three hits in eight land for double damage. Count twenty hits.
+      **Wrong if:** you never see a doubled hit, or you see a hit land three or four times over,
+      which would mean a critical is setting off another critical.
+
+- [ ] **Disarm** - same level. Hit a skeleton or a pillager, repeatedly.
+      **Expect:** roughly three hits in ten knock the bow or crossbow out of its hands onto the
+      floor, and it stops shooting.
+      **Wrong if:** it never drops, the item vanishes instead of dropping, or it works on players.
+
+### Maces
+
+- [ ] **Crush** - `/skills set <you> maces 1000`, then hit a mob with a mace.
+      **Expect:** every hit is about 12% harder than the same mace at level 0.
+      **Wrong if:** damage is unchanged, or a hit lands twice over as two visible blows.
+
+- [ ] **Cripple** - same level. Hit a mob several times.
+      **Expect:** roughly two hits in five give it Slowness for three seconds.
+      **Wrong if:** it never slows, or the slowness never wears off.
+
+### Archery
+
+- [ ] **Arrow Retrieval** - `/skills set <you> archery 1000`, then kill a mob with a bow.
+      **Expect:** the arrow is back in your inventory every single time, and a tipped arrow comes
+      back as the same tipped arrow.
+      **Wrong if:** nothing returns, or an **Infinity** bow also returns arrows - that one is
+      deliberately refused, because those arrows were never spent.
+
+### Herbalism
+
+- [ ] **Double Drops** - `/skills set <you> herbalism 1000`, then break a **wild** flower, crop or
+      mushroom that you did not place.
+      **Expect:** two drop, every time.
+      **Wrong if:** only one drops. Then check you are not breaking something you planted or
+      placed this session: those are refused on purpose, so that placing a flower and breaking it
+      again cannot be a way to make flowers.
+
+### Woodcutting
+
+- [ ] **Rhythm** - `/skills set <you> woodcutting 1000`, then break a log.
+      **Expect:** Haste IV appears and refreshes as you keep chopping, and fades a few seconds
+      after you stop. With an Efficiency V axe, logs should break instantly.
+      **Wrong if:** no haste appears, or it appears from breaking something that is not a log.
+
+### Acrobatics
+
+- [ ] **Roll** - `/skills set <you> acrobatics 1000`, then jump off a five-block drop.
+      **Expect:** no damage at all, every time.
+      Then fall about twenty blocks while **sneaking**: fourteen points should be absorbed and the
+      rest should still hurt.
+      **Wrong if:** you take no damage from any height - that would be fall immunity, which this
+      is deliberately not.
+
+- [ ] **Dodge** - same level. Stand still and let a mob hit you ten times.
+      **Expect:** about two of the ten land for half damage.
+      **Wrong if:** you take no damage at all, or a hit that should have killed you is halved -
+      the perk is meant to stand down when half the hit would still be fatal.
+
+- [ ] **Trailblazer** - same level. Walk along a stretch of dirt path.
+      **Expect:** Speed II while you are on it, lingering a few seconds after you step off.
+      **Wrong if:** it never appears, or it keeps you fast on grass and stone too.
+
+---
+
+## 4. The risky bits, worth watching for
+
+These are the places where this round of work could go wrong in a way a single check would miss.
+
+- [ ] **One blow, not two.** Critical Strikes, Crush, Momentum, Finisher and Dodge all work by
+      letting the game land its hit and then booking a second, corrected hit a tick later. It
+      should read as one blow. If you see two separate knockbacks or hear two hit sounds, the
+      delay is showing.
+- [ ] **No runaway chains.** A critical must never set off another critical. Twenty axe hits
+      without a hit landing three or four times over is a good sign.
+- [ ] **Nothing hits a corpse.** Killing a mob with a critical or an execution should not throw
+      an error into the log.
+- [ ] **Check the log once.** After half an hour of this, look for any `Exception` in
+      `.minecraft/logs/latest.log`. A perk that throws will keep throwing, silently.
+
+---
+
+## 5. What is deliberately not built
+
+Thirty perks are described in the design document. **Thirteen are built.** The other seventeen,
+and all six active abilities, are not, and `/skills <skill>` marks every one of them
+**(not built yet)** so the command never implies otherwise.
+
+| Not built | Why |
+|---|---|
+| Vein Miner, and all six active abilities | multi-block breaking, the largest single job left |
+| Ore Sense | needs the client told what to draw |
+| Archaeology, Treasure Hunter | there is no treasure table in any skill file to roll on |
+| Sever | needs the Vanilla Tweaks heads datapack's own items; every mob it applies to has no vanilla head |
+| Mending Efficiency, Template Saver, Reforge | each needs a hook into one named vanilla system |
+| Catalysis, Longer Fuse, Stable Mixture | the same, for brewing, duration and splash range |
+| Farmer's Diet | needs a hook on eating |
+| Steady Aim | bow draw speed is run by the client |
+| Recall | needs a fired arrow tracked after it lands |
+| Ground Pound | the mace slam cannot be told apart from an ordinary mace hit after the fact |
+| Silent Step, Soft Boots | mob detection ranges are per-mob attributes, not one setting |
+
+## 6. Known deviations, already decided
+
+- **Cripple does not scale with attack charge**, as mcMMO's does. The charge has already been
+  reset by the time the game reports the hit.
+- **Rhythm and Trailblazer land on whole effect steps**, because the game's effects come in whole
+  steps. At level 1000 both land exactly on their intended value; below that they step rather
+  than slide.
+- **Double Drops refuses blocks you placed**, which also costs you a crop replanted in the same
+  session. Erring against an unlimited supply is the right way round.

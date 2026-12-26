@@ -26,8 +26,18 @@ public final class Perks {
      */
     public static final Set<String> BUILT = Set.of(
             "swords:lifesteal",
+            "swords:momentum",
+            "swords:finisher",
+            "axes:critical_strikes",
+            "axes:disarm",
+            "maces:crush",
+            "maces:cripple",
             "archery:arrow_retrieval",
-            "herbalism:double_drops");
+            "herbalism:double_drops",
+            "woodcutting:rhythm",
+            "acrobatics:roll",
+            "acrobatics:dodge",
+            "acrobatics:trailblazer");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);

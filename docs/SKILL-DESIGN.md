@@ -702,32 +702,61 @@ level has always been derived from it. Nothing was lost; a level simply buys les
 
 ## 12. Perks that do something
 
-Twenty-eight perks are described in this document. Three of them now happen in the game. The rest
-are still numbers it reports and never acts on, and `/skills <skill>` marks each of those
-**(not built yet)** so nobody has to guess which is which.
+Thirty perks are described in this document. **Thirteen now happen in the game.** The other
+seventeen, and all six active abilities, are still numbers it reports and never acts on, and
+`/skills <skill>` marks each of those **(not built yet)** so nobody has to guess which is which.
 
-### The three that work
+`docs/TESTING.md` is the list of what to check in a real world. Nothing here has been watched
+working; it has been compiled, and the shipped jar has been read back to confirm it calls the
+methods it should.
+
+### What works
 
 | Perk | Skill | What it does | At level 1000 |
 |---|---|---|---|
-| Lifesteal | Swords | a share of melee damage comes back as health | 15% of the hit |
+| Lifesteal | Swords | melee damage returns as health | 15% of the hit |
+| Momentum | Swords | flat extra damage over five unbroken hits | +4 health points |
+| Finisher | Swords | a mob under a share of its health dies outright | under 20% |
+| Critical Strikes | Axes | a chance for the hit to land twice over | 37.5% of hits |
+| Disarm | Axes | a chance to knock a mob's weapon out of its hands | 30% of hits |
+| Crush | Maces | a flat percentage on top of every mace hit | +12% |
+| Cripple | Maces | a chance of slowness on hit | 40% of hits |
 | Arrow Retrieval | Archery | the arrow that killed something returns | always |
 | Double Drops | Herbalism | a harvest yields twice, and past certainty sometimes three times | always doubles |
+| Rhythm | Woodcutting | haste while chopping, refreshed by each log | Haste IV |
+| Roll | Acrobatics | a chance to absorb a fixed bite out of a fall | always, 7 or 14 points |
+| Dodge | Acrobatics | a chance to halve an incoming hit | 20% of hits |
+| Trailblazer | Acrobatics | faster on a dirt path | +40% |
 
-These three were first on purpose: **each one only adds.** None of them changes a number the game
-has already worked out, so there is no way for the mod and the game to disagree about how hard a
-hit landed or what a block dropped. Each also exercises a different mechanism, which is what makes
-them worth building first - healing, giving an item back, and duplicating a loot table - so the
-shared machinery is proven three ways rather than one.
+### How a perk changes how hard a hit lands
 
-Two rules live in that machinery rather than in each perk:
+The game will let a mod refuse a hit outright but gives no way to resize one. Five of these perks
+need exactly that: a critical, a crush, a momentum bonus, an execution, and a dodge.
+
+They all work the same way. The game's own hit lands, or is refused, and the mod **books a second,
+corrected hit for the next tick**. A tick is a twentieth of a second, so from the inside it reads
+as one blow.
+
+Doing it immediately instead would mean calling into the damage pipeline while the pipeline is
+halfway through the first hit, which is the kind of re-entrancy that produces bugs nobody can
+reproduce. The delay removes the problem rather than guarding against it. While the booked hits are
+being applied the mod knows it, so a critical can never set off another critical.
+
+Dodge and Roll refuse the hit outright and then book the part that should still land. That order
+matters: a hit that would have killed the player never lands at all, so there is no instant where
+they are dead and waiting to be put right - which is why simply healing them afterwards would not
+have done.
+
+### The rules that live in the machinery
 
 - **A clamping perk fires at most once**, because its number is a probability and a probability
   cannot pass certainty. A cascading perk takes one helping per whole hundred and rolls for the
   remainder, so 150% always doubles and trebles half the time. Only Double Drops cascades.
 - **Nothing decides a number locally.** Every perk asks the data what it is worth at the player's
   level, through the same call `/skills` uses, so the figure a player reads and the figure that
-  fires are the same figure by construction.
+  fires are the same figure by construction. Where a perk needs a second figure the curve does not
+  describe - how hard a critical lands, as against how often - that figure went into the data too,
+  as `critical_multiplier`, rather than being invented in the code.
 
 ### Double Drops refuses a block the player placed
 
@@ -742,23 +771,28 @@ the same session it was sown loses the perk. It is also forgotten on restart, li
 record. Erring against an unlimited supply is the right way round, but this is the clearest reason
 yet to replace the in-memory record with proper per-chunk storage, which section 9 already lists.
 
-### Why the rest are not built, grouped by what each group needs
+### Deviations, decided rather than hidden
+
+- **Cripple does not scale with the attack charge**, as mcMMO's does. The charge has already been
+  reset by the time the game reports the hit, so scaling it would mean reading a figure that is
+  always zero.
+- **Rhythm and Trailblazer land on whole effect steps.** They are granted as the game's own haste
+  and speed, which come in whole levels. At level 1000 both land exactly on their intended value;
+  below that they step rather than slide.
+
+### Why the remaining seventeen are not built
 
 | Needs | Perks waiting on it |
 |---|---|
-| **A hook that can resize a hit.** Fabric's damage event can cancel a hit but not change its size, so all of these want a mixin into the damage path. One piece of work, six perks. | Critical Strikes, Crush, Momentum, Finisher, Dodge, Roll |
-| **A timer that applies a vanilla effect.** Haste, speed and the like, granted and refreshed while an activity runs. | Rhythm, Trailblazer, Cripple |
-| **A mixin into one specific vanilla system**, a different one each. | Catalysis, Longer Fuse, Stable Mixture, Mending Efficiency, Template Saver, Reforge, Farmer's Diet |
+| **Multi-block breaking**, the largest job left, and the one with a hard stop for a reason. | Vein Miner, and the six active abilities: Super Breaker, Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter |
+| **A hook into one named vanilla system**, a different one each. | Mending Efficiency, Template Saver, Reforge, Catalysis, Longer Fuse, Stable Mixture, Farmer's Diet |
 | **Mob detection ranges**, which are per-mob attributes rather than one setting. | Silent Step, Soft Boots |
-| **Multi-block breaking**, the largest job here, and the one with a hard stop for a reason. | Vein Miner, and the active abilities: Super Breaker, Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter |
 | **Data that does not exist yet.** There is no treasure table in any skill file, so there is nothing to roll on. | Archaeology, Treasure Hunter |
 | **Another mod's data.** Sever is designed around the Vanilla Tweaks mob-heads datapack, and the five mobs it excludes are exactly the ones with a vanilla head, so every mob it applies to has no head item the mod can name. | Sever |
 | **Client-side drawing.** Outlining ore through stone means sending the client something to draw. | Ore Sense |
-| **A disarm mechanic**, taking a held item off a mob and dropping it. | Disarm |
 | **Bow draw speed**, which the client runs. | Steady Aim |
 | **Tracking a fired arrow after it lands.** | Recall |
-| **Shockwave geometry.** | Ground Pound |
-| **Brewing recipe changes.** | Concoctions |
+| **Telling a mace slam from an ordinary mace hit.** By the time the game reports the hit, the fall that made it a slam is over, so there is nothing left to test. | Ground Pound |
 
-The damage hook is the obvious next piece of work: it is one mechanism and it releases six perks,
-more than any other single thing on that list.
+Multi-block breaking is the next piece of work worth doing: it is one mechanism and it releases
+seven things, more than anything else left.

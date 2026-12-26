@@ -43,6 +43,8 @@
   "perks": [
     {
       "id": "critical_strikes",
+      "critical_multiplier": 2.0,
+      "_critical_multiplier_comment": "How hard a critical strike lands, as a multiple of the normal hit. The perk itself only carries how OFTEN it happens; this is how much, and without it the mod would have to invent a figure that the data does not state. 2.0 is mcMMO's own multiplier against mobs.",
       "name": "Critical Strikes",
       "origin": "mcmmo",
       "shape": "chance",
