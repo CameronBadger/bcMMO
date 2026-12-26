@@ -18,6 +18,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 
 import java.util.Locale;
 import java.util.Optional;
@@ -33,6 +34,21 @@ import java.util.Optional;
  * </pre>
  */
 public final class SkillCommands {
+    /**
+     * Who may run the administrative subcommands.
+     *
+     * <p>This cannot be a lambda. Minecraft 26.x has to be able to describe a command's
+     * permission rule to the client, and to serialise it, so {@code requires} only accepts a
+     * check it recognises; an arbitrary predicate is rejected at registration time with
+     * {@code UnsupportedOperationException: Unsupported predicate}, which happens while the
+     * command tree is built and therefore takes the whole world down with it.
+     *
+     * <p>{@code LEVEL_GAMEMASTERS} is operator level 2, the same level vanilla asks for on
+     * {@code /give} and {@code /tp}.
+     */
+    private static final PermissionProviderCheck<CommandSourceStack> OPERATOR =
+            new PermissionProviderCheck<>(CommandPermissionLevels.LEVEL_GAMEMASTERS);
+
     private SkillCommands() {
     }
 
@@ -41,8 +57,7 @@ public final class SkillCommands {
         dispatcher.register(Commands.literal("skills")
                 .executes(context -> listAll(context, registry))
                 .then(Commands.literal("set")
-                        .requires(source -> CommandPermissionLevels.LEVEL_GAMEMASTERS
-                                .check(source.permissions()))
+                        .requires(OPERATOR)
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("skill", StringArgumentType.word())
                                         .suggests(skillNames(registry))
@@ -51,8 +66,7 @@ public final class SkillCommands {
                                                 .executes(context ->
                                                         setLevel(context, registry))))))
                 .then(Commands.literal("add")
-                        .requires(source -> CommandPermissionLevels.LEVEL_GAMEMASTERS
-                                .check(source.permissions()))
+                        .requires(OPERATOR)
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("skill", StringArgumentType.word())
                                         .suggests(skillNames(registry))
