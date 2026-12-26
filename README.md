@@ -165,7 +165,7 @@ that it compiled:
 | Super Breaker, the first active ability | built, not yet seen in game |
 | `/skills display on\|off` turns that line off for one player | built, not yet seen in game |
 | `/skills hits on\|off` prints what every hit paid, perk by perk | built, not yet seen in game |
-| Sounds: a ping for a level, the fanfare for an unlock, the crit sound for extra damage, the missed-swing sound for a dodge | built, not yet seen in game |
+| Sounds and particles for all thirteen perks, the ability, every level and every unlock | built, not yet heard in game |
 
 Thirteen of the thirty perks now happen in the game: Lifesteal, Momentum, Finisher, Critical
 Strikes, Disarm, Crush, Cripple, Arrow Retrieval, Double Drops, Rhythm, Roll, Dodge and

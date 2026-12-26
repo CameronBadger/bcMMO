@@ -2,10 +2,13 @@ package dev.badger.mcmmo.perk;
 
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.feedback.Feedback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,7 +62,23 @@ public final class EffectPerks {
         if (rank <= 0) {
             return;
         }
+        if (isNew(player, MobEffects.HASTE, rank - 1)) {
+            Feedback.hasteGranted(player);
+        }
         player.addEffect(new MobEffectInstance(MobEffects.HASTE, EFFECT_TICKS, rank - 1, true, false));
+    }
+
+    /**
+     * Whether granting this effect would be news to the player.
+     *
+     * <p>Both of these are refreshed constantly, every log or every tick on the path, so a sound
+     * each time would be a drone. This asks whether the player is about to gain something they do
+     * not already have: no effect at all, or a weaker one than this. Stepping onto a path with a
+     * beacon's haste already running is therefore silent, which is right, because nothing changed.
+     */
+    private static boolean isNew(ServerPlayer player, Holder<MobEffect> effect, int amplifier) {
+        MobEffectInstance current = player.getEffect(effect);
+        return current == null || current.getAmplifier() < amplifier;
     }
 
     /**
@@ -99,6 +118,9 @@ public final class EffectPerks {
             int step = (int) Math.round(percent / SPEED_STEP_PERCENT);
             if (step <= 0) {
                 continue;
+            }
+            if (isNew(player, MobEffects.SPEED, step - 1)) {
+                Feedback.speedGranted(player);
             }
             player.addEffect(new MobEffectInstance(
                     MobEffects.SPEED, EFFECT_TICKS, step - 1, true, false));

@@ -3,6 +3,7 @@ package dev.badger.mcmmo.perk;
 import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.feedback.Feedback;
 import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,6 +66,8 @@ public final class DoubleDrops {
         if (extraHelpings <= 0) {
             return;
         }
+
+        Feedback.extraDrop(level, pos);
 
         List<ItemStack> drops = Block.getDrops(
                 state, level, pos, blockEntity, player, player.getMainHandItem());

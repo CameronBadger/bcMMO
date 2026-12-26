@@ -4,9 +4,7 @@ import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.feedback.Feedback;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -77,9 +75,7 @@ public final class DefencePerks {
             return true;
         }
 
-        // The missed-swing sound, which is already the game's way of saying a blow did nothing.
-        Feedback.sound(player, SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.8f, 0.8f);
-        Feedback.particles(player, ParticleTypes.CLOUD, 12, 0.05);
+        Feedback.turnedAside(player, false);
 
         float absorbed = graceful ? 14.0f : 7.0f;
         if (amount <= absorbed) {
@@ -122,8 +118,7 @@ public final class DefencePerks {
 
         PerkLog.note(player, "Dodge " + PerkLog.chance(chance) + " halved to "
                 + PerkLog.amount(halved));
-        Feedback.sound(player, SoundEvents.PLAYER_ATTACK_NODAMAGE, 1.0f, 1.2f);
-        Feedback.particles(player, ParticleTypes.CLOUD, 10, 0.05);
+        Feedback.turnedAside(player, true);
         DeferredDamage.queue(player, source, halved, player);
         return false;
     }

@@ -814,18 +814,43 @@ That is recorded rather than quietly changed.
 
 Every sound the mod plays is one the game already ships, used for what it already means:
 
+**Nothing a perk does happens silently.** A perk the player cannot perceive is indistinguishable
+from a perk that is broken, and these exist to make a level feel like it bought something. Every
+built perk, the one active ability, every level and every unlock has a cue, and every perk built
+from here on ships with one.
+
 | What happened | What you hear | What you see |
 |---|---|---|
 | A level | a short bright ping | the chat line |
 | Something unlocked | the experience-level fanfare | a line naming it |
 | Critical Strikes | the critical-hit sound | critical sparks |
 | Finisher | the same sound, pitched low | enchanted sparks |
-| Momentum reaching full streak | one strong-attack sound, once | nothing |
+| Momentum, each hit | a quiet thud, pitch rising with the streak | nothing |
+| Momentum at full streak | one strong-attack sound | critical sparks |
+| Disarm | something lifted out of a frame | a sweep |
+| Crush | a quiet heavy thud | nothing |
+| Cripple | honey sliding | slime |
+| Lifesteal | a small glug | hearts |
+| Arrow Retrieval | the item-pickup sound | nothing |
+| Double Drops | a bright chime at the block | the bone-meal sparkle |
+| Rhythm | a resonant chime, when the haste is new | the effect icon |
+| Trailblazer | a beacon note, when the speed is new | the effect icon |
 | Dodge or Roll | the missed-swing sound | a puff of cloud |
+| Super Breaker armed | a beacon powering up | the chat line |
+| Super Breaker fires | a conduit activating | Haste IX on the bar |
+| Super Breaker ready again | a quiet beacon note | the chat line |
 
-Crush, and Momentum below full streak, make no sound at all. They fire on every single blow, and
-a sound on every swing stops being information within a minute. The same reasoning is why a level
-is a quiet ping and only an unlock gets the fanfare.
+The perks that fire on *every* blow are quiet rather than absent. Momentum and Crush play at about
+a third of the volume of the perks that fire sometimes, so they sit under the game's own hit sound
+instead of over it. Momentum's pitch climbs as the streak builds and drops back when a hit breaks
+it, which is the only indicator of the streak anywhere in the game.
+
+Rhythm and Trailblazer are refreshed constantly, every log or every tick on the path, so they
+sound only when the effect is new: when the player had none, or a weaker one. Stepping onto a path
+with a beacon's haste already running is silent, because nothing changed.
+
+Every sound is one the game already ships, used for what it already means. All of them live in one
+file, so the vocabulary can be read in one place rather than hunted through thirteen perks.
 
 ### Why the remaining seventeen perks and five abilities are not built
 

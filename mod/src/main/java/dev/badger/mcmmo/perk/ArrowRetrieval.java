@@ -2,6 +2,7 @@ package dev.badger.mcmmo.perk;
 
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.feedback.Feedback;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -78,6 +79,7 @@ public final class ArrowRetrieval {
         }
         recovered.setCount(count);
 
+        Feedback.arrowBack(player);
         boolean taken = player.addItem(recovered);
         if (!taken) {
             // At the player's feet, never at the target. The thing that was hit may be across a

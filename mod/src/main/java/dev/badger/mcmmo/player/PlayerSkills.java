@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Optional;
@@ -134,9 +133,9 @@ public final class PlayerSkills {
         }
 
         if (unlockedSomething) {
-            Feedback.sound(player, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
+            Feedback.unlocked(player);
         } else {
-            Feedback.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7f, 1.5f);
+            Feedback.levelReached(player);
         }
     }
 

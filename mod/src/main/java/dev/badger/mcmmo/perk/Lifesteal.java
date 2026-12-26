@@ -2,6 +2,7 @@ package dev.badger.mcmmo.perk;
 
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.feedback.Feedback;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -58,6 +59,7 @@ public final class Lifesteal {
             PerkLog.note(player, "Lifesteal " + PerkLog.chance(percent) + " healed "
                     + PerkLog.amount(healed)
                     + (DeferredDamage.isApplying() ? " (from the booked hit)" : ""));
+            Feedback.healed(player);
             player.heal(healed);
         }
     }

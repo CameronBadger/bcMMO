@@ -3,6 +3,7 @@ package dev.badger.mcmmo.perk;
 import dev.badger.mcmmo.data.Ability;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.feedback.Feedback;
 import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -110,6 +111,7 @@ public final class SuperBreaker {
         }
 
         state.armedUntil = ticks + (long) ability.armSeconds() * TICKS_PER_SECOND;
+        Feedback.abilityArmed(player);
         player.sendSystemMessage(Component
                 .literal(ability.name() + " ready \u2014 break a block")
                 .withStyle(ChatFormatting.GREEN));
@@ -147,6 +149,7 @@ public final class SuperBreaker {
 
         player.addEffect(new MobEffectInstance(MobEffects.HASTE,
                 seconds * TICKS_PER_SECOND, ability.effectLevel() - 1, true, false));
+        Feedback.abilityFired(player);
         player.sendSystemMessage(Component
                 .literal(ability.name() + "! " + seconds + "s")
                 .withStyle(ChatFormatting.GOLD));
@@ -164,6 +167,7 @@ public final class SuperBreaker {
                 continue;
             }
             state.toldThemItIsReady = true;
+            Feedback.abilityReady(player);
             registry.get("mining")
                     .flatMap(SkillDefinition::activeAbility)
                     .ifPresent(ability -> player.sendSystemMessage(Component

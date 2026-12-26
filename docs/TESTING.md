@@ -183,12 +183,33 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       **Expect:** the experience-level fanfare instead of the ping, and a chat line naming what
       was unlocked. Perks and abilities are now named on unlock too, not only milestones.
       **Wrong if:** you get the ping and the fanfare together, or the fanfare on every level.
-- [ ] **Extra damage is audible** - at axes 1000, hit a mob repeatedly.
-      **Expect:** the game's own critical-hit sound and sparks on roughly three hits in eight.
-      Finisher is the same sound pitched low with enchanted sparks. Momentum makes one sound on
-      the fifth unbroken hit and then stays quiet.
-      **Wrong if:** a sound on every single hit. Crush and Momentum below full streak are
-      deliberately silent, because they fire on every blow and a sound each time is noise.
+- [ ] **Every perk says something.** Nothing a perk does is silent any more. Work through the
+      list and listen for each one:
+
+      | Perk | Listen for |
+      |---|---|
+      | Critical Strikes | the critical-hit sound and sparks |
+      | Finisher | the same sound pitched low, enchanted sparks |
+      | Momentum | a quiet thud each hit, pitch climbing, then one strong hit at five |
+      | Disarm | something lifted out of a frame, and a sweep |
+      | Crush | a quiet heavy thud on every mace blow |
+      | Cripple | honey sliding, and slime |
+      | Lifesteal | a small glug and hearts |
+      | Arrow Retrieval | the item-pickup sound |
+      | Double Drops | a bright chime at the block and green sparkle |
+      | Rhythm | a resonant chime on the first log, not every log |
+      | Trailblazer | a beacon note when you step onto the path, not every step |
+      | Dodge, Roll | the missed-swing sound and cloud |
+      | Super Breaker | a beacon powering up, a conduit when it fires, a note when it is ready |
+
+      **Wrong if:** Momentum or Crush is as loud as the rest - both fire on every blow and are
+      meant to sit under the game's own hit sound; or Rhythm and Trailblazer sound on every log
+      and every step rather than only when the effect is new.
+- [ ] **Momentum's pitch tells you the streak.** Hit a mob five times unbroken, then let
+      something hit you, then hit it again.
+      **Expect:** the pitch climbs over the five, one louder hit at the fifth, and the pitch
+      drops back to the bottom after you are hit.
+      **Wrong if:** the pitch never changes, which would mean the streak is not building.
 
 ---
 
