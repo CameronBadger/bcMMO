@@ -8,7 +8,8 @@
     "growth": 0,
     "estimated_xp_per_hour": 50000,
     "intended_hours_to_knee": 400,
-    "natural_blocks_only": true,
+    "natural_blocks_only": false,
+    "_natural_blocks_only_comment": "A planted sapling is a grown tree, not a placed log, and a tree farm is how this server is meant to be played. Placed logs therefore count. Mining and excavation keep the restriction, because a cobblestone generator and a bucket of dirt are not farms.",
     "sources": {
       "minecraft:oak_log": 70,
       "minecraft:spruce_log": 80,

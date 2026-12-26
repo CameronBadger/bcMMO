@@ -58,7 +58,7 @@ public final class ProgressHud {
      */
     private static final long REFRESH_TICKS = 20;
 
-    private static final int BAR_CELLS = 16;
+    private static final int BAR_CELLS = 10;
     private static final String FILLED = "\u2588";
     private static final String EMPTY = "\u2591";
 
@@ -187,8 +187,8 @@ public final class ProgressHud {
     }
 
     /**
-     * One line, for example {@code Mining 150 ########-------- 8,430 / 17,000}, with the bar drawn
-     * in block characters and nothing in it that {@code /skills} does not already report.
+     * One line, for example {@code Mining 150 ######---- 8,430 / 17,000}, with the bar drawn in
+     * block characters and nothing in it that {@code /skills} does not already report.
      */
     private static Component line(ServerPlayer player, SkillDefinition skill) {
         double total = PlayerSkills.total(player, skill);
@@ -207,11 +207,11 @@ public final class ProgressHud {
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
 
-        return Component.literal(skill.displayName + " " + level + "  ")
+        return Component.literal(skill.displayName + " " + level + " ")
                 .withStyle(ChatFormatting.WHITE)
                 .append(bar)
                 .append(Component.literal(
-                                String.format(Locale.ROOT, "  %,.0f / %,.0f", into, needed))
+                                String.format(Locale.ROOT, " %,.0f / %,.0f", into, needed))
                         .withStyle(ChatFormatting.GRAY));
     }
 

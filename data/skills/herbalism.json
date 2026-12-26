@@ -8,7 +8,8 @@
     "growth": 0,
     "estimated_xp_per_hour": 38600,
     "intended_hours_to_knee": 400,
-    "natural_blocks_only": true,
+    "natural_blocks_only": false,
+    "_natural_blocks_only_comment": "Replanting is the whole of farming, so a crop a player sowed counts. The farmable staples are held in check by their fading values instead, not by refusing them outright.",
     "sources": {
       "minecraft:wheat": 50,
       "minecraft:carrots": 50,

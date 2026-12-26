@@ -159,11 +159,18 @@ that it compiled:
 | Experience awarded for breaking a block | confirmed, payouts matched to the figure |
 | Placed blocks paying nothing | confirmed |
 | Experience awarded for damage dealt | not yet confirmed |
-| The progress line above the hotbar | built, not yet seen in game |
+| The progress line above the hotbar | confirmed |
 | `/skills display on\|off` turns that line off for one player | built, not yet seen in game |
 
 No perk does anything. Reaching a milestone announces it, but Vein Miner, Tailings, Super
 Breaker, Archaeology and the rest are data only; the mod counts and reports, and nothing more.
+
+Mining paces far faster than the data assumes once a beacon is involved: about one to two
+minutes a level against an intended twenty-four. Section 11 of `docs/SKILL-DESIGN.md` has
+the arithmetic and the multiplier each target pace would need. **No rate has been changed
+yet.** Woodcutting and herbalism now count blocks the player placed, because a tree farm and
+a replanted crop are how this server is meant to be played; mining and excavation still
+refuse them, because a cobblestone generator is not a farm.
 
 Progress between milestones used to be invisible, which in Mining means 250 silent levels
 between Tailings and Stone Fist. A line above the hotbar now shows the skill, its level and

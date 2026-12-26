@@ -452,7 +452,8 @@ finished, so both are upper bounds too.
 - How to record a placed block properly. There is no "a block was placed" event in Fabric, so
   the mod marks the spot a player aimed a block item at, and forgets every mark on restart.
   Until that is replaced with a mixin into placement and per-chunk storage, **natural blocks
-  only** is softer than this document asks for.
+  only** is softer than this document asks for. It now matters for two skills rather than
+  four: see section 11.
 
 ## 10. Showing progress
 
@@ -536,12 +537,13 @@ experience system already applies, not a separate decision.
 The skill, the level, and how far through the level the player is:
 
 ```
-Mining 150  ████████░░░░░░░░  8,430 / 17,000
+Mining 150 █████░░░░░ 8,430 / 17,000
 ```
 
-Sixteen cells, filled in green and empty in dark grey, with the numbers in grey. The bar was
-chosen over a bare percentage because it reads without being parsed, which is the whole point of
-a line you glance at while mining.
+Ten cells, filled in green and empty in dark grey, with the numbers in grey. The bar was chosen
+over a bare percentage because it reads without being parsed, which is the whole point of a line
+you glance at while mining. It started at sixteen cells and was cut to ten in play, because the
+first version took up too much of the screen.
 
 Still open, and deliberately left out of the first version:
 
@@ -550,3 +552,55 @@ Still open, and deliberately left out of the first version:
   It is the clearest place to teach a player why their stone pays less than it used to, but it
   also risks reading as a fault.
 - Whether the three timings should move into a data file once they have been played with.
+
+
+## 11. What counts, and how fast it pays
+
+Two findings from the first real play session, one settled and one still open.
+
+### Farms count, for the two skills that are about growing things
+
+**Woodcutting and herbalism no longer refuse a block the player placed.** A planted sapling
+becomes a grown tree, and replanting is the whole of farming, so refusing a farmed log or a sown
+crop punished the way this server is meant to be played.
+
+**Mining and excavation keep the restriction.** A cobblestone generator and a bucket of dirt are
+not farms; without the rule, either skill could be levelled by placing a block and breaking it
+again forever.
+
+Herbalism is protected a second way, which is why loosening it is safe: wheat halves in value by
+level 200, sugar cane by 150 and bamboo by 50, so a staple farm stops carrying the skill on its
+own. **Woodcutting has no fading sources at all**, so nothing yet stops a large tree farm from
+being the fastest woodcutting in the game. That wants a decision.
+
+### A beacon pays far faster than the design assumes
+
+Measured in play at Mining level 150, with a beacon:
+
+| | Rate | Minutes per level |
+|---|---|---|
+| What the design assumes | 42,500 xp/hour | 24 |
+| What a beacon actually gives | about 680,000 xp/hour | 1 to 2 |
+
+That is roughly **sixteen times** the intended rate. The cause is simple: every payout in the
+game is per block, and a beacon raises how many blocks a player breaks per second. Deepslate pays
+30 and does not fade, so a level is 567 blocks, which is about six blocks a second over ninety
+seconds. That is an ordinary rate for haste plus an efficient pickaxe.
+
+Because every cost scales together, the fix is a single multiplier and the block mix does not
+matter: multiplying the cost of a level by k multiplies the time by k.
+
+| Target | Multiplier | Mining `base` becomes | Level 1000 after this much solid beacon mining |
+|---|---|---|---|
+| 3 minutes | x2 | 34,000 | 50 hours |
+| 5 minutes | x3.3 | 56,667 | 83 hours |
+| 8 minutes | x5.3 | 90,667 | 133 hours |
+| 12 minutes | x8 | 136,000 | 200 hours |
+| 24 minutes | x16 | 272,000 | 400 hours |
+
+The last column is hours of *solid mining*, where section 7's four hundred hours means *total
+time played*. A player who spends a third of their time mining reaches level 1000 in about four
+hundred total hours at the x5.3 row, which is the one that keeps the original promise.
+
+Nothing in this section is applied yet. Section 7's rates are still the measured ones, and the
+measurement was honest; it simply measured players who were not standing in a beacon.
