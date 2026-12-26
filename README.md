@@ -108,11 +108,15 @@ It also finds the installed JDK 25 and points the build at it.
 
 | Piece | Version | Where it came from |
 |---|---|---|
-| Minecraft | 26.4.1 | the newest stable release Fabric lists |
+| Minecraft | 26.4 | the release this mod targets |
 | Fabric Loader | 0.20.1 | `meta.fabricmc.net` |
-| Fabric Loom | 1.20-SNAPSHOT | Fabric's own 26.4.1 example project |
-| Fabric API | 0.170.0+26.4.1 | Fabric's Maven |
+| Fabric Loom | 1.20-SNAPSHOT | Fabric's own example project |
+| Fabric API | 0.169.4+26.4 | the newest Fabric API built for 26.4 |
 | Java | **25** | Minecraft 26.x ships Java 25 bytecode |
+
+The mod declares `~26.4`, so Fabric will also let it load on 26.4.1 and any later patch
+in the same line. It is compiled against 26.4 itself, so 26.4 is the only version it has
+actually been built for.
 
 Java 25 is not optional. Nothing in `mod/` compiles on an older JDK, because Loom has to
 read Minecraft's own class files. Yarn mappings no longer exist for 26.x, so the code is
