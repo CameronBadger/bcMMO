@@ -130,6 +130,17 @@ public final class Feedback {
                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0);
     }
 
+    /**
+     * Mining, Vein Miner: a tumble of blocks, pitched by how much came out.
+     *
+     * <p>The pitch falls as the vein grows, so a big vein sounds heavier than a small one without
+     * needing a second sound for it.
+     */
+    public static void veinTaken(ServerPlayer player, int blocks) {
+        float pitch = 1.3f - 0.015f * Math.min(blocks, 32);
+        sound(player, SoundEvents.BUNDLE_DROP_CONTENTS, 0.8f, pitch);
+    }
+
     /** Woodcutting, Rhythm: played when the haste is new, not on every log it refreshes. */
     public static void hasteGranted(ServerPlayer player) {
         sound(player, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 1.2f);

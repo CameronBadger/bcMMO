@@ -730,6 +730,7 @@ the design intended but is not the same as being confirmed.
 | Dodge | Acrobatics | a chance to halve an incoming hit | 50% of hits |
 | Trailblazer | Acrobatics | faster on a dirt path | +80%, which is Speed IV |
 | Super Breaker | Mining | an armed burst of mining speed | Haste IX for 22s, every 4 minutes |
+| Vein Miner | Mining | one swing takes the whole connected vein | 64 further blocks |
 
 ### How a perk changes how hard a hit lands
 
@@ -858,11 +859,32 @@ with a beacon's haste already running is silent, because nothing changed.
 Every sound is one the game already ships, used for what it already means. All of them live in one
 file, so the vocabulary can be read in one place rather than hunted through thirteen perks.
 
-### Why the remaining seventeen perks and five abilities are not built
+### Taking more than one block
+
+Vein Miner and Tree Feller both break a connected run of blocks, so the rules that make that safe
+live in one place rather than two:
+
+- **Each block is taken the way the player would have taken it**, through the game's own
+  `playerDestroy` with the tool actually in hand. Fortune and Silk Touch apply, the experience orbs
+  an ore owes still appear, and the statistics still count. Removing the block and handing out its
+  loot by hand would quietly lose all three, and the loss would look like a balance decision rather
+  than a bug.
+- **The tool is never destroyed by it.** A sweep stops with one point of durability left. Losing a
+  pickaxe to a perk the player did not ask for on this particular swing is worse than taking a
+  smaller vein.
+- **A sweep cannot start a sweep**, guaranteed by a flag rather than by the fact that the event
+  does not happen to recurse.
+- **Connectivity is all twenty-six neighbours**, not the six faces. Veins and branches both run
+  diagonally, and stopping at a corner reads as broken rather than careful.
+- **Only the same block follows.** Copper next to iron stays two veins; the alternative is one
+  swing clearing a cave wall.
+- **A placed block pays nothing**, exactly as it does when broken by hand.
+
+### Why the remaining sixteen perks and five abilities are not built
 
 | Needs | Perks waiting on it |
 |---|---|
-| **Multi-block breaking**, the largest job left, and the one with a hard stop for a reason. | Vein Miner, and five active abilities: Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter. Super Breaker needed none of it, because this server's version is a speed burst with mcMMO's triple drops removed. |
+| **The ability machinery**, now that the block sweep itself exists. Tree Feller needs its block budget read out of the data the way Super Breaker's duration now is; Giga Drill Breaker is Super Breaker's own pattern on a shovel; Green Terra and the two combat abilities need no sweep at all. | Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter |
 | **A hook into one named vanilla system**, a different one each. | Mending Efficiency, Template Saver, Reforge, Catalysis, Longer Fuse, Stable Mixture, Farmer's Diet |
 | **Mob detection ranges**, which are per-mob attributes rather than one setting. | Silent Step, Soft Boots |
 | **Data that does not exist yet.** There is no treasure table in any skill file, so there is nothing to roll on. | Archaeology, Treasure Hunter |

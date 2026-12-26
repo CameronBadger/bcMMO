@@ -163,6 +163,7 @@ that it compiled:
 | Seven perks: Lifesteal, Disarm, Cripple, Arrow Retrieval, Double Drops, Rhythm, Roll | confirmed in play |
 | Six perks: Momentum, Finisher, Critical Strikes, Crush, Dodge, Trailblazer | built, not told apart from an ordinary hit by eye |
 | Super Breaker, the first active ability | built, not yet seen in game |
+| Vein Miner, and the block sweep behind it | built, not yet seen in game |
 | `/skills display on\|off` turns that line off for one player | built, not yet seen in game |
 | `/skills hits on\|off` prints what every hit paid, perk by perk | built, not yet seen in game |
 | Sounds and particles for all thirteen perks, the ability, every level and every unlock | built, not yet heard in game |

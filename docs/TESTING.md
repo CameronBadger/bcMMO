@@ -160,6 +160,16 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 ### Mining
 
+- [ ] **Vein Miner** - `/skills set <you> mining 1000`, then find an ore vein and break one block
+      of it with a pickaxe.
+      **Expect:** the whole vein goes, up to 64 further blocks, with a tumbling sound. Fortune and
+      Silk Touch apply to every block, and coal or diamond still give their experience orbs.
+      **Wrong if:** only the block you hit goes; or a vein of a *different* ore beside it also
+      goes, which should stay a separate vein; or your pickaxe breaks, which the sweep is meant to
+      stop one point short of.
+      **Also check:** place a few ore blocks yourself and break them - the sweep should still take
+      them, but they should pay no experience, the same rule as breaking one by hand.
+
 - [ ] **Super Breaker** - `/skills set <you> mining 1000`, hold a pickaxe, look at **open air** or
       the sky and right-click.
       **Expect:** a green "Super Breaker ready" line in chat. Break any block within four seconds

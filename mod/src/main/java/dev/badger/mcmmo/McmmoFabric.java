@@ -13,6 +13,7 @@ import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
 import dev.badger.mcmmo.perk.PerkLog;
 import dev.badger.mcmmo.perk.SuperBreaker;
+import dev.badger.mcmmo.perk.VeinMiner;
 import dev.badger.mcmmo.player.PlayerSkills;
 import dev.badger.mcmmo.xp.BlockBreakXp;
 import dev.badger.mcmmo.xp.CombatXp;
@@ -79,6 +80,7 @@ public final class McmmoFabric implements ModInitializer {
         DefencePerks defencePerks = new DefencePerks(registry);
         EffectPerks effectPerks = new EffectPerks(registry);
         SuperBreaker superBreaker = new SuperBreaker(registry);
+        VeinMiner veinMiner = new VeinMiner(registry, blockBreak);
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             // Read once. A placement record is spent when it is read, so experience and the
@@ -91,6 +93,9 @@ public final class McmmoFabric implements ModInitializer {
                         serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
                 effectPerks.onLogBroken(serverPlayer, state);
                 superBreaker.onBlockBroken(serverPlayer);
+                // Last, because it breaks further blocks of its own and each of those has to be
+                // paid for after the block that started it.
+                veinMiner.onBlockBroken(serverLevel, serverPlayer, pos, state, wasPlaced);
             }
         });
 

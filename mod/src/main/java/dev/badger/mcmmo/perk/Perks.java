@@ -37,7 +37,8 @@ public final class Perks {
             "woodcutting:rhythm",
             "acrobatics:roll",
             "acrobatics:dodge",
-            "acrobatics:trailblazer");
+            "acrobatics:trailblazer",
+            "mining:vein_miner");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);

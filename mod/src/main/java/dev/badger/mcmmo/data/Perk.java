@@ -50,11 +50,24 @@ public final class Perk {
      */
     public final Map<String, Double> extras;
 
+    /**
+     * Which blocks or entities the perk acts on, as written in the data.
+     *
+     * <p>Entries beginning with {@code #} are tag names and the rest are plain ids. They are kept
+     * as written rather than resolved here, because this class deliberately knows nothing about
+     * the game: resolving a tag is the job of the perk that needs it.
+     */
+    public final List<String> appliesTo;
+
+    /** Ids the perk must never act on, however the applies-to list reads. */
+    public final List<String> excludes;
+
     private Perk(String id, String name, String origin, String unit, String overflow,
                  String notes, Integer unlockedAt, List<Rank> ranks,
                  Double asymptoticHalfPoint, Double kneeLevel, Double kneeValue,
                  double tailPer1000Levels, Double floor, Double hardStop,
-                 String hardStopReason, Map<String, Double> extras) {
+                 String hardStopReason, Map<String, Double> extras,
+                 List<String> appliesTo, List<String> excludes) {
         this.id = id;
         this.name = name;
         this.origin = origin;
@@ -71,6 +84,8 @@ public final class Perk {
         this.hardStop = hardStop;
         this.hardStopReason = hardStopReason;
         this.extras = extras;
+        this.appliesTo = appliesTo;
+        this.excludes = excludes;
     }
 
     static Perk read(JsonObject o) {
@@ -99,6 +114,9 @@ public final class Perk {
             }
         }
 
+        List<String> appliesTo = strings(o, "applies_to");
+        List<String> excludes = strings(o, "excludes");
+
         JsonObject asymptotic = Json.obj(o, "asymptotic");
         JsonObject curve = Json.obj(o, "curve");
         JsonObject stop = Json.obj(o, "hard_stop");
@@ -120,8 +138,24 @@ public final class Perk {
                 curve == null ? null : Json.doubleOrNull(curve, "floor"),
                 stop == null ? null : Json.doubleOrNull(stop, "value"),
                 stop == null ? "" : Json.str(stop, "reason", ""),
-                Map.copyOf(extras)
+                Map.copyOf(extras),
+                appliesTo,
+                excludes
         );
+    }
+
+    private static List<String> strings(JsonObject o, String key) {
+        JsonElement array = o.get(key);
+        if (array == null || !array.isJsonArray()) {
+            return List.of();
+        }
+        List<String> values = new ArrayList<>();
+        for (JsonElement e : array.getAsJsonArray()) {
+            if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) {
+                values.add(e.getAsString());
+            }
+        }
+        return List.copyOf(values);
     }
 
     /**
