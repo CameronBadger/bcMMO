@@ -165,12 +165,23 @@ that it compiled:
 No perk does anything. Reaching a milestone announces it, but Vein Miner, Tailings, Super
 Breaker, Archaeology and the rest are data only; the mod counts and reports, and nothing more.
 
-Mining paced far faster than the data assumed once a beacon was involved: about one to two
-minutes a level against an intended twenty-four, because every payout is per block and a
-beacon raises blocks per second. A mining level now costs **90,000** rather than 17,000,
-which is about eight minutes of solid beacon mining. Only mining was measured, so only
-mining moved; it is now the slowest of the four gathering skills by a wide margin. Section
-11 of `docs/SKILL-DESIGN.md` has the arithmetic.
+The four gathering skills paced far faster than the recorded data assumed once a beacon was
+involved: mining came in at one to two minutes a level against an intended twenty-four,
+because every payout is per block and a beacon raises blocks per second. All four have been
+reset against each other by hand, with mining as the reference:
+
+| Skill | A level costs | Was | Share of mining |
+|---|---|---|---|
+| Mining | 90,000 | 17,000 | 100% |
+| Excavation | 67,500 | 15,840 | 75% |
+| Woodcutting | 40,000 | 20,000 | 44% |
+| Herbalism | 30,880 | 15,440 | 34% |
+
+Excavation sits lower than mining because digging is pure volume, with no ore seam to lift a
+session. Woodcutting and herbalism sit lower again because both are farm skills and farms are
+meant to be rewarded here. Levels already banked fall wherever a cost rose: experience is
+stored as a total and the level is derived from it, so nothing was lost but a level buys less.
+Section 11 of `docs/SKILL-DESIGN.md` has the arithmetic and the reasoning.
 
 Woodcutting and herbalism now count blocks the player placed, because a tree farm and a
 replanted crop are how this server is meant to be played; mining and excavation still

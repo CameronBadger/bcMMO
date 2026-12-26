@@ -4,9 +4,9 @@
   "display_name": "Woodcutting",
   "description": "Felling trees with an axe. The only skill whose ability breaks hundreds of blocks at once, so its limits matter more than its bonuses.",
   "xp": {
-    "base": 20000,
+    "base": 40000,
     "growth": 0,
-    "estimated_xp_per_hour": 50000,
+    "estimated_xp_per_hour": 100000,
     "intended_hours_to_knee": 400,
     "natural_blocks_only": false,
     "_natural_blocks_only_comment": "A planted sapling is a grown tree, not a placed log, and a tree farm is how this server is meant to be played. Placed logs therefore count. Mining and excavation keep the restriction, because a cobblestone generator and a bucket of dirt are not farms.",
@@ -30,8 +30,8 @@
       "minecraft:mangrove_roots": 10
     },
     "hours_mean": "total play",
-    "rate_basis": "measured",
-    "rate_note": "Recorded logs are worth 83.6 xp each on average. Nobody on the server mains woodcutting, so 600 logs an hour is assumed for a player who does."
+    "rate_basis": "measured, then doubled",
+    "rate_note": "Exactly double the measured figure, which was 20,000. Only a little, deliberately: farms are meant to be rewarded and a planted sapling now counts. This is the skill with no brake at all, since no log fades, so it is the one to watch. Base stays at 0.4 times the rate."
   },
   "perks": [
     {

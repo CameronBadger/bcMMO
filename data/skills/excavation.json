@@ -4,9 +4,9 @@
   "display_name": "Excavation",
   "description": "Digging with a shovel. Nothing was added to mcMMO here. The whole value of the skill is the treasure table, which is rewritten from junk into collectibles.",
   "xp": {
-    "base": 15840,
+    "base": 67500,
     "growth": 0,
-    "estimated_xp_per_hour": 39600,
+    "estimated_xp_per_hour": 168750,
     "intended_hours_to_knee": 400,
     "natural_blocks_only": true,
     "sources": {
@@ -28,8 +28,8 @@
       "minecraft:snow": 20
     },
     "hours_mean": "total play",
-    "rate_basis": "measured",
-    "rate_note": "The same player broke 275 of these blocks per hour alongside mining, at 39.6 xp a block. Scaled to 1,000 blocks an hour focused."
+    "rate_basis": "measured, then set against mining",
+    "rate_note": "Three quarters of mining. Excavation is pure volume: there is no equivalent of an iron or diamond seam to lift a session, so a digger who breaks the same number of blocks as a miner earns less by chance and more by effort, and the cheaper level is what pays that back. Raised from 15,840 after mining was corrected; the old figure came from 1,480 recorded hours of play by players who were not standing in a beacon. Base stays at 0.4 times the rate, so level 1000 still arrives at four hundred total hours."
   },
   "perks": [
     {

@@ -660,4 +660,40 @@ times cheaper per level than mining now is.** Sand and gravel in particular brea
 deepslate, so excavation is understated here rather than overstated.
 
 The scope decision was "mining only", taken when only mining had been measured. The arithmetic
-above arrived afterwards and argues the other way. Nothing has been changed on the strength of it.
+above arrived afterwards and argued the other way, and all four have now been set against each
+other by hand.
+
+### Where the four gathering skills stand
+
+Mining is the reference at 90,000 a level. The others are set as a share of it, and the share is
+a judgement about what else the skill has going for it rather than a measurement.
+
+| Skill | A level costs | Share of mining | A typical block | Blocks per level |
+|---|---|---|---|---|
+| Mining | 90,000 | 100% | deepslate at 30 | 3,000 |
+| Excavation | 67,500 | 75% | dirt or sand at 40 | 1,688 |
+| Woodcutting | 40,000 | 44% | oak log at 90 | 444 |
+| Herbalism | 30,880 | 34% | wheat at 50 | 618 |
+
+**Excavation at three quarters.** Digging is pure volume. There is no equivalent of an iron or
+diamond seam to lift a session, so a digger who breaks the same number of blocks as a miner earns
+less by chance and more by effort, and the cheaper level is what pays that back.
+
+**Woodcutting and herbalism doubled, and no more.** Both are farm skills now that a planted
+sapling and a sown crop count, and farms are meant to be rewarded here. Herbalism is also the only
+one of the four that limits itself, because its staples fade: wheat halves by level 200, sugar
+cane by 150, bamboo and short grass by 50.
+
+`estimated_xp_per_hour` moved with every base, staying at two and a half times it, so the hours
+axis still means total time played and every skill still reports level 1000 at four hundred hours.
+The rates are no longer the recorded ones; each file's `rate_basis` says how it was derived.
+
+Two things this leaves standing:
+
+- **Woodcutting is still about seven times cheaper per level than mining**, in blocks. "A little
+  bit" was the instruction and this is what a little bit looks like.
+- **Woodcutting has no fading source at all**, so a large tree farm remains the fastest
+  woodcutting in the game. It is the first place to look if the skill runs away.
+
+Levels already banked fall wherever a cost rose, because experience is stored as a total and the
+level has always been derived from it. Nothing was lost; a level simply buys less.

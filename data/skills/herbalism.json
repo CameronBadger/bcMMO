@@ -4,9 +4,9 @@
   "display_name": "Herbalism",
   "description": "Harvesting crops and plants. The one gathering skill that keeps its double drops, because several plants genuinely cannot be farmed.",
   "xp": {
-    "base": 15440,
+    "base": 30880,
     "growth": 0,
-    "estimated_xp_per_hour": 38600,
+    "estimated_xp_per_hour": 77200,
     "intended_hours_to_knee": 400,
     "natural_blocks_only": false,
     "_natural_blocks_only_comment": "Replanting is the whole of farming, so a crop a player sowed counts. The farmable staples are held in check by their fading values instead, not by refusing them outright.",
@@ -56,8 +56,8 @@
       }
     },
     "hours_mean": "total play",
-    "rate_basis": "measured",
-    "rate_note": "Recorded crops are worth 38.6 xp each on average. A thousand an hour is assumed for a focused farmer, which the fading staples then pull back."
+    "rate_basis": "measured, then doubled",
+    "rate_note": "Exactly double the measured figure, which was 15,440. Only a little, deliberately: the farmable staples already hold themselves in check by fading - wheat halves by level 200, sugar cane by 150, bamboo and short grass by 50 - and farms are meant to be rewarded on this server now that a sown crop counts. Well short of mining, which is the intent. Base stays at 0.4 times the rate."
   },
   "perks": [
     {
