@@ -3,6 +3,7 @@ package dev.badger.mcmmo.player;
 import dev.badger.mcmmo.data.Milestone;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.hud.ProgressHud;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.chat.Component;
@@ -70,6 +71,7 @@ public final class PlayerSkills {
         int before = skill.xp.levelFor(state.total(skill.id));
         double after = state.add(skill.id, amount);
         store(player, state);
+        ProgressHud.activity(player, skill);
 
         int now = skill.xp.levelFor(after);
         if (now > before) {

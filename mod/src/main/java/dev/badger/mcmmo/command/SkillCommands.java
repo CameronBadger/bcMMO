@@ -8,6 +8,7 @@ import dev.badger.mcmmo.data.Milestone;
 import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.hud.ProgressHud;
 import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -32,6 +33,7 @@ import java.util.Optional;
  *   /skills &lt;skill&gt;                  one skill in full: perks, their current values, what is next
  *   /skills set &lt;player&gt; &lt;skill&gt; &lt;level&gt;   operators only
  *   /skills add &lt;player&gt; &lt;skill&gt; &lt;xp&gt;      operators only
+ *   /skills display [on|off]         the progress line above your own hotbar
  * </pre>
  */
 public final class SkillCommands {
@@ -75,6 +77,12 @@ public final class SkillCommands {
                                                         DoubleArgument.doubleArg(0))
                                                 .executes(context ->
                                                         addXp(context, registry))))))
+                .then(Commands.literal("display")
+                        .executes(SkillCommands::showDisplay)
+                        .then(Commands.literal("on")
+                                .executes(context -> setDisplay(context, true)))
+                        .then(Commands.literal("off")
+                                .executes(context -> setDisplay(context, false))))
                 .then(Commands.argument("skill", StringArgument.word())
                         .suggests(skillNames(registry))
                         .executes(context -> describe(context, registry))));
@@ -158,6 +166,32 @@ public final class SkillCommands {
                 false));
 
         return level;
+    }
+
+    /**
+     * Reports whether this player has the progress line turned on.
+     *
+     * <p>Kept to literals rather than a true/false argument, because a literal needs none of
+     * the argument wrapping that 26.x insists on and it tab-completes by itself.
+     */
+    private static int showDisplay(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        boolean on = ProgressHud.isShowing(player);
+        context.getSource().sendSuccess(() -> Component.literal(on
+                ? "Your progress line is on. Turn it off with /skills display off"
+                : "Your progress line is off. Turn it on with /skills display on"), false);
+        return on ? 1 : 0;
+    }
+
+    private static int setDisplay(CommandContext<CommandSourceStack> context, boolean show)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        ProgressHud.setShowing(player, show);
+        context.getSource().sendSuccess(() -> Component.literal(show
+                ? "Progress line on."
+                : "Progress line off."), false);
+        return show ? 1 : 0;
     }
 
     private static int setLevel(CommandContext<CommandSourceStack> context, SkillRegistry registry)

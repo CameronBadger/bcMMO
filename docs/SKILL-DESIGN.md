@@ -456,8 +456,7 @@ finished, so both are upper bounds too.
 
 ## 10. Showing progress
 
-Nothing in this section is built. It is recorded here so the shape is settled before anyone
-writes it.
+Built. The rules below are what the code does, not a proposal.
 
 ### The gap it exists to close
 
@@ -484,34 +483,70 @@ against this version:
 | Chat | `ServerPlayer.sendSystemMessage` | levels and milestones, as now |
 | Bar at the top | `ServerBossEvent.setProgress` | a filling bar during a burst of activity |
 
-The above-hotbar line is the one this section proposes, because it appears and then leaves on
-its own, and it never scrolls chat away.
+The above-hotbar line is the one that was built, because it appears and then leaves on its own,
+and it never scrolls chat away. The game fades that text roughly three seconds after it is sent,
+which is the fade the design wanted and costs nothing to obtain: to keep the line up, keep
+sending it; to make it go away, stop.
 
-### The rules it must obey
+### Holding one skill while the others earn quietly
+
+A player crossing a hillside breaks stone, then dirt, then grass inside a few seconds. Those are
+three separate skills. A line that flipped to whichever block was hit last would be unreadable,
+so one skill holds the line and the rest stay silent while still earning in full.
+
+1. The first skill to earn anything takes the line and holds it.
+2. More of the same skill refreshes the hold, so continuous work never drops the line.
+3. Another skill during the hold is recorded and paid, and shows nothing.
+4. When the hold ends, the line goes to the most recently used skill, if the player used one
+   within the handover window; that skill then holds it in turn.
+5. When the hold ends and nothing was used inside the handover window, the line is simply not
+   sent again, and the game fades it out.
+
+Three timings govern this. They are presentation rather than balance, so they live as named
+constants in `ProgressHud` rather than in the skill files, and changing one means a rebuild.
+
+| Timing | Value | What it decides |
+|---|---|---|
+| Hold | 8 seconds | how long one skill keeps the line after its last block or hit |
+| Handover window | 3 seconds | how recent another skill must be to take the line over |
+| Refresh | 1 second | how often the line is re-sent, which also caps the update rate |
+
+Rule 4 is deliberately the most recent skill rather than the biggest earner in the window. The
+line should follow what the player's hands are on, and a player who has moved from stone to dirt
+has moved on whatever the totals say.
+
+### The rules it obeys
 
 - **Only while the activity is running.** It appears on an action that earned experience, and
   stops appearing once the player stops. It is not a permanent overlay.
-- **One skill at a time.** The skill that was just paid, not a summary of all twelve.
+- **One skill at a time.** The skill holding the line, never a summary of all twelve.
 - **Never more than once a second.** Vein Miner breaks up to 256 blocks in one swing; a message
-  per block is unusable.
-- **Off by a per-player switch.** A long-running server has players who want nothing on screen.
-  The switch belongs on the player, stored the same way levels are, so it survives a restart.
+  per block is unusable. The refresh timing is the cap.
+- **Off by a per-player switch.** `/skills display off` turns it off, `/skills display on` turns
+  it back on, and `/skills display` reports which it is. The setting is stored on the player the
+  same way levels are, so it survives a restart and a death.
 - **It carries no information `/skills` does not.** This is the same number, shown without
   asking, so the two can never disagree.
 
-### What it should say
+Creative and spectator players earn nothing, so they see nothing. That is the same rule the
+experience system already applies, not a separate decision.
 
-A line short enough to read at a glance while mining. Three things, in this order: the skill,
-the level, and how far through the level the player is.
+### What it says
+
+The skill, the level, and how far through the level the player is:
 
 ```
-Mining 150  ▏████████░░░░░░░░▏ 8,430 / 17,000
+Mining 150  ████████░░░░░░░░  8,430 / 17,000
 ```
 
-Open questions, to settle before writing it:
+Sixteen cells, filled in green and empty in dark grey, with the numbers in grey. The bar was
+chosen over a bare percentage because it reads without being parsed, which is the whole point of
+a line you glance at while mining.
 
-- Whether the bar is drawn from block characters or left out entirely in favour of a percentage.
+Still open, and deliberately left out of the first version:
+
 - Whether a near-level-up, say the last five hundred experience, is worth a different colour.
 - Whether a skill whose experience faded, such as plain stone past level 300, should say so.
   It is the clearest place to teach a player why their stone pays less than it used to, but it
   also risks reading as a fault.
+- Whether the three timings should move into a data file once they have been played with.

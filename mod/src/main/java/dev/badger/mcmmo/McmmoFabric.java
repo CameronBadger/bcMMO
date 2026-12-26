@@ -3,6 +3,7 @@ package dev.badger.mcmmo;
 import dev.badger.mcmmo.command.SkillCommands;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.hud.ProgressHud;
 import dev.badger.mcmmo.player.PlayerSkills;
 import dev.badger.mcmmo.xp.BlockBreakXp;
 import dev.badger.mcmmo.xp.CombatXp;
@@ -42,6 +43,7 @@ public final class McmmoFabric implements ModInitializer {
     public void onInitialize() {
         registry = SkillRegistry.loadFromResources();
         PlayerSkills.register();
+        ProgressHud.register();
 
         LOGGER.info("Loaded {} skills.", registry.ids().size());
         for (SkillDefinition skill : registry.all()) {

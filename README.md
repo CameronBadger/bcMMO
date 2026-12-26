@@ -148,23 +148,29 @@ All twelve skills have data files and the workbench reads them. The mod runs: a 
 world on Minecraft 26.4 loads it, reads all twelve files out of the jar, and prints each
 skill's rate at startup.
 
-Confirmed in game:
+Where each piece stands. "Confirmed" means it was watched working in a real world, not
+that it compiled:
 
 | Behaviour | State |
 |---|---|
 | Loads and reads all twelve skill files | confirmed |
 | `/skills` and `/skills <skill>` report level, progress and perk values | confirmed |
 | `/skills set` and `/skills add` change a level and announce it | confirmed |
-| Experience awarded for breaking a block | not yet confirmed |
-| Placed blocks paying nothing | not yet confirmed |
+| Experience awarded for breaking a block | confirmed, payouts matched to the figure |
+| Placed blocks paying nothing | confirmed |
 | Experience awarded for damage dealt | not yet confirmed |
+| The progress line above the hotbar | built, not yet seen in game |
+| `/skills display on\|off` turns that line off for one player | built, not yet seen in game |
 
 No perk does anything. Reaching a milestone announces it, but Vein Miner, Tailings, Super
 Breaker, Archaeology and the rest are data only; the mod counts and reports, and nothing more.
 
-Progress is also invisible between milestones, which in Mining means 250 silent levels between
-Tailings and Stone Fist. Section 10 of `docs/SKILL-DESIGN.md` settles the shape of an
-above-the-hotbar progress line to fix that. It is not built.
+Progress between milestones used to be invisible, which in Mining means 250 silent levels
+between Tailings and Stone Fist. A line above the hotbar now shows the skill, its level and
+how far through the level the player is, for as long as they keep working and a few seconds
+after. One skill holds that line at a time, so breaking stone into dirt into grass does not
+make it flicker between three skills; the others earn in full while they wait their turn.
+Section 10 of `docs/SKILL-DESIGN.md` has the timings and the reasoning.
 
 Pacing is calibrated against about 1,750 hours of recorded play across two servers.
 Hours mean **total time played**: every skill reaches level 1000 at four hundred hours
