@@ -91,28 +91,6 @@
       },
       "yardstick": "minutes_saved_per_hour",
       "notes": "One swing takes the whole connected vein. The number is how many blocks it may take."
-    },
-    {
-      "id": "ore_sense",
-      "name": "Ore Sense",
-      "origin": "new",
-      "shape": "radius",
-      "unit": "blocks",
-      "curve": {
-        "shape": "linear_then_tail",
-        "knee": {
-          "level": 1000,
-          "value": 16
-        },
-        "tail_per_1000_levels": 1,
-        "floor": 3
-      },
-      "hard_stop": {
-        "value": 48,
-        "reason": "Outlining every ore in a larger radius costs more network traffic than the client can absorb."
-      },
-      "yardstick": "minutes_saved_per_hour",
-      "notes": "Briefly outlines ore through stone after breaking an ore block."
     }
   ],
   "active_ability": {

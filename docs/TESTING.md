@@ -251,24 +251,22 @@ These are the places where this round of work could go wrong in a way a single c
 
 ## 5. What is deliberately not built
 
-Thirty perks and six active abilities are described in the design document. **Thirteen perks and
-one ability are built.** The other seventeen perks and five abilities are not, and
+Twenty-eight perks and six active abilities are described in the design document.
+**Eighteen perks and one ability are built.** Ten perks and five abilities are not, and
 `/skills <skill>` marks every one of them **(not built yet)** so the command never implies
 otherwise.
 
+Two further perks were **dropped on 2026-12-26** rather than built, and no longer appear in the
+skill data at all: **Ore Sense** (outlining ore through stone has to be drawn by the client) and
+**Steady Aim** (the bow's draw is timed by the client). This mod is server-side only.
+
 | Not built | Why |
 |---|---|
-| Vein Miner, and five of the six active abilities | multi-block breaking, the largest single job left |
-| Ore Sense | needs the client told what to draw |
+| Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter | the five remaining active abilities; the block sweep exists, the rest of the ability machinery does not |
+| Mending Efficiency, Template Saver, Reforge | each needs a mixin into one named vanilla system |
+| Catalysis, Longer Fuse, Stable Mixture | the same, for brewing time, potion duration and splash range |
+| Silent Step, Soft Boots | mob detection ranges are per-mob attributes, not one setting, and reaching them needs a mixin |
 | Archaeology, Treasure Hunter | there is no treasure table in any skill file to roll on |
-| Sever | needs the Vanilla Tweaks heads datapack's own items; every mob it applies to has no vanilla head |
-| Mending Efficiency, Template Saver, Reforge | each needs a hook into one named vanilla system |
-| Catalysis, Longer Fuse, Stable Mixture | the same, for brewing, duration and splash range |
-| Farmer's Diet | needs a hook on eating |
-| Steady Aim | bow draw speed is run by the client |
-| Recall | needs a fired arrow tracked after it lands |
-| Ground Pound | the mace slam cannot be told apart from an ordinary mace hit after the fact |
-| Silent Step, Soft Boots | mob detection ranges are per-mob attributes, not one setting |
 
 ## 6. Known deviations, already decided
 

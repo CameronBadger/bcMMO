@@ -81,13 +81,15 @@ Every perk below is settled. Nothing is left open.
 
 ### Mining
 - **Vein Miner** — one swing takes the whole connected ore vein
-- **Ore Sense** — ore glows through stone, radius scales with level
 - **Tailings** — up to five declared spoil blocks yield nothing at all, so the pack never fills
   with stone; off until switched on, because a voided block cannot be recovered
 - **Stone Fist** — break stone-tier blocks bare-handed, with drops, **deliberately slower
   than a pickaxe**; the point is no tool swap and no durability while shaping a build
 - **Super Breaker** (active, mcMMO) — speed burst only, triple drops removed
 - **Blast Mining** (active, mcMMO) — eight ranks, detonate TNT at range
+
+**Ore Sense dropped** on 2026-12-26: outlining ore through stone has to be drawn by the client,
+and this mod is server-side only.
 
 ### Woodcutting
 - **Timber Haul** — felled logs land in your pack, no dropped items to chase
@@ -155,11 +157,11 @@ Axe Mastery, Armor Impact and Limit Break dropped.
 
 ### Archery
 - **Arrow Retrieval** (mcMMO) — recover spent arrows
-- **Steady Aim** — the bow reaches full draw faster; bows have no vanilla draw-speed enchantment
 - **Recall** — fired arrows return to you, tipped and spectral arrows included, which
   Infinity cannot do
 
-No active ability, matching mcMMO. Grapple, Weak Point and Arrow Storm rejected.
+No active ability, matching mcMMO. Grapple, Weak Point and Arrow Storm rejected. **Steady Aim
+dropped** on 2026-12-26: the bow's draw is timed by the client, and this mod is server-side only.
 
 ### Maces
 - **Crush** (mcMMO, modified) — a small **percentage** damage bonus, not a flat one
@@ -915,19 +917,23 @@ rolled until it yields, up to a firm cap of four hundred tries — a bounded loo
 comparisons, run on a quarter of sword kills. What comes back is the pack's exact head, variant and
 all, and nothing about it lives here.
 
-### Why the remaining twelve perks and five abilities are not built
+### Why the remaining ten perks and five abilities are not built
+
+Eighteen of the twenty-eight perks are built. Two more were dropped rather than built, because
+they cannot be done server-side at all. Ten are left.
 
 | Needs | Perks waiting on it |
 |---|---|
-| **The ability machinery**, now that the block sweep itself exists. Tree Feller needs its block budget read out of the data the way Super Breaker's duration now is; Giga Drill Breaker is Super Breaker's own pattern on a shovel; Green Terra and the two combat abilities need no sweep at all. | Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter |
-| **A hook into one named vanilla system**, a different one each. | Mending Efficiency, Template Saver, Reforge, Catalysis, Longer Fuse, Stable Mixture, Farmer's Diet |
-| **Mob detection ranges**, which are per-mob attributes rather than one setting. | Silent Step, Soft Boots |
-| **Data that does not exist yet.** There is no treasure table in any skill file, so there is nothing to roll on. | Archaeology, Treasure Hunter |
-| **Another mod's data.** Sever is designed around the Vanilla Tweaks mob-heads datapack, and the five mobs it excludes are exactly the ones with a vanilla head, so every mob it applies to has no head item the mod can name. | Sever |
-| **Client-side drawing.** Outlining ore through stone means sending the client something to draw. | Ore Sense |
-| **Bow draw speed**, which the client runs. | Steady Aim |
-| **Tracking a fired arrow after it lands.** | Recall |
-| **Telling a mace slam from an ordinary mace hit.** By the time the game reports the hit, the fall that made it a slam is over, so there is nothing left to test. | Ground Pound |
+| **A mixin**, which is code injected into one of the game's own methods. The mod has never used one: everything so far hooks a published event. Eight perks cannot be reached any other way, each needing a different injection point. | Mending Efficiency, Template Saver, Reforge, Catalysis, Longer Fuse, Stable Mixture, Silent Step, Soft Boots |
+| **A treasure table, which does not exist in any skill file yet.** The tiers have been decided in conversation (sherds are collectible, armour trims are trophy) but never written down, so there is nothing to roll on. | Archaeology, Treasure Hunter |
+| **The ability machinery.** Tree Feller needs its block budget read out of the data the way Super Breaker's duration now is; Giga Drill Breaker is Super Breaker's own pattern on a shovel; Green Terra and the two combat abilities need no block sweep at all. | *(the five active abilities)* |
 
-Multi-block breaking is the next piece of work worth doing: it is one mechanism and it releases
-seven things, more than anything else left.
+**Dropped, not waiting.** Both were cut on 2026-12-26 because the server cannot do them:
+
+| Dropped | Why |
+|---|---|
+| **Ore Sense** | Outlining ore through stone means sending the client something to draw. |
+| **Steady Aim** | The bow's time to full draw is timed and animated by the client. |
+
+Mixins are the next piece of work worth doing: it is one piece of new infrastructure and it
+releases eight perks, more than anything else left.

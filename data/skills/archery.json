@@ -39,28 +39,6 @@
   },
   "perks": [
     {
-      "id": "steady_aim",
-      "name": "Steady Aim",
-      "origin": "new",
-      "shape": "scalar",
-      "unit": "percent_of_vanilla",
-      "curve": {
-        "shape": "linear_then_tail",
-        "knee": {
-          "level": 1000,
-          "value": 35
-        },
-        "tail_per_1000_levels": 1
-      },
-      "hard_stop": {
-        "value": 60,
-        "reason": "A bow that reaches full draw almost instantly removes the cost of every shot and outclasses the crossbow entirely."
-      },
-      "yardstick": "effective_damage_per_second",
-      "notes": "Faster time to full draw. Passes the no-duplication rule because Quick Charge is crossbow-only; bows have no draw-speed enchantment at all.",
-      "unlocked_at": 50
-    },
-    {
       "id": "arrow_retrieval",
       "name": "Arrow Retrieval",
       "origin": "mcmmo",
