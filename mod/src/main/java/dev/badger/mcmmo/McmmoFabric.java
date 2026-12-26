@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.BlockEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,9 +65,14 @@ public final class McmmoFabric implements ModInitializer {
                         combat.onDamage(entity, source, damageTaken));
 
         // Marks where a player aimed a block item, so that breaking your own wall earns nothing.
+        // A block normally goes against the face that was clicked, but when the clicked block is
+        // one a block replaces outright - grass, a fern, snow, water - it goes where that block
+        // already is. Marking the wrong one of those two would quietly let a player farm their
+        // own blocks, so the aimed block decides which spot is marked.
         BlockEvents.USE_ITEM_ON.register((stack, state, level, pos, player, hand, hit) -> {
             if (!level.isClientSide() && stack.getItem() instanceof BlockItem) {
-                PlacedBlocks.mark(level, pos.relative(hit.getDirection()));
+                BlockPos placedAt = state.canBeReplaced() ? pos : pos.relative(hit.getDirection());
+                PlacedBlocks.mark(level, placedAt);
             }
             return null;
         });
