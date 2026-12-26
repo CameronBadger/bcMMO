@@ -43,6 +43,13 @@ public final class Perks {
         return BUILT.contains(skillId + ":" + perkId);
     }
 
+    /** The active abilities that do something, keyed the same way as the perks. */
+    private static final Set<String> BUILT_ABILITIES = Set.of("mining:super_breaker");
+
+    public static boolean isBuiltAbility(String skillId, String abilityId) {
+        return BUILT_ABILITIES.contains(skillId + ":" + abilityId);
+    }
+
     private Perks() {
     }
 

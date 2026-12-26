@@ -68,6 +68,10 @@ public final class EffectPerks {
      * <p>Checked every tick, and the effect outlives the step by a few seconds, so crossing a
      * junction or a gap in the path does not stutter. This is the one mechanic that gives a path
      * block a reason to exist; vanilla gives it none.
+     *
+     * <p>The top rank is Speed IV. A potion of swiftness gives Speed II and a beacon gives Speed
+     * I, so anything at or below Speed II is something the player already had; only the ranks
+     * above it make the perk worth the levels.
      */
     public void tick(MinecraftServer server) {
         SkillDefinition acrobatics = registry.get("acrobatics").orElse(null);

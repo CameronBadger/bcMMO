@@ -128,7 +128,7 @@
         "shape": "linear_then_tail",
         "knee": {
           "level": 1000,
-          "value": 40
+          "value": 80
         },
         "tail_per_1000_levels": 1
       },
@@ -136,11 +136,11 @@
         "minecraft:dirt_path"
       ],
       "hard_stop": {
-        "value": 50,
-        "reason": "Past about half again walking speed the world cannot load chunks fast enough and the player rubber-bands."
+        "value": 100,
+        "reason": "Past double walking speed the world cannot load chunks fast enough and the player rubber-bands."
       },
       "yardstick": "minutes_saved_per_hour",
-      "notes": "Movement speed on dirt path blocks, lingering a second after leaving the path so junctions do not stutter. Gives paths a reason to exist, which no vanilla mechanic does. Not Soul Speed: different block, different world.",
+      "notes": "Movement speed on dirt path blocks, lingering a few seconds after leaving the path so junctions do not stutter. The game grants speed in whole steps of a fifth, so this lands on Speed II where it unlocks, Speed III about two thirds of the way, and Speed IV at level 1000. Speed II is the most a potion gives, so only the top rank is something vanilla cannot already do, which is the point. Gives paths a reason to exist, which no vanilla mechanic does. Not Soul Speed: different block, different world.",
       "unlocked_at": 400
     }
   ],

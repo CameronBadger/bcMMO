@@ -175,7 +175,7 @@ No active ability, matching mcMMO. Grapple, Weak Point and Arrow Storm rejected.
   never procs when the halved damage would still kill you
 - **Silent Step** — reduces **hearing**: sculk sensors, vibrations, footfall reactions
 - **Soft Boots** — reduces **sight**: the radius at which a mob spots you, plus no trampled crops
-- **Trailblazer** — movement speed on dirt path blocks, scaling with level
+- **Trailblazer** — movement speed on dirt path blocks, scaling with level, reaching Speed IV
 
 Ledge Grab and Wall Kick rejected.
 
@@ -431,7 +431,7 @@ finished, so both are upper bounds too.
 | Dodge | Halves damage, never avoids, as mcMMO | Keeps combat real at any level |
 | Silent Step / Soft Boots | Mobs always notice within 4 blocks | Otherwise you walk through a zombie's face untouched |
 | Silent Step / Soft Boots | No effect on the Warden | The deep dark must stay frightening |
-| Trailblazer | About +50% movement | Past this the world cannot load chunks fast enough and you rubber-band |
+| Trailblazer | Double movement speed | Past this the world cannot load chunks fast enough and you rubber-band |
 | Tree Feller | 400 blocks | Beyond this the server visibly stalls |
 | Vein Miner | To be set | Same stall risk as Tree Feller |
 | Reforge | An enchantment's natural maximum | Unsafe levels break balance outright |
@@ -702,13 +702,15 @@ level has always been derived from it. Nothing was lost; a level simply buys les
 
 ## 12. Perks that do something
 
-Thirty perks are described in this document. **Thirteen now happen in the game.** The other
-seventeen, and all six active abilities, are still numbers it reports and never acts on, and
-`/skills <skill>` marks each of those **(not built yet)** so nobody has to guess which is which.
+Thirty perks and six active abilities are described in this document. **Thirteen perks and one
+ability now happen in the game.** The other seventeen perks and five abilities are still numbers
+it reports and never acts on, and `/skills <skill>` marks each of those **(not built yet)** so
+nobody has to guess which is which.
 
-`docs/TESTING.md` is the list of what to check in a real world. Nothing here has been watched
-working; it has been compiled, and the shipped jar has been read back to confirm it calls the
-methods it should.
+`docs/TESTING.md` is the list of what to check in a real world. Seven of the thirteen have now
+been seen working in play: Lifesteal, Disarm, Cripple, Arrow Retrieval, Double Drops, Rhythm and
+Roll. The damage-shaping perks could not be told apart from an ordinary hit by eye, which is what
+the design intended but is not the same as being confirmed.
 
 ### What works
 
@@ -721,12 +723,13 @@ methods it should.
 | Disarm | Axes | a chance to knock a mob's weapon out of its hands | 30% of hits |
 | Crush | Maces | a flat percentage on top of every mace hit | +12% |
 | Cripple | Maces | a chance of slowness on hit | 40% of hits |
-| Arrow Retrieval | Archery | the arrow that killed something returns | always |
+| Arrow Retrieval | Archery | the arrow comes back from any hit that lands, not only a kill | always |
 | Double Drops | Herbalism | a harvest yields twice, and past certainty sometimes three times | always doubles |
 | Rhythm | Woodcutting | haste while chopping, refreshed by each log | Haste IV |
 | Roll | Acrobatics | a chance to absorb a fixed bite out of a fall | always, 7 or 14 points |
 | Dodge | Acrobatics | a chance to halve an incoming hit | 20% of hits |
-| Trailblazer | Acrobatics | faster on a dirt path | +40% |
+| Trailblazer | Acrobatics | faster on a dirt path | +80%, which is Speed IV |
+| Super Breaker | Mining | an armed burst of mining speed | Haste IX for 22s, every 4 minutes |
 
 ### How a perk changes how hard a hit lands
 
@@ -779,12 +782,20 @@ yet to replace the in-memory record with proper per-chunk storage, which section
 - **Rhythm and Trailblazer land on whole effect steps.** They are granted as the game's own haste
   and speed, which come in whole levels. At level 1000 both land exactly on their intended value;
   below that they step rather than slide.
+- **Super Breaker's strength does not scale**, only its duration does, as in mcMMO. The strength
+  is fixed at the one level that matters: Haste IX, which is what breaks deepslate in a single
+  tick with an Efficiency V pickaxe. Deepslate is hardness 3 and a block breaks in one tick once
+  mining speed reaches thirty times hardness, so ninety. A diamond pickaxe is 8, Efficiency adds
+  level squared plus one, so 26 at Efficiency V, giving 34. Haste multiplies by one plus a fifth
+  per level, so Haste VIII reaches 88.4 and misses; Haste IX reaches 95.2. Netherite is 9 and
+  arrives at Haste VIII, so nine is the figure that works for both. Deepslate ore is hardness 4.5
+  and stays slower on purpose.
 
-### Why the remaining seventeen are not built
+### Why the remaining seventeen perks and five abilities are not built
 
 | Needs | Perks waiting on it |
 |---|---|
-| **Multi-block breaking**, the largest job left, and the one with a hard stop for a reason. | Vein Miner, and the six active abilities: Super Breaker, Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter |
+| **Multi-block breaking**, the largest job left, and the one with a hard stop for a reason. | Vein Miner, and five active abilities: Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter. Super Breaker needed none of it, because this server's version is a speed burst with mcMMO's triple drops removed. |
 | **A hook into one named vanilla system**, a different one each. | Mending Efficiency, Template Saver, Reforge, Catalysis, Longer Fuse, Stable Mixture, Farmer's Diet |
 | **Mob detection ranges**, which are per-mob attributes rather than one setting. | Silent Step, Soft Boots |
 | **Data that does not exist yet.** There is no treasure table in any skill file, so there is nothing to roll on. | Archaeology, Treasure Hunter |

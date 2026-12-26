@@ -11,6 +11,7 @@ import dev.badger.mcmmo.perk.DoubleDrops;
 import dev.badger.mcmmo.perk.EffectPerks;
 import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
+import dev.badger.mcmmo.perk.SuperBreaker;
 import dev.badger.mcmmo.player.PlayerSkills;
 import dev.badger.mcmmo.xp.BlockBreakXp;
 import dev.badger.mcmmo.xp.CombatXp;
@@ -22,6 +23,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.BlockEvents;
+import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,6 +77,7 @@ public final class McmmoFabric implements ModInitializer {
         HitPerks hitPerks = new HitPerks(registry);
         DefencePerks defencePerks = new DefencePerks(registry);
         EffectPerks effectPerks = new EffectPerks(registry);
+        SuperBreaker superBreaker = new SuperBreaker(registry);
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             // Read once. A placement record is spent when it is read, so experience and the
@@ -86,6 +89,7 @@ public final class McmmoFabric implements ModInitializer {
                 doubleDrops.onBlockBroken(
                         serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
                 effectPerks.onLogBroken(serverPlayer, state);
+                superBreaker.onBlockBroken(serverPlayer);
             }
         });
 
@@ -94,21 +98,33 @@ public final class McmmoFabric implements ModInitializer {
                     combat.onDamage(entity, source, damageTaken);
                     lifesteal.onDamage(entity, source, damageTaken);
                     hitPerks.onDamage(entity, source, damageTaken);
+                    arrowRetrieval.onDamage(entity, source, damageTaken);
                 });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(defencePerks::allowDamage);
 
-        ServerLivingEntityEvents.AFTER_DEATH.register(arrowRetrieval::onDeath);
+        // Right-clicking at nothing in particular is how Super Breaker is armed. The game hands
+        // a mod the same event whether a block was clicked or not, so the ability traces the
+        // player's line of sight itself; this only passes the click along.
+        ItemEvents.USE.register((level, player, hand) -> {
+            if (!level.isClientSide()) {
+                superBreaker.onUseItem(player, hand);
+            }
+            return null;
+        });
 
         // Damage a perk has booked arrives here, a tick after the blow it belongs to, and
         // the walking-speed check runs in the same pass.
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             DeferredDamage.tick(server);
             effectPerks.tick(server);
+            superBreaker.tick(server);
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register(
-                (handler, server) -> hitPerks.forget(handler.getPlayer().getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            hitPerks.forget(handler.getPlayer().getUUID());
+            superBreaker.forget(handler.getPlayer().getUUID());
+        });
 
         // Marks where a player aimed a block item, so that breaking your own wall earns nothing.
         // A block normally goes against the face that was clicked, but when the clicked block is

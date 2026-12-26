@@ -11,15 +11,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Archery: the arrow that killed something comes back.
+ * Archery: an arrow that hits something comes back.
+ *
+ * <p>Any hit that actually lands pays, not only the hit that kills. Vanilla destroys an arrow
+ * the moment it strikes a living target, so there is nothing to walk over and pick up; without
+ * this the arrows spent on anything that survives are simply gone.
  *
  * <p>It returns the arrow that was actually fired, taken from the arrow entity itself, so a
  * tipped or spectral arrow comes back as what it was rather than as a plain one.
  *
- * <p>An arrow fired from an Infinity bow is refused. The game marks such an arrow as one that
- * can never be picked up, because it was never spent; handing it back would be making arrows out
- * of nothing rather than recovering one, and it would also quietly make Infinity better, which
- * the design forbids.
+ * <p>One arrow gets one roll. A piercing arrow passes through several targets and reports a hit
+ * on each, so the arrow is marked as spent the first time it is rolled for. The mark used is the
+ * game's own "this arrow can never be picked up" flag, which also means an arrow that somehow
+ * survives its flight cannot be recovered twice.
+ *
+ * <p>An arrow fired from an Infinity bow is refused, because it carries that same flag from the
+ * start. It was never spent, so handing one back would be making arrows out of nothing rather
+ * than recovering one, and it would quietly make Infinity better, which the design forbids.
  */
 public final class ArrowRetrieval {
     private final SkillRegistry registry;
@@ -28,8 +36,8 @@ public final class ArrowRetrieval {
         this.registry = registry;
     }
 
-    public void onDeath(LivingEntity victim, DamageSource source) {
-        if (victim.level().isClientSide()) {
+    public void onDamage(LivingEntity victim, DamageSource source, float damageTaken) {
+        if (victim.level().isClientSide() || damageTaken <= 0.0f) {
             return;
         }
         if (!(source.getEntity() instanceof ServerPlayer player) || !Perks.earns(player)) {
@@ -47,6 +55,10 @@ public final class ArrowRetrieval {
         if (archery == null) {
             return;
         }
+
+        // Spend the arrow's one roll now, whatever the roll turns out to be, so a piercing shot
+        // through five mobs is still one arrow and one chance at getting it back.
+        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
 
         double percent = Perks.value(player, archery, "arrow_retrieval");
         boolean cascade = archery.perk("arrow_retrieval").map(p -> p.cascades()).orElse(false);

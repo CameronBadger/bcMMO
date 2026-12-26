@@ -120,14 +120,20 @@
     "name": "Super Breaker",
     "origin": "mcmmo_modified",
     "unlocked_at": 50,
-    "trigger": "Right-click with a pickaxe while not looking at a block to arm it, then break a block.",
+    "trigger": "Right-click with a pickaxe while looking at nothing to arm it, then break a block with that pickaxe.",
+    "arm_seconds": 4,
     "duration": {
       "unit": "seconds",
+      "base_seconds": 2,
+      "seconds_per_levels": 50,
+      "levels_counted_max": 1000,
       "formula": "2 + floor(min(level, 1000) / 50)",
       "max": 22
     },
     "cooldown_seconds": 240,
-    "effect": "A large temporary mining speed buff. mcMMO's triple drops are removed: this server does not need the ore.",
+    "effect_level": 9,
+    "_effect_level_comment": "Haste IX, which is the figure that instantly breaks deepslate with an Efficiency V pickaxe. Deepslate is hardness 3 and the game breaks a block in one tick once mining speed reaches thirty times hardness, so ninety. A diamond pickaxe is 8, Efficiency adds level squared plus one, so 26 at V, giving 34. Haste multiplies by one plus a fifth per level, so Haste VIII gives 88.4 and misses, and Haste IX gives 95.2. Netherite is 9 and gets there at Haste VIII, so nine is the level that works for both. Deepslate ore is hardness 4.5 and stays slower on purpose.",
+    "effect": "Haste IX while it lasts, enough to break deepslate instantly with an Efficiency V pickaxe. mcMMO's triple drops are removed: this server does not need the ore.",
     "yardstick": "peak_output_during_window"
   },
   "milestones": [

@@ -41,13 +41,13 @@ No need to repeat these unless something looks wrong later.
 
 ---
 
-## 3. The thirteen perks that are built
+## 3. The thirteen perks, and the one active ability, that are built
 
 Set the level first in each case. Values below are what the data gives at level 1000.
 
 ### Swords
 
-- [ ] **Lifesteal** - `/skills set <you> swords 1000`, then hit a mob with a sword.
+- [x] **Lifesteal** - `/skills set <you> swords 1000`, then hit a mob with a sword.
       **Expect:** your health rises by about 15% of the damage you dealt, every hit.
       **Wrong if:** nothing happens on any hit, or it also heals you when you shoot a bow.
 
@@ -67,7 +67,7 @@ Set the level first in each case. Values below are what the data gives at level 
       **Wrong if:** you never see a doubled hit, or you see a hit land three or four times over,
       which would mean a critical is setting off another critical.
 
-- [ ] **Disarm** - same level. Hit a skeleton or a pillager, repeatedly.
+- [x] **Disarm** - same level. Hit a skeleton or a pillager, repeatedly.
       **Expect:** roughly three hits in ten knock the bow or crossbow out of its hands onto the
       floor, and it stops shooting.
       **Wrong if:** it never drops, the item vanishes instead of dropping, or it works on players.
@@ -78,21 +78,26 @@ Set the level first in each case. Values below are what the data gives at level 
       **Expect:** every hit is about 12% harder than the same mace at level 0.
       **Wrong if:** damage is unchanged, or a hit lands twice over as two visible blows.
 
-- [ ] **Cripple** - same level. Hit a mob several times.
+- [x] **Cripple** - same level. Hit a mob several times.
       **Expect:** roughly two hits in five give it Slowness for three seconds.
       **Wrong if:** it never slows, or the slowness never wears off.
 
 ### Archery
 
-- [ ] **Arrow Retrieval** - `/skills set <you> archery 1000`, then kill a mob with a bow.
-      **Expect:** the arrow is back in your inventory every single time, and a tipped arrow comes
-      back as the same tipped arrow.
-      **Wrong if:** nothing returns, or an **Infinity** bow also returns arrows - that one is
-      deliberately refused, because those arrows were never spent.
+- [x] **Arrow Retrieval, on a kill** - confirmed working in play.
+
+- [ ] **Arrow Retrieval, on any hit** - `/skills set <you> archery 1000`, then shoot a mob and
+      let it survive.
+      **Expect:** the arrow comes back from that hit too, not only from the hit that kills, and a
+      tipped arrow comes back as the same tipped arrow.
+      **Wrong if:** nothing comes back until the mob dies; or a **Piercing** bow hands back one
+      arrow for every mob it passes through, because one arrow gets one chance however many
+      targets it hits; or an **Infinity** bow returns arrows at all, which is deliberately
+      refused because those arrows were never spent.
 
 ### Herbalism
 
-- [ ] **Double Drops** - `/skills set <you> herbalism 1000`, then break a **wild** flower, crop or
+- [x] **Double Drops** - `/skills set <you> herbalism 1000`, then break a **wild** flower, crop or
       mushroom that you did not place.
       **Expect:** two drop, every time.
       **Wrong if:** only one drops. Then check you are not breaking something you planted or
@@ -101,14 +106,14 @@ Set the level first in each case. Values below are what the data gives at level 
 
 ### Woodcutting
 
-- [ ] **Rhythm** - `/skills set <you> woodcutting 1000`, then break a log.
+- [x] **Rhythm** - `/skills set <you> woodcutting 1000`, then break a log.
       **Expect:** Haste IV appears and refreshes as you keep chopping, and fades a few seconds
       after you stop. With an Efficiency V axe, logs should break instantly.
       **Wrong if:** no haste appears, or it appears from breaking something that is not a log.
 
 ### Acrobatics
 
-- [ ] **Roll** - `/skills set <you> acrobatics 1000`, then jump off a five-block drop.
+- [x] **Roll** - `/skills set <you> acrobatics 1000`, then jump off a five-block drop.
       **Expect:** no damage at all, every time.
       Then fall about twenty blocks while **sneaking**: fourteen points should be absorbed and the
       rest should still hurt.
@@ -121,8 +126,25 @@ Set the level first in each case. Values below are what the data gives at level 
       the perk is meant to stand down when half the hit would still be fatal.
 
 - [ ] **Trailblazer** - same level. Walk along a stretch of dirt path.
-      **Expect:** Speed II while you are on it, lingering a few seconds after you step off.
-      **Wrong if:** it never appears, or it keeps you fast on grass and stone too.
+      **Expect:** **Speed IV** while you are on it, lingering a few seconds after you step off.
+      At level 400 it is Speed II and at level 750 Speed III, so check the level if the number
+      looks low.
+      **Wrong if:** it never appears, it keeps you fast on grass and stone too, or you rubber-band
+      - snapping back a step or two means the world cannot load chunks fast enough and the top
+      rank needs dropping.
+
+### Mining
+
+- [ ] **Super Breaker** - `/skills set <you> mining 1000`, hold a pickaxe, look at **open air** or
+      the sky and right-click.
+      **Expect:** a green "Super Breaker ready" line in chat. Break any block within four seconds
+      and you get **Haste IX for 22 seconds**, which breaks plain deepslate instantly with an
+      Efficiency V pickaxe. Then a four-minute cooldown, and a line in chat when it is up again.
+      **Wrong if:** right-clicking a **block** arms it - only a click at nothing should; or
+      deepslate still takes more than one tick with Efficiency V; or the window arrives but
+      breaking the next block re-arms it, which would mean the cooldown is not being set.
+      **Note:** deepslate **ore** is harder than deepslate and stays slower on purpose. Arming,
+      the window and the cooldown live in memory, so a restart forgets them.
 
 ---
 
@@ -145,13 +167,14 @@ These are the places where this round of work could go wrong in a way a single c
 
 ## 5. What is deliberately not built
 
-Thirty perks are described in the design document. **Thirteen are built.** The other seventeen,
-and all six active abilities, are not, and `/skills <skill>` marks every one of them
-**(not built yet)** so the command never implies otherwise.
+Thirty perks and six active abilities are described in the design document. **Thirteen perks and
+one ability are built.** The other seventeen perks and five abilities are not, and
+`/skills <skill>` marks every one of them **(not built yet)** so the command never implies
+otherwise.
 
 | Not built | Why |
 |---|---|
-| Vein Miner, and all six active abilities | multi-block breaking, the largest single job left |
+| Vein Miner, and five of the six active abilities | multi-block breaking, the largest single job left |
 | Ore Sense | needs the client told what to draw |
 | Archaeology, Treasure Hunter | there is no treasure table in any skill file to roll on |
 | Sever | needs the Vanilla Tweaks heads datapack's own items; every mob it applies to has no vanilla head |
@@ -170,5 +193,8 @@ and all six active abilities, are not, and `/skills <skill>` marks every one of 
 - **Rhythm and Trailblazer land on whole effect steps**, because the game's effects come in whole
   steps. At level 1000 both land exactly on their intended value; below that they step rather
   than slide.
+- **Super Breaker's strength does not scale with level**, only its duration does, which is how
+  mcMMO works too. The strength is fixed at the exact level that breaks deepslate in one tick,
+  because a weaker version of that is just a slightly faster pickaxe.
 - **Double Drops refuses blocks you placed**, which also costs you a crop replanted in the same
   session. Erring against an unlimited supply is the right way round.

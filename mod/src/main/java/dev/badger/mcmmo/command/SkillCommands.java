@@ -161,6 +161,18 @@ public final class SkillCommands {
             context.getSource().sendSuccess(() -> Component.literal(line), false);
         }
 
+        skill.activeAbility().ifPresent(ability -> {
+            String shown = level < ability.unlockedAt()
+                    ? "locked until level " + ability.unlockedAt()
+                    : ability.durationSeconds(level) + "s window, "
+                            + ability.cooldownSeconds() + "s cooldown";
+            if (!Perks.isBuiltAbility(skill.id, ability.id())) {
+                shown = shown + "  (not built yet)";
+            }
+            String line = String.format(Locale.ROOT, "  %-20s %s", ability.name(), shown);
+            context.getSource().sendSuccess(() -> Component.literal(line), false);
+        });
+
         for (Milestone milestone : skill.milestonesAt(level)) {
             context.getSource().sendSuccess(
                     () -> Component.literal("  [unlocked] " + milestone.name()), false);
