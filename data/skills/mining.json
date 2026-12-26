@@ -4,9 +4,9 @@
   "display_name": "Mining",
   "description": "Breaking stone and ore with a pickaxe. Rebuilt around saving time and removing chores rather than producing more ore, which this server does not need.",
   "xp": {
-    "base": 17000,
+    "base": 90000,
     "growth": 0,
-    "estimated_xp_per_hour": 42500,
+    "estimated_xp_per_hour": 225000,
     "intended_hours_to_knee": 400,
     "natural_blocks_only": true,
     "sources": {
@@ -54,8 +54,8 @@
       }
     },
     "hours_mean": "total play",
-    "rate_basis": "measured",
-    "rate_note": "A focused miner broke 725 of these blocks per hour of total play over 1,480 recorded hours, at 42.5 xp a block. Rounded up to 1,000 blocks an hour for a player doing nothing else."
+    "rate_basis": "measured, then corrected in play",
+    "rate_note": "Two measurements, and this figure reconciles them. Over 1,480 recorded hours a focused miner broke 725 of these blocks per hour of total play, at 42.5 xp a block, which gave 42,500. In play on this server, with a beacon, mining paid about 680,000 an hour: sixteen times as much, because every payout is per block and a beacon raises blocks per second. The rate here is that beacon rate taken at a third of total play, which is what a player gets when mining is their main activity but not their only one. Base follows at 0.4 times the rate, so level 1000 still arrives at four hundred total hours, and one level costs about eight minutes of solid beacon mining."
   },
   "perks": [
     {

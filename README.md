@@ -165,12 +165,17 @@ that it compiled:
 No perk does anything. Reaching a milestone announces it, but Vein Miner, Tailings, Super
 Breaker, Archaeology and the rest are data only; the mod counts and reports, and nothing more.
 
-Mining paces far faster than the data assumes once a beacon is involved: about one to two
-minutes a level against an intended twenty-four. Section 11 of `docs/SKILL-DESIGN.md` has
-the arithmetic and the multiplier each target pace would need. **No rate has been changed
-yet.** Woodcutting and herbalism now count blocks the player placed, because a tree farm and
-a replanted crop are how this server is meant to be played; mining and excavation still
-refuse them, because a cobblestone generator is not a farm.
+Mining paced far faster than the data assumed once a beacon was involved: about one to two
+minutes a level against an intended twenty-four, because every payout is per block and a
+beacon raises blocks per second. A mining level now costs **90,000** rather than 17,000,
+which is about eight minutes of solid beacon mining. Only mining was measured, so only
+mining moved; it is now the slowest of the four gathering skills by a wide margin. Section
+11 of `docs/SKILL-DESIGN.md` has the arithmetic.
+
+Woodcutting and herbalism now count blocks the player placed, because a tree farm and a
+replanted crop are how this server is meant to be played; mining and excavation still
+refuse them, because a cobblestone generator is not a farm. Common logs were deliberately
+left without a fade, so a tree farm is currently the fastest woodcutting in the game.
 
 Progress between milestones used to be invisible, which in Mining means 250 silent levels
 between Tailings and Stone Fist. A line above the hotbar now shows the skill, its level and

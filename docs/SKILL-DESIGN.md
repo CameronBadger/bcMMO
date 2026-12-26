@@ -594,7 +594,7 @@ matter: multiplying the cost of a level by k multiplies the time by k.
 |---|---|---|---|
 | 3 minutes | x2 | 34,000 | 50 hours |
 | 5 minutes | x3.3 | 56,667 | 83 hours |
-| 8 minutes | x5.3 | 90,667 | 133 hours |
+| **8 minutes** | **x5.3** | **90,000** | **133 hours** |
 | 12 minutes | x8 | 136,000 | 200 hours |
 | 24 minutes | x16 | 272,000 | 400 hours |
 
@@ -602,5 +602,26 @@ The last column is hours of *solid mining*, where section 7's four hundred hours
 time played*. A player who spends a third of their time mining reaches level 1000 in about four
 hundred total hours at the x5.3 row, which is the one that keeps the original promise.
 
-Nothing in this section is applied yet. Section 7's rates are still the measured ones, and the
-measurement was honest; it simply measured players who were not standing in a beacon.
+### What was decided
+
+**Eight minutes a level, mining only, and logs left alone.**
+
+`mining.base` is now **90,000**, up from 17,000. To keep the hours axis meaning the same thing in
+every skill, `estimated_xp_per_hour` was raised with it, to **225,000**: that is the observed
+beacon rate of 680,000 taken at a third of total play, which is what a player gets when mining is
+their main activity but not their only one. Base stays at 0.4 times the rate, so the workbench and
+the start-up log still report level 1000 at four hundred total hours, and a level is about eight
+minutes of solid beacon mining.
+
+Two consequences, both deliberate:
+
+- **Existing mining levels fall.** A level is now five and a third times dearer, so experience
+  already banked buys fewer levels. The experience itself is untouched: totals are what is
+  stored, and the level has always been derived from them.
+- **Mining is now the slowest gathering skill by a wide margin.** Woodcutting, excavation and
+  herbalism keep their old rates, because only mining was actually measured against a beacon.
+  Once the same measurement exists for the others, they should move the same way.
+
+Common logs were left without a fade, so a tree farm is the fastest woodcutting in the game. That
+is a choice rather than an oversight: farms are meant to be rewarded on this server. It is the
+first thing to revisit if woodcutting starts outrunning everything else.
