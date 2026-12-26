@@ -8,7 +8,7 @@
     "Cameron Badger"
   ],
   "license": "GPL-3.0-only",
-  "environment": "server",
+  "environment": "*",
   "entrypoints": {
     "main": [
       "dev.badger.mcmmo.McmmoFabric"
