@@ -141,6 +141,29 @@ public final class Feedback {
         sound(player, SoundEvents.BUNDLE_DROP_CONTENTS, 0.8f, pitch);
     }
 
+    /** Swords, Sever: a trophy came off, so something with a bit of ceremony. */
+    public static void headTaken(ServerPlayer player) {
+        sound(player, SoundEvents.BELL_RESONATE, 0.5f, 1.2f);
+        particles(player, ParticleTypes.HAPPY_VILLAGER, 8, 0.05);
+    }
+
+    /**
+     * Maces, Ground Pound: the game's own heavy mace smash, pitched down as the radius grows.
+     *
+     * <p>This is the one place a vanilla sound is reused for almost exactly its own job, which is
+     * why it is the right one: the player already associates it with a slam landing.
+     */
+    public static void shockwave(Entity centre, double radius) {
+        float pitch = (float) Math.max(0.6, 1.1 - radius * 0.05);
+        sound(centre, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.0f, pitch);
+        particles(centre, ParticleTypes.CLOUD, (int) Math.min(40, radius * 6), 0.2);
+    }
+
+    /** Herbalism, Farmer's Diet: the sound the game already makes for a meal that landed well. */
+    public static void wellFed(ServerPlayer player) {
+        sound(player, SoundEvents.PLAYER_BURP, 0.6f, 1.1f);
+    }
+
     /** Woodcutting, Rhythm: played when the haste is new, not on every log it refreshes. */
     public static void hasteGranted(ServerPlayer player) {
         sound(player, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 1.2f);

@@ -113,7 +113,7 @@
         "reason": "A chance cannot exceed certainty."
       },
       "yardstick": "collectibles_per_hour",
-      "notes": "Chance for a mob to drop its head. The five excluded mobs already drop heads to a charged creeper, so boosting them would duplicate an existing route. Designed to sit alongside the Vanilla Tweaks mob-heads datapack: roll separately on death and spawn the head, never modify loot tables, and skip the roll if a head already dropped.",
+      "notes": "Chance for a mob to drop its head. The five excluded mobs already drop heads to a charged creeper, so boosting them would duplicate an existing route. Built against the More Mob Heads datapack, which covers 84 mobs: on a sword kill the mod rolls this chance itself and then asks that datapack's own table for the head, so the texture, the name, the note-block sound and the per-variant versions all come from the pack rather than being copied here. No loot table is modified. Without the datapack installed the perk quietly does nothing.",
       "unlocked_at": 200
     },
     {

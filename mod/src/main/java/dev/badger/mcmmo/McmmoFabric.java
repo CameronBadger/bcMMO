@@ -8,10 +8,14 @@ import dev.badger.mcmmo.perk.ArrowRetrieval;
 import dev.badger.mcmmo.perk.DefencePerks;
 import dev.badger.mcmmo.perk.DeferredDamage;
 import dev.badger.mcmmo.perk.DoubleDrops;
+import dev.badger.mcmmo.perk.FarmersDiet;
+import dev.badger.mcmmo.perk.GroundPound;
 import dev.badger.mcmmo.perk.EffectPerks;
 import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
 import dev.badger.mcmmo.perk.PerkLog;
+import dev.badger.mcmmo.perk.Recall;
+import dev.badger.mcmmo.perk.Sever;
 import dev.badger.mcmmo.perk.SuperBreaker;
 import dev.badger.mcmmo.perk.VeinMiner;
 import dev.badger.mcmmo.player.PlayerSkills;
@@ -81,6 +85,10 @@ public final class McmmoFabric implements ModInitializer {
         EffectPerks effectPerks = new EffectPerks(registry);
         SuperBreaker superBreaker = new SuperBreaker(registry);
         VeinMiner veinMiner = new VeinMiner(registry, blockBreak);
+        Sever sever = new Sever(registry);
+        GroundPound groundPound = new GroundPound(registry);
+        Recall recall = new Recall(registry);
+        FarmersDiet farmersDiet = new FarmersDiet(registry);
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             // Read once. A placement record is spent when it is read, so experience and the
@@ -105,9 +113,12 @@ public final class McmmoFabric implements ModInitializer {
                     lifesteal.onDamage(entity, source, damageTaken);
                     hitPerks.onDamage(entity, source, damageTaken);
                     arrowRetrieval.onDamage(entity, source, damageTaken);
+                    groundPound.onDamage(entity, source, damageTaken);
                 });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(defencePerks::allowDamage);
+
+        ServerLivingEntityEvents.AFTER_DEATH.register(sever::onDeath);
 
         // Right-clicking at nothing in particular is how Super Breaker is armed. The game hands
         // a mod the same event whether a block was clicked or not, so the ability traces the
@@ -125,6 +136,9 @@ public final class McmmoFabric implements ModInitializer {
             DeferredDamage.tick(server);
             effectPerks.tick(server);
             superBreaker.tick(server);
+            groundPound.tick(server);
+            recall.tick(server);
+            farmersDiet.tick(server);
             // Last, so that the hit readout can say what the booked damage actually did.
             PerkLog.tick(server);
         });
@@ -132,6 +146,7 @@ public final class McmmoFabric implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             hitPerks.forget(handler.getPlayer().getUUID());
             superBreaker.forget(handler.getPlayer().getUUID());
+            groundPound.forget(handler.getPlayer().getUUID());
             PerkLog.forget(handler.getPlayer().getUUID());
         });
 

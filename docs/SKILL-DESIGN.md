@@ -731,6 +731,10 @@ the design intended but is not the same as being confirmed.
 | Trailblazer | Acrobatics | faster on a dirt path | +80%, which is Speed IV |
 | Super Breaker | Mining | an armed burst of mining speed | Haste IX for 22s, every 4 minutes |
 | Vein Miner | Mining | one swing takes the whole connected vein | 64 further blocks |
+| Sever | Swords | a chance for a mob to drop its own head | 25% of sword kills |
+| Ground Pound | Maces | a mace slam throws everything nearby | 6 blocks of radius |
+| Recall | Archery | a landed arrow comes back on its own | 80% of arrows |
+| Farmer's Diet | Herbalism | food restores more hunger | 5 extra points |
 
 ### How a perk changes how hard a hit lands
 
@@ -880,7 +884,38 @@ live in one place rather than two:
   swing clearing a cave wall.
 - **A placed block pays nothing**, exactly as it does when broken by hand.
 
-### Why the remaining sixteen perks and five abilities are not built
+### Three problems the game does not want solved
+
+Three of these needed a way round rather than an API, and each way round is worth recording
+because the obvious attempt fails.
+
+**Ground Pound: the slam is over before the hit is reported.** A mace hit only counts as a slam if
+the player was falling, and the game resets the fall before it tells a mod about the hit, so asking
+afterwards always answers no. This was abandoned once for exactly that reason. The way round is not
+to ask afterwards: the mod watches the fall every tick while the player is airborne and keeps the
+last height, which is still there a tick later. The perk that could not be told from an ordinary
+hit now can be.
+
+**Recall: the game marks a landed arrow privately.** There is no event for an arrow stopping and no
+public way to ask one whether it is stuck. "Not moving, and has existed for half a second" stands in
+for it, checked once a second over the player's own arrows: an arrow in flight always has speed and
+an arrow in the ground never does.
+
+**Farmer's Diet: there is no event for finishing a meal.** A player eating holds the food with a
+countdown attached, so the tick before that countdown reaches zero is the moment the meal is certain
+to land — early enough that the extra arrives in the same mouthful, late enough that a cancelled
+meal pays nothing.
+
+**Sever: the heads belong to someone else.** The More Mob Heads datapack gives 84 mobs a head and
+drops it on a one-percent roll. Copying those textures into this mod would be duplicating data that
+is already installed, and rewriting the pack's loot tables would break the moment either side is
+updated. So the perk rolls its own chance from the skill file and then asks the pack's own table for
+the item. That table carries its own one-percent condition and cannot be asked to skip it, so it is
+rolled until it yields, up to a firm cap of four hundred tries — a bounded loop of a few hundred
+comparisons, run on a quarter of sword kills. What comes back is the pack's exact head, variant and
+all, and nothing about it lives here.
+
+### Why the remaining twelve perks and five abilities are not built
 
 | Needs | Perks waiting on it |
 |---|---|

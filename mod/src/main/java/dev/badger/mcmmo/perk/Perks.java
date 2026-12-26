@@ -38,7 +38,11 @@ public final class Perks {
             "acrobatics:roll",
             "acrobatics:dodge",
             "acrobatics:trailblazer",
-            "mining:vein_miner");
+            "mining:vein_miner",
+            "swords:sever",
+            "maces:ground_pound",
+            "archery:recall",
+            "herbalism:farmers_diet");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);
