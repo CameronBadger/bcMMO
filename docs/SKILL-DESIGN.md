@@ -625,3 +625,39 @@ Two consequences, both deliberate:
 Common logs were left without a fade, so a tree farm is the fastest woodcutting in the game. That
 is a choice rather than an oversight: farms are meant to be rewarded on this server. It is the
 first thing to revisit if woodcutting starts outrunning everything else.
+
+### Every log pays the same
+
+"Common log" was never a real category, and in practice every species can be farmed, so the old
+spread from oak at 70 to pale oak at 130 rewarded nothing in particular. A log is now a log.
+
+| Logs | Pays | Why |
+|---|---|---|
+| Oak, birch, acacia, cherry | 90 | the baseline |
+| Mangrove | 100 | the awkward one to farm by hand |
+| Spruce, jungle, dark oak, pale oak | 80 | grow as large trees, so one planting yields far more |
+| Crimson, warped | 35 | a bone-mealed huge fungus is the most bulk-farmable wood there is |
+
+The adjustments are about how hard the wood is to get, never about what it is. Across the nine
+overworld logs the average fell from 94.4 to 86.7, so this is a slight overall slowdown as well
+as a flattening.
+
+### The same measurement, applied to the other three
+
+Mining now asks for 3,000 deepslate to buy a level. The other three gathering skills were not
+touched, and in blocks they ask for a small fraction of that:
+
+| Skill | A typical block | Blocks per level |
+|---|---|---|
+| **Mining**, corrected | deepslate at 30 | **3,000** |
+| Excavation | dirt, sand or gravel at 40 | 396 |
+| Herbalism | wheat at 50 | 309 |
+| Woodcutting | oak at 90 | 222 |
+
+Blocks are the common currency and a beacon raises blocks per second for all four, so this
+comparison needs no assumption about break rate: **the other three are between seven and thirteen
+times cheaper per level than mining now is.** Sand and gravel in particular break faster than
+deepslate, so excavation is understated here rather than overstated.
+
+The scope decision was "mining only", taken when only mining had been measured. The arithmetic
+above arrived afterwards and argues the other way. Nothing has been changed on the strength of it.
