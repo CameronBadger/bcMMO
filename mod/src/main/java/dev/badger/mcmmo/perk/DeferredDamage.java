@@ -2,6 +2,7 @@ package dev.badger.mcmmo.perk;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -24,7 +25,15 @@ import java.util.List;
  * and nothing can set off a chain of criticals.
  */
 public final class DeferredDamage {
-    private record Pending(LivingEntity target, DamageSource source, float amount) {
+    /**
+     * One booked hit.
+     *
+     * <p>{@code watcher} is only there for the readout: it is the player whose line this hit
+     * belongs on, so that turning the readout on can show what actually landed rather than only
+     * what was decided. It is null when nobody asked.
+     */
+    private record Pending(LivingEntity target, DamageSource source, float amount,
+                           ServerPlayer watcher) {
     }
 
     private static final List<Pending> QUEUE = new ArrayList<>();
@@ -40,8 +49,14 @@ public final class DeferredDamage {
     }
 
     public static void queue(LivingEntity target, DamageSource source, float amount) {
+        queue(target, source, amount, null);
+    }
+
+    /** As above, naming the player whose readout this hit should appear on. */
+    public static void queue(LivingEntity target, DamageSource source, float amount,
+                             ServerPlayer watcher) {
         if (amount > 0.0f) {
-            QUEUE.add(new Pending(target, source, amount));
+            QUEUE.add(new Pending(target, source, amount, watcher));
         }
     }
 
@@ -68,6 +83,10 @@ public final class DeferredDamage {
                 // the immunity is cleared for it rather than worked around.
                 target.setInvulnerableTime(0);
                 target.hurtServer(level, pending.source(), pending.amount());
+                if (pending.watcher() != null) {
+                    PerkLog.note(pending.watcher(),
+                            "landed " + PerkLog.amount(pending.amount()));
+                }
             }
         } finally {
             applying = false;

@@ -45,6 +45,21 @@ No need to repeat these unless something looks wrong later.
 
 Set the level first in each case. Values below are what the data gives at level 1000.
 
+**For anything that reshapes a hit, turn the readout on first: `/skills hits on`.** Every hit you
+deal or take then prints one line naming each perk that was considered, the chance it was rolled
+against, what it decided and what actually landed. That is the only way to tell a perk that never
+fires from a perk that is merely rare, and it is what the six damage perks below should be checked
+with rather than by eye. `/skills hits off` stops it. A line looks roughly like this:
+
+```
+hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  Disarm 30.0% no  |  landed 7.00
+```
+
+- [ ] **The readout itself** - `/skills hits on`, then hit anything.
+      **Expect:** one dark line in chat per hit.
+      **Wrong if:** nothing appears at all, which would mean no perk is being reached on a hit -
+      check the weapon, because the line names the item it matched.
+
 ### Swords
 
 - [x] **Lifesteal** - `/skills set <you> swords 1000`, then hit a mob with a sword.
@@ -152,6 +167,13 @@ Set the level first in each case. Values below are what the data gives at level 
 
 These are the places where this round of work could go wrong in a way a single check would miss.
 
+- [ ] **What the readout says matches what you see.** If a line says a critical booked 7.00 and
+      landed 7.00, the mob should have lost about fourteen, not seven. A booking with no landing
+      means the second hit is being refused somewhere.
+- [ ] **Lifesteal counts the booked hit too.** On a sword, the readout will show Lifesteal twice
+      on a line where Momentum or Finisher fired: once for the blow and once for the booked part.
+      That is the current behaviour, not a bug report - but it is worth deciding whether you want
+      it, because it means a sword perk feeds another sword perk.
 - [ ] **One blow, not two.** Critical Strikes, Crush, Momentum, Finisher and Dodge all work by
       letting the game land its hit and then booking a second, corrected hit a tick later. It
       should read as one blow. If you see two separate knockbacks or hear two hit sounds, the

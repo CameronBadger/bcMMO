@@ -11,6 +11,7 @@ import dev.badger.mcmmo.perk.DoubleDrops;
 import dev.badger.mcmmo.perk.EffectPerks;
 import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
+import dev.badger.mcmmo.perk.PerkLog;
 import dev.badger.mcmmo.perk.SuperBreaker;
 import dev.badger.mcmmo.player.PlayerSkills;
 import dev.badger.mcmmo.xp.BlockBreakXp;
@@ -119,11 +120,14 @@ public final class McmmoFabric implements ModInitializer {
             DeferredDamage.tick(server);
             effectPerks.tick(server);
             superBreaker.tick(server);
+            // Last, so that the hit readout can say what the booked damage actually did.
+            PerkLog.tick(server);
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             hitPerks.forget(handler.getPlayer().getUUID());
             superBreaker.forget(handler.getPlayer().getUUID());
+            PerkLog.forget(handler.getPlayer().getUUID());
         });
 
         // Marks where a player aimed a block item, so that breaking your own wall earns nothing.

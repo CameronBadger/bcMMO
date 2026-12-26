@@ -65,6 +65,8 @@ public final class HitPerks {
         }
 
         String held = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).getPath();
+        PerkLog.note(player, "hit " + victim.getName().getString()
+                + " for " + PerkLog.amount(damageTaken) + " with " + held);
 
         if (held.endsWith("_axe")) {
             registry.get("axes").ifPresent(axes -> {
@@ -81,6 +83,8 @@ public final class HitPerks {
                 crush(player, victim, source, damageTaken, maces);
                 cripple(player, victim, maces);
             });
+        } else {
+            PerkLog.note(player, "no weapon perks for this item");
         }
     }
 
@@ -93,10 +97,14 @@ public final class HitPerks {
         }
         double chance = Perks.value(player, axes, "critical_strikes");
         if (Perks.times(chance, perk.cascades(), player.getRandom()) <= 0) {
+            PerkLog.note(player, "Critical Strikes " + PerkLog.chance(chance) + " no");
             return;
         }
         double multiplier = perk.extra("critical_multiplier", 2.0);
-        DeferredDamage.queue(victim, source, (float) (damageTaken * (multiplier - 1.0)));
+        double extra = damageTaken * (multiplier - 1.0);
+        PerkLog.note(player, "Critical Strikes " + PerkLog.chance(chance)
+                + " booked " + PerkLog.amount(extra));
+        DeferredDamage.queue(victim, source, (float) extra, player);
     }
 
     /** Axes: a chance to take the weapon out of a mob's hand, so a ranged enemy stops shooting. */
@@ -110,13 +118,16 @@ public final class HitPerks {
         }
         ItemStack weapon = mob.getItemBySlot(EquipmentSlot.MAINHAND);
         if (weapon.isEmpty()) {
+            PerkLog.note(player, "Disarm: nothing in its hand");
             return;
         }
         double chance = Perks.value(player, axes, "disarm");
         if (Perks.times(chance, perk.cascades(), player.getRandom()) <= 0) {
+            PerkLog.note(player, "Disarm " + PerkLog.chance(chance) + " no");
             return;
         }
 
+        PerkLog.note(player, "Disarm " + PerkLog.chance(chance) + " dropped its weapon");
         mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         if (mob.level() instanceof ServerLevel level) {
             mob.spawnAtLocation(level, weapon.copy());
@@ -132,7 +143,10 @@ public final class HitPerks {
         }
         int streak = Math.min(MOMENTUM_FULL_STREAK,
                 streaks.merge(player.getUUID(), 1, Integer::sum));
-        DeferredDamage.queue(victim, source, (float) (full * streak / MOMENTUM_FULL_STREAK));
+        double extra = full * streak / MOMENTUM_FULL_STREAK;
+        PerkLog.note(player, "Momentum streak " + streak + "/" + MOMENTUM_FULL_STREAK
+                + " booked " + PerkLog.amount(extra));
+        DeferredDamage.queue(victim, source, (float) extra, player);
     }
 
     /** Swords: a mob already below a share of its health dies outright. */
@@ -147,7 +161,12 @@ public final class HitPerks {
         }
         float threshold = (float) (victim.getMaxHealth() * percent / 100.0);
         if (victim.getHealth() > 0.0f && victim.getHealth() <= threshold) {
-            DeferredDamage.queue(victim, source, victim.getHealth());
+            PerkLog.note(player, "Finisher: " + PerkLog.amount(victim.getHealth())
+                    + " left, under " + PerkLog.amount(threshold) + ", finished");
+            DeferredDamage.queue(victim, source, victim.getHealth(), player);
+        } else {
+            PerkLog.note(player, "Finisher: " + PerkLog.amount(victim.getHealth())
+                    + " left, needs " + PerkLog.amount(threshold));
         }
     }
 
@@ -158,7 +177,10 @@ public final class HitPerks {
         if (percent <= 0.0) {
             return;
         }
-        DeferredDamage.queue(victim, source, (float) (damageTaken * percent / 100.0));
+        double extra = damageTaken * percent / 100.0;
+        PerkLog.note(player, "Crush " + PerkLog.chance(percent)
+                + " of the hit booked " + PerkLog.amount(extra));
+        DeferredDamage.queue(victim, source, (float) extra, player);
     }
 
     /**
@@ -175,8 +197,10 @@ public final class HitPerks {
         }
         double chance = Perks.value(player, maces, "cripple");
         if (Perks.times(chance, perk.cascades(), player.getRandom()) <= 0) {
+            PerkLog.note(player, "Cripple " + PerkLog.chance(chance) + " no");
             return;
         }
+        PerkLog.note(player, "Cripple " + PerkLog.chance(chance) + " slowed it");
         victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CRIPPLE_TICKS, 1));
     }
 

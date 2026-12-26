@@ -67,15 +67,22 @@ public final class DefencePerks {
 
         boolean graceful = player.isShiftKeyDown();
         double chance = Perks.value(player, acrobatics, "roll") * (graceful ? 2.0 : 1.0);
+        PerkLog.note(player, "fell for " + PerkLog.amount(amount)
+                + (graceful ? ", sneaking" : ""));
         if (Perks.times(chance, false, player.getRandom()) <= 0) {
+            PerkLog.note(player, "Roll " + PerkLog.chance(chance) + " no");
             return true;
         }
 
         float absorbed = graceful ? 14.0f : 7.0f;
         if (amount <= absorbed) {
+            PerkLog.note(player, "Roll " + PerkLog.chance(chance) + " absorbed all "
+                    + PerkLog.amount(amount) + " of it");
             return false;
         }
-        DeferredDamage.queue(player, source, amount - absorbed);
+        PerkLog.note(player, "Roll " + PerkLog.chance(chance) + " absorbed "
+                + PerkLog.amount(absorbed) + ", booked " + PerkLog.amount(amount - absorbed));
+        DeferredDamage.queue(player, source, amount - absorbed, player);
         return false;
     }
 
@@ -94,16 +101,21 @@ public final class DefencePerks {
         }
 
         float halved = amount / 2.0f;
+        PerkLog.note(player, "took " + PerkLog.amount(amount));
         if (halved >= player.getHealth()) {
+            PerkLog.note(player, "Dodge stood down: half would still be fatal");
             return true;
         }
 
         double chance = Perks.value(player, acrobatics, "dodge");
         if (Perks.times(chance, false, player.getRandom()) <= 0) {
+            PerkLog.note(player, "Dodge " + PerkLog.chance(chance) + " no");
             return true;
         }
 
-        DeferredDamage.queue(player, source, halved);
+        PerkLog.note(player, "Dodge " + PerkLog.chance(chance) + " halved to "
+                + PerkLog.amount(halved));
+        DeferredDamage.queue(player, source, halved, player);
         return false;
     }
 }

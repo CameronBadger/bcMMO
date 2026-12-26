@@ -55,6 +55,9 @@ public final class Lifesteal {
 
         float healed = (float) (damageTaken * percent / 100.0);
         if (healed > 0.0f) {
+            PerkLog.note(player, "Lifesteal " + PerkLog.chance(percent) + " healed "
+                    + PerkLog.amount(healed)
+                    + (DeferredDamage.isApplying() ? " (from the booked hit)" : ""));
             player.heal(healed);
         }
     }

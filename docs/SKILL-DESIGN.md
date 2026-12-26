@@ -791,6 +791,25 @@ yet to replace the in-memory record with proper per-chunk storage, which section
   arrives at Haste VIII, so nine is the figure that works for both. Deepslate ore is hardness 4.5
   and stays slower on purpose.
 
+### Checking a perk that is built to be invisible
+
+Six of the thirteen reshape a hit, and were built so that a player cannot tell them from an
+ordinary blow. That was the point, and it is also why none of them can be confirmed by watching:
+a perk that never fires looks exactly like a perk that is merely rare.
+
+`/skills hits on` prints one line per hit, naming every perk that was reached, the chance it was
+rolled against, what it decided and what actually landed. It is a diagnostic and changes nothing
+about the game. The line is gathered over one tick and sent at the end of it, after the booked
+damage has been applied, so what was decided and what arrived appear together:
+
+```
+hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  Disarm 30.0% no  |  landed 7.00
+```
+
+It also made one thing visible that was not obvious from the code: on a sword, Lifesteal heals
+from the booked hit as well as the blow, because the booked hit is damage dealt like any other.
+That is recorded rather than quietly changed.
+
 ### Why the remaining seventeen perks and five abilities are not built
 
 | Needs | Perks waiting on it |

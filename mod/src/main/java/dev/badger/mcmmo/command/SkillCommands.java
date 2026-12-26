@@ -9,6 +9,7 @@ import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.hud.ProgressHud;
+import dev.badger.mcmmo.perk.PerkLog;
 import dev.badger.mcmmo.perk.Perks;
 import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -35,6 +36,7 @@ import java.util.Optional;
  *   /skills set &lt;player&gt; &lt;skill&gt; &lt;level&gt;   operators only
  *   /skills add &lt;player&gt; &lt;skill&gt; &lt;xp&gt;      operators only
  *   /skills display [on|off]         the progress line above your own hotbar
+ *   /skills hits [on|off]            a readout of what every hit paid, for checking perks
  * </pre>
  */
 public final class SkillCommands {
@@ -84,6 +86,12 @@ public final class SkillCommands {
                                 .executes(context -> setDisplay(context, true)))
                         .then(Commands.literal("off")
                                 .executes(context -> setDisplay(context, false))))
+                .then(Commands.literal("hits")
+                        .executes(SkillCommands::showHits)
+                        .then(Commands.literal("on")
+                                .executes(context -> setHits(context, true)))
+                        .then(Commands.literal("off")
+                                .executes(context -> setHits(context, false))))
                 .then(Commands.argument("skill", StringArgument.word())
                         .suggests(skillNames(registry))
                         .executes(context -> describe(context, registry))));
@@ -197,6 +205,34 @@ public final class SkillCommands {
         context.getSource().sendSuccess(() -> Component.literal(on
                 ? "Your progress line is on. Turn it off with /skills display off"
                 : "Your progress line is off. Turn it on with /skills display on"), false);
+        return on ? 1 : 0;
+    }
+
+    /**
+     * Reports whether this player is watching what their hits pay.
+     *
+     * <p>Six perks reshape a blow and were built to be indistinguishable from an ordinary one, so
+     * none of them can be told apart by eye. This prints every perk that was considered on each
+     * hit, the chance it was rolled against and what it did, which is the only way to tell a perk
+     * that never fires from a perk that is merely rare.
+     */
+    private static int showHits(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        boolean on = PerkLog.watching(player);
+        context.getSource().sendSuccess(() -> Component.literal(on
+                ? "Hit readout is on. Turn it off with /skills hits off"
+                : "Hit readout is off. Turn it on with /skills hits on"), false);
+        return on ? 1 : 0;
+    }
+
+    private static int setHits(CommandContext<CommandSourceStack> context, boolean on)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        PerkLog.setWatching(player, on);
+        context.getSource().sendSuccess(() -> Component.literal(on
+                ? "Hit readout on. Every hit you deal or take will say what each perk did."
+                : "Hit readout off."), false);
         return on ? 1 : 0;
     }
 

@@ -164,6 +164,7 @@ that it compiled:
 | Six perks: Momentum, Finisher, Critical Strikes, Crush, Dodge, Trailblazer | built, not told apart from an ordinary hit by eye |
 | Super Breaker, the first active ability | built, not yet seen in game |
 | `/skills display on\|off` turns that line off for one player | built, not yet seen in game |
+| `/skills hits on\|off` prints what every hit paid, perk by perk | built, not yet seen in game |
 
 Thirteen of the thirty perks now happen in the game: Lifesteal, Momentum, Finisher, Critical
 Strikes, Disarm, Crush, Cripple, Arrow Retrieval, Double Drops, Rhythm, Roll, Dodge and
@@ -177,7 +178,9 @@ multi-block breaking, which would release six things at once.
 
 Seven perks have been seen working in play. The six that reshape a hit could not be told apart
 from an ordinary blow by eye, which is what the design asked for but is not the same as being
-confirmed. Super Breaker and Trailblazer's new top rank have not been looked at yet.
+confirmed, so **`/skills hits on`** now prints one line per hit naming every perk that was
+considered, the chance it was rolled against, what it decided and what landed. That turns "it
+might be rare" into a number. Super Breaker and Trailblazer's new top rank have not been looked at yet.
 `docs/TESTING.md` is the list of what to check, in order, with what should happen and what would
 mean something is wrong.
 
