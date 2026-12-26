@@ -691,7 +691,8 @@ The rates are no longer the recorded ones; each file's `rate_basis` says how it 
 Two things this leaves standing:
 
 - **Woodcutting is still about seven times cheaper per level than mining**, in blocks. "A little
-  bit" was the instruction and this is what a little bit looks like.
+  bit" was the instruction, this is what a little bit looks like, and it was confirmed as intended
+  once the gap was put in front of the decision. It is settled, not pending.
 - **Woodcutting has no fading source at all**, so a large tree farm remains the fastest
   woodcutting in the game. It is the first place to look if the skill runs away.
 
