@@ -19,6 +19,7 @@ import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.commands.suggestions.SuggestionProviders;
@@ -56,6 +57,28 @@ public final class SkillCommands {
             new PermissionProviderCheck<>(CommandPermissionLevels.LEVEL_GAMEMASTERS);
 
     private SkillCommands() {
+    }
+
+    /**
+     * Sends a line to the player the command is about, rather than to whoever ran it.
+     *
+     * <p>Those are the same person when a player types the command. They are not when a command
+     * block or an {@code /execute as} runs it: Minecraft changes which entity a command acts on
+     * without changing where its reply goes, so the reply lands in the command block's own output
+     * box, which nobody reads. Writing to the player directly makes a button on a wall behave the
+     * same as typing.
+     *
+     * <p>The operator subcommands deliberately do not use this. {@code /skills set} and
+     * {@code /skills add} report to whoever ran them, which is where an administrative
+     * confirmation belongs, and they still broadcast to other operators.
+     */
+    private static void tell(ServerPlayer player, String line) {
+        player.sendSystemMessage(Component.literal(line));
+    }
+
+    /** The same, for a line that reports the player got something wrong. */
+    private static void tellFailure(ServerPlayer player, String line) {
+        player.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.RED));
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
@@ -121,7 +144,7 @@ public final class SkillCommands {
     private static int listAll(CommandContext<CommandSourceStack> context, SkillRegistry registry)
             throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        context.getSource().sendSuccess(() -> Component.literal("Your skills"), false);
+        tell(player, "Your skills");
 
         for (SkillDefinition skill : registry.all()) {
             int level = PlayerSkills.level(player, skill);
@@ -130,7 +153,7 @@ public final class SkillCommands {
             double needed = skill.xp.xpForNextLevel(total);
             String line = String.format(Locale.ROOT, "  %-12s %5d   %,.0f / %,.0f to next",
                     skill.displayName, level, into, needed);
-            context.getSource().sendSuccess(() -> Component.literal(line), false);
+            tell(player, line);
         }
         return registry.all().size();
     }
@@ -142,15 +165,14 @@ public final class SkillCommands {
 
         Optional<SkillDefinition> found = PlayerSkills.resolve(registry, name);
         if (found.isEmpty()) {
-            context.getSource().sendFailure(Component.literal("No skill called '" + name + "'"));
+            tellFailure(player, "No skill called '" + name + "'");
             return 0;
         }
 
         SkillDefinition skill = found.get();
         int level = PlayerSkills.level(player, skill);
-        context.getSource().sendSuccess(
-                () -> Component.literal(skill.displayName + " \u2014 level " + level), false);
-        context.getSource().sendSuccess(() -> Component.literal("  " + skill.description), false);
+        tell(player, skill.displayName + " \u2014 level " + level);
+        tell(player, "  " + skill.description);
 
         for (Perk perk : skill.perks) {
             double value = perk.valueAt(level);
@@ -166,7 +188,7 @@ public final class SkillCommands {
                 shown = shown + "  (not built yet)";
             }
             String line = String.format(Locale.ROOT, "  %-20s %s", perk.name, shown);
-            context.getSource().sendSuccess(() -> Component.literal(line), false);
+            tell(player, line);
         }
 
         skill.activeAbility().ifPresent(ability -> {
@@ -178,16 +200,14 @@ public final class SkillCommands {
                 shown = shown + "  (not built yet)";
             }
             String line = String.format(Locale.ROOT, "  %-20s %s", ability.name(), shown);
-            context.getSource().sendSuccess(() -> Component.literal(line), false);
+            tell(player, line);
         });
 
         for (Milestone milestone : skill.milestonesAt(level)) {
-            context.getSource().sendSuccess(
-                    () -> Component.literal("  [unlocked] " + milestone.name()), false);
+            tell(player, "  [unlocked] " + milestone.name());
         }
-        skill.nextMilestone(level).ifPresent(next -> context.getSource().sendSuccess(
-                () -> Component.literal("  Next: " + next.name() + " at level " + next.level()),
-                false));
+        skill.nextMilestone(level).ifPresent(next ->
+                tell(player, "  Next: " + next.name() + " at level " + next.level()));
 
         return level;
     }
@@ -202,9 +222,9 @@ public final class SkillCommands {
             throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         boolean on = ProgressHud.isShowing(player);
-        context.getSource().sendSuccess(() -> Component.literal(on
+        tell(player, on
                 ? "Your progress line is on. Turn it off with /skills display off"
-                : "Your progress line is off. Turn it on with /skills display on"), false);
+                : "Your progress line is off. Turn it on with /skills display on");
         return on ? 1 : 0;
     }
 
@@ -220,9 +240,9 @@ public final class SkillCommands {
             throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         boolean on = PerkLog.watching(player);
-        context.getSource().sendSuccess(() -> Component.literal(on
+        tell(player, on
                 ? "Hit readout is on. Turn it off with /skills hits off"
-                : "Hit readout is off. Turn it on with /skills hits on"), false);
+                : "Hit readout is off. Turn it on with /skills hits on");
         return on ? 1 : 0;
     }
 
@@ -230,9 +250,9 @@ public final class SkillCommands {
             throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         PerkLog.setWatching(player, on);
-        context.getSource().sendSuccess(() -> Component.literal(on
+        tell(player, on
                 ? "Hit readout on. Every hit you deal or take will say what each perk did."
-                : "Hit readout off."), false);
+                : "Hit readout off.");
         return on ? 1 : 0;
     }
 
@@ -240,9 +260,9 @@ public final class SkillCommands {
             throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ProgressHud.setShowing(player, show);
-        context.getSource().sendSuccess(() -> Component.literal(show
+        tell(player, show
                 ? "Progress line on."
-                : "Progress line off."), false);
+                : "Progress line off.");
         return show ? 1 : 0;
     }
 

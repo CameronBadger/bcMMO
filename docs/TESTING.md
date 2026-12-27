@@ -41,7 +41,7 @@ No need to repeat these unless something looks wrong later.
 
 ---
 
-## 3. The thirteen perks, and the one active ability, that are built
+## 3. The eighteen perks, and the one active ability, that are built
 
 Set the level first in each case. Values below are what the data gives at level 1000.
 
@@ -224,6 +224,35 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       **Wrong if:** the pitch never changes, which would mean the streak is not building.
 
 ---
+
+## 3b. Running the commands from a button
+
+Every player-facing subcommand now writes to the player it is about, not to whoever ran it. Those
+are the same person when you type the command yourself, so typing behaves exactly as it did. They
+are not the same when a command block runs it: Minecraft's `/execute as` changes which entity a
+command acts on without changing where its reply goes, so before this change the reply landed in
+the command block's own **Previous Output** box, where nobody reads it.
+
+To wire a button to it:
+
+1. On a server, set `enable-command-block=true` in `server.properties` and restart. In a
+   single-player world, cheats must be on.
+2. `/give @s minecraft:command_block`
+3. Place it, set it to **Impulse** and **Needs Redstone**.
+4. Put `execute as @p run skills` in it. Use `@p[distance=..8]` to stop it reaching across a base.
+5. Wire a button or a pressure plate into the block.
+
+`execute as @p run skills hits on` and `... display off` work the same way, which is the quickest
+way to turn the readout on mid-test without stopping to type.
+
+**What would mean something is wrong:** pressing the button prints nothing in chat but the command
+block's output box has the text in it. That means the reply is still going to the source, so the
+jar in the mods folder is the old one.
+
+**The two operator subcommands deliberately did not change.** `/skills set` and `/skills add`
+report to whoever ran them and still announce to other operators, which is where an
+administrative confirmation belongs. Run from a command block, their confirmation goes to the
+block, which is correct.
 
 ## 4. The risky bits, worth watching for
 
