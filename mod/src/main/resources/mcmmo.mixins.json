@@ -11,6 +11,7 @@
     "EntityMixin",
     "ExperienceOrbMixin",
     "FarmlandBlockMixin",
+    "ItemCombinerMenuAccessor",
     "SmithingMenuMixin",
     "TargetingConditionsMixin",
     "ThrownSplashPotionMixin"

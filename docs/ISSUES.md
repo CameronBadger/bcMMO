@@ -52,6 +52,35 @@ from a coincidence.
 
 ---
 
+## 2. Fixed: the game refused to start with the mixins in (2026-12-26)
+
+**What happened.** The first build carrying mixins crashed during bootstrap, before the main menu,
+with:
+
+```
+Caused by: org.spongepowered.asm.mixin.transformer.throwables.InvalidMixinException: @Shadow field
+player was not located in the target class net.minecraft.world.inventory.SmithingMenu.
+No refMap loaded.
+```
+
+**Why.** `SmithingMenuMixin` asked for the menu's `player` and `inputSlots` fields with `@Shadow`.
+The smithing menu does not declare either one: both live on `ItemCombinerMenu`, the shared
+two-input-menu base that the anvil also uses. A mixin can only shadow a field that the class it
+targets declares itself, so the lookup failed at load. The crash came from `Blocks.<clinit>`
+because the smithing menu is loaded during the game's own bootstrap, which is why nothing else
+got a chance to fail.
+
+**The fix.** `ItemCombinerMenuAccessor`, a mixin interface on the class that does declare the two
+fields, exposing each through `@Accessor`. `SmithingMenuMixin` now casts itself to that interface
+and holds no shadows at all. Each accessor call compiles to the same field read the game's own
+code does, so this costs nothing at runtime.
+
+**The lesson for the next mixin.** Before writing `@Shadow`, check with `javap -p` that the field
+is declared on the exact class being targeted, not merely reachable from it. Inheritance does not
+count.
+
+---
+
 ## Not a fault: an iron golem pays no combat experience
 
 **Reported 2026-12-26:** swords, axes, maces and archery appeared not to award experience when
