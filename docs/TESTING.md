@@ -359,6 +359,98 @@ so a drop chamber is worthless.
 > Smelting is the only payout that fades to nothing, which is on purpose: a furnace array can start
 > the skill and must never be able to finish it.
 
+## 5d. A small bench for checking everything (2026-12-27)
+
+One flat platform, built in a couple of minutes, that exercises every skill that can earn and every
+perk that can be seen by eye. Stand somewhere flat with sky above, in creative, facing south, and
+run these in order.
+
+**The floor and the gear.**
+
+```
+/gamemode creative
+/fill ~-7 ~-1 ~-7 ~7 ~-1 ~7 minecraft:stone
+/give @s minecraft:diamond_sword
+/give @s minecraft:diamond_pickaxe
+/give @s minecraft:diamond_axe
+/give @s minecraft:diamond_shovel
+/give @s minecraft:diamond_hoe
+/give @s minecraft:fishing_rod
+/give @s minecraft:netherite_upgrade_smithing_template
+/give @s minecraft:blaze_powder 16
+/give @s minecraft:nether_wart 16
+/give @s minecraft:glass_bottle 16
+```
+
+**The four workstations, to the east.**
+
+```
+/setblock ~3 ~ ~2 minecraft:brewing_stand
+/setblock ~3 ~ ~3 minecraft:anvil
+/setblock ~3 ~ ~4 minecraft:smithing_table
+/setblock ~3 ~ ~5 minecraft:furnace
+```
+
+**A pool, to the south.** Five by five and open to the sky, which is what the game needs before it
+will give treasure rather than junk.
+
+```
+/fill ~-2 ~-1 ~4 ~2 ~-1 ~8 minecraft:water
+```
+
+**A crop field and a sculk sensor, to the west.**
+
+```
+/fill ~-6 ~ ~-2 ~-4 ~ ~2 minecraft:farmland
+/fill ~-6 ~1 ~-2 ~-4 ~1 ~2 minecraft:wheat[age=7]
+/setblock ~-6 ~ ~4 minecraft:sculk_sensor
+```
+
+**A gathering strip, to the north.** Gravel, logs and crops may be placed by hand; stone may not,
+for the reason in the warning below.
+
+```
+/fill ~-1 ~ ~-6 ~-1 ~ ~-2 minecraft:gravel
+/fill ~0 ~ ~-6 ~0 ~ ~-2 minecraft:oak_log
+```
+
+**Two mobs, to the north-east, and then survival.**
+
+```
+/summon minecraft:zombie ~6 ~ ~-6
+/summon minecraft:slime ~6 ~ ~-4
+/gamemode survival
+/skills hits on
+```
+
+> **Mining cannot be tested on blocks you placed.** Mining is the one skill set to natural blocks
+> only, so a wall of stone you built pays nothing. Dig down into the ground instead. Every other
+> gathering skill counts placed blocks, by an earlier decision.
+
+> **An iron golem and a villager pay nothing, at every level.** They are anti-farm figures rather
+> than balance ones. Use the zombie or the slime.
+
+> **Nothing pays out in creative or spectator mode.** Every check below needs survival.
+
+### What to do on the bench, and what should happen
+
+| Do this | Expect |
+|---|---|
+| Fly up 13 and drop onto the floor | Acrobatics rises; 10 points of fall is 6,000, and a level costs 2,400 |
+| Drop onto the very same block again | nothing at all: that is the drop-chamber rule |
+| Step one block across and drop again | it pays again |
+| Kill the slime in one blow with the sword | pays for the health it had; before 2026-12-27 a kill paid nothing |
+| Hit the zombie without killing it | 12 per point of damage |
+| Brew nether wart into a water bottle | Alchemy rises 60 for the bottle; a finished effect potion adds 300 |
+| Fish in the pool | 800 a fish, 2,000 for treasure, 200 for junk |
+| Damage the sword, then mend it on the anvil | Smithing rises by the durability actually restored |
+| Upgrade something to netherite | Smithing jumps 8,000 |
+| Smelt and collect | Smithing rises a little, and less as the level grows |
+| Mine down into natural stone | Mining rises; build a wall and mine that instead and it pays nothing |
+| Chop the logs, dig the gravel, harvest the wheat | Woodcutting, Excavation and Herbalism each rise |
+| Walk across the wheat at Acrobatics 250 | the crops survive |
+| Walk past the sculk sensor at Acrobatics 100 | it sometimes stays quiet |
+
 ## 6. Known deviations, already decided
 
 - **Cripple does not scale with attack charge**, as mcMMO's does. The charge has already been
