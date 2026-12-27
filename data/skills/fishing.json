@@ -13,6 +13,26 @@
       "treasure_caught": 2000,
       "junk_caught": 200
     },
+    "action_categories": {
+      "_comment": "The game sorts fishing loot inside a loot table and hands a mod only the item, so the sorting is named here. Anything not listed counts as a fish, which is both the common case and the safe default for a datapack that adds catches. A fishing rod is listed as junk because the damaged one is far more common than the enchanted treasure one and the two cannot be told apart by name.",
+      "minecraft:bow": "treasure_caught",
+      "minecraft:enchanted_book": "treasure_caught",
+      "minecraft:name_tag": "treasure_caught",
+      "minecraft:nautilus_shell": "treasure_caught",
+      "minecraft:saddle": "treasure_caught",
+      "minecraft:bone": "junk_caught",
+      "minecraft:bowl": "junk_caught",
+      "minecraft:fishing_rod": "junk_caught",
+      "minecraft:ink_sac": "junk_caught",
+      "minecraft:leather": "junk_caught",
+      "minecraft:leather_boots": "junk_caught",
+      "minecraft:lily_pad": "junk_caught",
+      "minecraft:potion": "junk_caught",
+      "minecraft:rotten_flesh": "junk_caught",
+      "minecraft:stick": "junk_caught",
+      "minecraft:string": "junk_caught",
+      "minecraft:tripwire_hook": "junk_caught"
+    },
     "hours_mean": "total play",
     "rate_basis": "assumed",
     "rate_note": "Ten fish in 1,480 recorded hours, so there is nothing to measure. A hundred catches an hour is assumed for someone actually fishing."

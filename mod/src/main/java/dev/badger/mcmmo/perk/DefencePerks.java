@@ -4,6 +4,7 @@ import dev.badger.mcmmo.data.Perk;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.feedback.Feedback;
+import dev.badger.mcmmo.xp.AcrobaticsXp;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,9 +23,11 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class DefencePerks {
     private final SkillRegistry registry;
+    private final AcrobaticsXp acrobaticsXp;
 
-    public DefencePerks(SkillRegistry registry) {
+    public DefencePerks(SkillRegistry registry, AcrobaticsXp acrobaticsXp) {
         this.registry = registry;
+        this.acrobaticsXp = acrobaticsXp;
     }
 
     /**
@@ -81,10 +84,13 @@ public final class DefencePerks {
         if (amount <= absorbed) {
             PerkLog.note(player, "Roll " + PerkLog.chance(chance) + " absorbed all "
                     + PerkLog.amount(amount) + " of it");
+            // Paid for what it actually kept off, which here is the whole fall.
+            acrobaticsXp.rolled(player, amount);
             return false;
         }
         PerkLog.note(player, "Roll " + PerkLog.chance(chance) + " absorbed "
                 + PerkLog.amount(absorbed) + ", booked " + PerkLog.amount(amount - absorbed));
+        acrobaticsXp.rolled(player, absorbed);
         DeferredDamage.queue(player, source, amount - absorbed, player);
         return false;
     }
@@ -119,6 +125,8 @@ public final class DefencePerks {
         PerkLog.note(player, "Dodge " + PerkLog.chance(chance) + " halved to "
                 + PerkLog.amount(halved));
         Feedback.turnedAside(player, true);
+        // Halving a hit keeps off exactly the half that is not re-booked.
+        acrobaticsXp.dodged(player, amount - halved);
         DeferredDamage.queue(player, source, halved, player);
         return false;
     }

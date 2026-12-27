@@ -24,6 +24,26 @@ public final class XpTable {
     /** Experience for breaking a block, keyed by block id. Empty for a combat skill. */
     public final Map<String, Double> sources;
 
+    /**
+     * Experience for a named action, keyed by the action's name in the data.
+     *
+     * <p>This is how every skill that is neither block-breaking nor combat is paid: brewing a
+     * potion, landing a fall, reeling in a catch, working at an anvil. The names are the data's
+     * own, and the code that fires an action quotes the same name, so a payout can be retuned
+     * without touching a line of Java.
+     */
+    public final Map<String, Double> actionValues;
+
+    /**
+     * Which action a particular thing counts as, keyed by the thing and holding the action's name.
+     *
+     * <p>Some actions cannot be told apart from the event alone. A fishing catch is the clear
+     * case: the game sorts its loot into fish, treasure and junk inside a table and hands a mod
+     * only the item, so the data says which items are which. Anything the table does not name
+     * falls back to whatever the code that reads it treats as ordinary.
+     */
+    public final Map<String, String> actionCategories;
+
     /** Experience per point of damage dealt. Zero for a gathering skill. */
     public final double perDamagePoint;
 
@@ -47,7 +67,8 @@ public final class XpTable {
 
     private XpTable(double base, double growth, double estimatedXpPerHour, int intendedHoursToKnee,
                     String hoursMean, String rateBasis, String rateNote,
-                    Map<String, Double> sources, double perDamagePoint,
+                    Map<String, Double> sources, Map<String, Double> actionValues,
+                    Map<String, String> actionCategories, double perDamagePoint,
                     Map<String, Double> targetMultipliers, Map<String, Double> fadingHalfLevel,
                     Map<String, String> deniedSources, boolean naturalBlocksOnly) {
         this.base = base;
@@ -58,6 +79,8 @@ public final class XpTable {
         this.rateBasis = rateBasis;
         this.rateNote = rateNote;
         this.sources = sources;
+        this.actionValues = actionValues;
+        this.actionCategories = actionCategories;
         this.perDamagePoint = perDamagePoint;
         this.targetMultipliers = targetMultipliers;
         this.fadingHalfLevel = fadingHalfLevel;
@@ -75,12 +98,24 @@ public final class XpTable {
                 Json.str(o, "rate_basis", "assumed"),
                 Json.str(o, "rate_note", ""),
                 Map.copyOf(Json.numberMap(o, "sources")),
+                Map.copyOf(Json.numberMap(o, "action_values")),
+                Map.copyOf(Json.stringMap(o, "action_categories")),
                 Json.num(o, "per_damage_point", 0.0),
                 Map.copyOf(Json.numberMap(o, "target_multipliers")),
                 Map.copyOf(Json.nestedNumberMap(o, "fading_sources", "half_value_at_level")),
                 Map.copyOf(Json.stringMap(o, "denied_sources")),
                 Json.bool(o, "natural_blocks_only", false)
         );
+    }
+
+    /**
+     * What a named action is worth, or zero when the data does not name it.
+     *
+     * <p>Zero rather than an error, so a skill that has not been given a figure for an action
+     * simply does not pay for it, and adding the figure later is a data change on its own.
+     */
+    public double actionValue(String action) {
+        return actionValues.getOrDefault(action, 0.0);
     }
 
     /** Total experience needed to reach a level from nothing. */

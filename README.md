@@ -158,7 +158,8 @@ that it compiled:
 | `/skills set` and `/skills add` change a level and announce it | confirmed |
 | Experience awarded for breaking a block | confirmed, payouts matched to the figure |
 | Placed blocks paying nothing | confirmed |
-| Experience awarded for damage dealt | not yet confirmed |
+| Experience awarded for damage dealt | confirmed, but a killing blow paid nothing until 2026-12-27 |
+| Experience from falling, brewing, fishing and smithing | built 2026-12-27, not yet seen in game |
 | The progress line above the hotbar | confirmed |
 | Seven perks: Lifesteal, Disarm, Cripple, Arrow Retrieval, Double Drops, Rhythm, Roll | confirmed in play |
 | Six perks: Momentum, Finisher, Critical Strikes, Crush, Dodge, Trailblazer | built, not told apart from an ordinary hit by eye |
@@ -166,7 +167,11 @@ that it compiled:
 | Vein Miner, and the block sweep behind it | built, not yet seen in game |
 | Sever, Ground Pound, Recall, Farmer's Diet | built, not yet seen in game |
 | `/skills display on\|off` and `/skills hits on\|off` | built, not yet seen in game |
+| The game starting with the mixins in | confirmed 2026-12-27, after one crash and its fix |
 | Sounds and particles for every perk, ability, level and unlock | built, **never heard in game**; see `docs/ISSUES.md` |
+
+**All twelve skills can now earn experience from play.** Acrobatics, Alchemy, Fishing and Smithing
+could not earn a point until 2026-12-27; each now earns on the figures its own data already carried.
 
 **Twenty-four of the twenty-eight perks and all six active abilities now happen in the game.**
 Four perks remain: Archaeology and Treasure Hunter wait on a treasure table that has never been

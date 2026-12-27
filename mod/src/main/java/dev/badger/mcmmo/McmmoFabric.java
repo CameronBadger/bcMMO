@@ -24,9 +24,16 @@ import dev.badger.mcmmo.perk.SplashStrikes;
 import dev.badger.mcmmo.perk.TreeFeller;
 import dev.badger.mcmmo.perk.VeinMiner;
 import dev.badger.mcmmo.player.PlayerSkills;
+import dev.badger.mcmmo.xp.AcrobaticsXp;
+import dev.badger.mcmmo.xp.ActionXp;
+import dev.badger.mcmmo.xp.AlchemyXp;
 import dev.badger.mcmmo.xp.BlockBreakXp;
 import dev.badger.mcmmo.xp.CombatXp;
+import dev.badger.mcmmo.xp.Earned;
+import dev.badger.mcmmo.xp.FishingXp;
+import dev.badger.mcmmo.xp.LethalBlow;
 import dev.badger.mcmmo.xp.PlacedBlocks;
+import dev.badger.mcmmo.xp.SmithingXp;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -39,6 +46,8 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
@@ -83,11 +92,21 @@ public final class McmmoFabric implements ModInitializer {
 
         BlockBreakXp blockBreak = new BlockBreakXp(registry);
         CombatXp combat = new CombatXp(registry);
+
+        // The four skills that earn from doing rather than from breaking or fighting. They all
+        // pay through one place, so a payout is a figure in the data and never a figure here.
+        ActionXp actions = new ActionXp(registry);
+        AcrobaticsXp acrobaticsXp = new AcrobaticsXp(actions);
+        // Brewing, fishing and the anvil are reached by injecting into the game's own code, which
+        // cannot be handed anything, so those three are installed where that code can find them.
+        Earned.install(new AlchemyXp(actions), new FishingXp(registry, actions),
+                new SmithingXp(actions));
+
         DoubleDrops doubleDrops = new DoubleDrops(registry);
         Lifesteal lifesteal = new Lifesteal(registry);
         ArrowRetrieval arrowRetrieval = new ArrowRetrieval(registry);
         HitPerks hitPerks = new HitPerks(registry);
-        DefencePerks defencePerks = new DefencePerks(registry);
+        DefencePerks defencePerks = new DefencePerks(registry, acrobaticsXp);
         EffectPerks effectPerks = new EffectPerks(registry);
         VeinMiner veinMiner = new VeinMiner(registry, blockBreak);
         Sever sever = new Sever(registry);
@@ -127,20 +146,43 @@ public final class McmmoFabric implements ModInitializer {
             }
         });
 
+        // Everything that happens when a player lands a hit, in one place, because a killing blow
+        // has to be paid for exactly as an ordinary one is and there must be no chance of the two
+        // paths drifting apart.
+        HitHandler landedHit = (entity, source, damageTaken) -> {
+            combat.onDamage(entity, source, damageTaken);
+            lifesteal.onDamage(entity, source, damageTaken);
+            hitPerks.onDamage(entity, source, damageTaken);
+            arrowRetrieval.onDamage(entity, source, damageTaken);
+            groundPound.onDamage(entity, source, damageTaken);
+            serratedStrikes.onDamage(entity, source, damageTaken);
+            skullSplitter.onDamage(entity, source, damageTaken);
+        };
+
         ServerLivingEntityEvents.AFTER_DAMAGE.register(
                 (entity, source, baseDamageTaken, damageTaken, blocked) -> {
-                    combat.onDamage(entity, source, damageTaken);
-                    lifesteal.onDamage(entity, source, damageTaken);
-                    hitPerks.onDamage(entity, source, damageTaken);
-                    arrowRetrieval.onDamage(entity, source, damageTaken);
-                    groundPound.onDamage(entity, source, damageTaken);
-                    serratedStrikes.onDamage(entity, source, damageTaken);
-                    skullSplitter.onDamage(entity, source, damageTaken);
+                    landedHit.onHit(entity, source, damageTaken);
+                    // Acrobatics earns from damage received rather than dealt, so it reads the
+                    // same event from the other side.
+                    acrobaticsXp.onDamage(entity, source, damageTaken);
                 });
+
+        // Note what each victim has left, just before the hit is worked out. The game fires no
+        // hit event for a blow that kills, so this is the only way to know afterwards what the
+        // last blow actually took.
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            LethalBlow.remember(entity);
+            return true;
+        });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(defencePerks::allowDamage);
 
-        ServerLivingEntityEvents.AFTER_DEATH.register(sever::onDeath);
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            sever.onDeath(entity, source);
+            // The hit that killed it, paid for at last. Zero when there is nothing recorded,
+            // which every handler already treats as nothing to do.
+            landedHit.onHit(entity, source, LethalBlow.take(entity));
+        });
 
         // Right-clicking at nothing in particular is how every active ability is armed. The game
         // hands a mod the same event whether a block was clicked or not, so the engine traces the
@@ -199,9 +241,22 @@ public final class McmmoFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             PlacedBlocks.clearAll();
             Brewers.clearAll();
+            LethalBlow.clearAll();
+            AcrobaticsXp.clearAll();
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
                 SkillCommands.register(dispatcher, registry));
+    }
+
+    /**
+     * One landed hit, however it arrived.
+     *
+     * <p>Named so that the ordinary hit path and the killing-blow path cannot be given different
+     * work by accident: there is one list of things a hit does, and both call it.
+     */
+    @FunctionalInterface
+    private interface HitHandler {
+        void onHit(LivingEntity victim, DamageSource source, float damageTaken);
     }
 }

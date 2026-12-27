@@ -296,8 +296,8 @@ skill data at all: **Ore Sense** (outlining ore through stone has to be drawn by
 
 ## 5b. The mixins, and what to watch on first launch
 
-Seven perks are the mod's first use of mixins, which is code injected into the game's own methods
-rather than a published event. **The mixin config is set to fail loudly**, so if an injection point
+Six perks and three of the four new earning paths are reached by mixins, which is code injected
+into the game's own methods rather than a published event. There are eleven in all. **The mixin config is set to fail loudly**, so if an injection point
 has moved the game will refuse to load rather than quietly doing nothing.
 
 > If the game will not start after this update, the log names the mixin that failed. Removing
@@ -309,7 +309,11 @@ has moved the game will refuse to load rather than quietly doing nothing.
 | `FarmlandBlockMixin` | Soft Boots | none; cancels one method outright |
 | `TargetingConditionsMixin` | Soft Boots | runs for every mob targeting check, so a mistake here is expensive |
 | `EntityMixin` | Silent Step | swallows the step and swim game events only |
-| `SmithingMenuMixin` | Template Saver | shadows two fields the superclass declares final |
+| `ItemCombinerMenuAccessor` | none of its own | reaches the two fields the anvil and smithing table inherit; nothing works without it |
+| `SmithingMenuMixin` | Template Saver, Smithing experience | reads the template before the table consumes it |
+| `AnvilMenuMixin` | Smithing experience | reads both inputs before the anvil consumes them |
+| `FurnaceResultSlotMixin` | Smithing experience | none; pays on collection |
+| `FishingHookMixin` | Fishing experience | a redirect that must hand the loot back untouched |
 | `ExperienceOrbMixin` | Mending Efficiency | a redirect, which must match one call exactly |
 | `BrewingStandBlockEntityMixin` | Catalysis | injects at the method's last return, and runs the stand forward again behind a guard |
 | `ThrownSplashPotionMixin` | Stable Mixture | modifies a local variable found by position, which is the single most fragile injection in the mod |
@@ -324,6 +328,36 @@ has moved the game will refuse to load rather than quietly doing nothing.
 6. Repair a Mending tool with orbs and watch the durability jump further than usual.
 7. Open a brewing stand yourself, then brew. It should finish faster than three minutes twenty.
 8. Throw a splash potion and stand at the edge of the cloud. The effect should be near full length.
+
+## 5c. The four skills that can now earn (2026-12-27)
+
+Acrobatics, Alchemy, Fishing and Smithing could not earn a single point from playing until now:
+experience came only from breaking blocks and from combat, so those four could only be raised with
+a command. All four now earn, on the figures their own data already carried.
+
+| Skill | How it earns | Worth |
+|---|---|---|
+| Acrobatics | fall damage taken, and damage a roll or a dodge kept off you | 600, 600 and 800 per point of health |
+| Alchemy | each bottle a brewing stand finishes | 60 to 1,050, adding up by what the potion is |
+| Fishing | each catch, sorted into fish, treasure or junk by the data | 800, 2,000 or 200 |
+| Smithing | netherite upgrades, armour trims, anvil work, and a little from smelting | 8,000 down to 1.2 per point of durability mended |
+
+**The three refusals acrobatics lists are now enforced rather than merely described:** a pearl in
+hand, being in a boat or minecart, and landing on the very spot you last landed on all pay nothing,
+so a drop chamber is worthless.
+
+**What to check:**
+
+1. Fall ten blocks in survival and watch Acrobatics rise. Fall from the same spot again: nothing.
+2. Roll a fall at Acrobatics 100 or more. It should pay more than the damage alone would have.
+3. Brew a potion of strength. Alchemy should rise about 360 per bottle, more for splash or strong.
+4. Catch a fish. Fishing should rise 800; a nautilus shell 2,000; a lily pad 200.
+5. Repair a damaged tool on an anvil. Smithing should rise by the durability actually restored.
+6. Upgrade an item to netherite. Smithing should jump by 8,000.
+7. Take smelted items out of a furnace. Smithing should rise a little, and less as the level grows.
+
+> Smelting is the only payout that fades to nothing, which is on purpose: a furnace array can start
+> the skill and must never be able to finish it.
 
 ## 6. Known deviations, already decided
 

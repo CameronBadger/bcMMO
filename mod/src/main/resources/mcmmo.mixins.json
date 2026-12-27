@@ -7,10 +7,13 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "AnvilMenuMixin",
     "BrewingStandBlockEntityMixin",
     "EntityMixin",
     "ExperienceOrbMixin",
     "FarmlandBlockMixin",
+    "FishingHookMixin",
+    "FurnaceResultSlotMixin",
     "ItemCombinerMenuAccessor",
     "SmithingMenuMixin",
     "TargetingConditionsMixin",

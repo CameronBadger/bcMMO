@@ -81,6 +81,35 @@ count.
 
 ---
 
+## 3. Fixed: a killing blow paid nothing (2026-12-27)
+
+**What happened.** Swords, maces and archery appeared to pay experience only sometimes. The same
+mob could pay in full one moment and nothing the next.
+
+**Why.** Fabric's after-damage event is not fired when the damage kills. Its own code reads, in
+effect, *if the victim is not dead or dying, tell the mods*, and the mod hung everything that
+happens on a hit off that event. So a mob that survived a blow paid in full, and a mob that died
+to the same blow paid nothing at all. At high levels a weapon one-shots most things, which is why
+it looked random and why archery looked worst: a level 1000 bow kills nearly everything outright.
+
+It was never only experience. Lifesteal, Arrow Retrieval, the critical-strike readout, Ground
+Pound, Serrated Strikes and Skull Splitter all hung off the same event and all missed every kill.
+
+**The fix.** The death event does fire, but it carries no damage figure, so there was nothing to
+pay on. Every hit now records what the victim had left just before it was worked out; when a death
+follows, that figure is what the blow took, because a dead mob lost all of it. The ordinary path
+and the killing-blow path then run the same list of things a hit does, written once so the two
+cannot drift apart.
+
+**It also settles overkill.** Paying for health lost rather than damage dealt means a blow of
+eighty on a mob with twenty left pays for twenty, so an enchanted weapon is not paid four times
+over for killing a chicken.
+
+**To check it:** in survival, kill a zombie in one blow with a diamond sword. Before the fix that
+paid nothing; it should now pay for the health the zombie had.
+
+---
+
 ## Not a fault: an iron golem pays no combat experience
 
 **Reported 2026-12-26:** swords, axes, maces and archery appeared not to award experience when

@@ -2,6 +2,7 @@ package dev.badger.mcmmo.mixin;
 
 import dev.badger.mcmmo.perk.Brewers;
 import dev.badger.mcmmo.perk.PerkValues;
+import dev.badger.mcmmo.xp.Earned;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Catalysis: brewing finishes faster.
+ * Catalysis, and the experience a finished brew pays.
  *
  * <p>A brewing stand counts down one tick per server tick and has no idea who filled it, so the
  * perk cannot be read off the block. {@link Brewers} remembers which player last opened each
@@ -26,6 +27,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(BrewingStandBlockEntity.class)
 public abstract class BrewingStandBlockEntityMixin {
+
+    /**
+     * Alchemy experience, paid the moment a brew completes.
+     *
+     * <p>Read at the end, when the bottles hold what was made rather than what went in, because
+     * the payout depends on what came out: an effect potion, an extended or amplified one, a
+     * throwable one. The stand's three bottle slots are each paid for separately, since each is a
+     * potion the stand actually produced.
+     *
+     * <p>The same player's level that drives Catalysis is the one paid here, for the same reason:
+     * a stand remembers nobody, so the last person to open it is whose brew this is.
+     */
+    @Inject(method = "doBrew", at = @At("TAIL"))
+    private static void mcmmo$brewFinished(ServerLevel level, BlockPos pos,
+                                           BrewingStandBlockEntity stand, CallbackInfo callback) {
+        ServerPlayer brewer = Brewers.at(level, pos);
+        if (brewer == null) {
+            return;
+        }
+        for (int bottle = 0; bottle < 3; bottle++) {
+            Earned.brewed(brewer, stand.getItem(bottle));
+        }
+    }
+
     @Inject(method = "serverTick", at = @At("TAIL"))
     private static void mcmmo$catalysis(ServerLevel level, BlockPos pos, BlockState state,
                                         BrewingStandBlockEntity stand, CallbackInfo callback) {
