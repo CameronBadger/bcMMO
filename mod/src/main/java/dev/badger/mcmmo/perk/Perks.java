@@ -42,14 +42,26 @@ public final class Perks {
             "swords:sever",
             "maces:ground_pound",
             "archery:recall",
-            "herbalism:farmers_diet");
+            "herbalism:farmers_diet",
+            "acrobatics:silent_step",
+            "acrobatics:soft_boots",
+            "smithing:template_saver",
+            "smithing:mending_efficiency",
+            "alchemy:catalysis",
+            "alchemy:stable_mixture");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);
     }
 
     /** The active abilities that do something, keyed the same way as the perks. */
-    private static final Set<String> BUILT_ABILITIES = Set.of("mining:super_breaker");
+    private static final Set<String> BUILT_ABILITIES = Set.of(
+            "mining:super_breaker",
+            "excavation:giga_drill_breaker",
+            "woodcutting:tree_feller",
+            "herbalism:green_terra",
+            "swords:serrated_strikes",
+            "axes:skull_splitter");
 
     public static boolean isBuiltAbility(String skillId, String abilityId) {
         return BUILT_ABILITIES.contains(skillId + ":" + abilityId);

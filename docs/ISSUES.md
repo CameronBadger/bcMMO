@@ -49,3 +49,33 @@ again after every restart — and hit a mob with an axe.
 
 Until that is known, no further sound work is worth doing, because there is no way to tell a fix
 from a coincidence.
+
+---
+
+## Not a fault: an iron golem pays no combat experience
+
+**Reported 2026-12-26:** swords, axes, maces and archery appeared not to award experience when
+used on a spawned-in iron golem.
+
+**They do not, and that is the data saying so.** Every one of the four combat skill files lists
+
+```json
+"minecraft:iron_golem": 0,
+"minecraft:villager": 0
+```
+
+in its target multipliers. Both pay exactly nothing, whatever the damage, at every level. They are
+anti-exploit entries rather than balance figures: an iron golem farm is a classic way to turn a
+combat skill into an idle one, and a villager is worse, so the figure is zero rather than small.
+
+**There is a second reason it may pay nothing, which applies to any mob.** Nothing in this mod
+pays out in creative or spectator mode, because `Perks.earns` requires survival or adventure. A
+golem spawned with a spawn egg in creative therefore pays nothing twice over.
+
+**To check combat experience properly:** in survival mode, hit a zombie with a sword and run
+`/skills swords` before and after. A zombie's multiplier is 1.0 and a sword pays 12 per point of
+damage, so a four-damage blow is 48 experience. Nothing else in the four combat files pays zero.
+
+**If you want golems to pay after all,** the figure is data, not code: change the number in
+`data/skills/*.json` and rebuild. Removing the entry entirely makes it 1.0, the same as a zombie,
+because an unlisted mob falls back to full value.

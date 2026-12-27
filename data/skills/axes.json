@@ -100,11 +100,21 @@
     "duration": {
       "unit": "seconds",
       "formula": "2 + floor(min(level, 1000) / 50)",
-      "max": 22
+      "max": 22,
+      "base_seconds": 2,
+      "seconds_per_levels": 50,
+      "levels_counted_max": 1000
     },
     "cooldown_seconds": 240,
     "effect": "Each hit cleaves nearby enemies, plus a knockback shockwave that mcMMO does not have.",
-    "yardstick": "peak_output_during_window"
+    "yardstick": "peak_output_during_window",
+    "arm_seconds": 4,
+    "tool": "_axe",
+    "splash_percent": 25,
+    "splash_radius": 2.5,
+    "max_targets": 4,
+    "knockback": 0.6,
+    "_splash_comment": "mcMMO's Skull Splitter cleaves. The knockback shockwave is this mod's addition and is the reason an axe window feels different from a sword one."
   },
   "milestones": [
     {

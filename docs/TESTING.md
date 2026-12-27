@@ -280,22 +280,50 @@ These are the places where this round of work could go wrong in a way a single c
 
 ## 5. What is deliberately not built
 
-Twenty-eight perks and six active abilities are described in the design document.
-**Eighteen perks and one ability are built.** Ten perks and five abilities are not, and
-`/skills <skill>` marks every one of them **(not built yet)** so the command never implies
-otherwise.
+Twenty-eight perks and six active abilities are described in the design document. **Twenty-four
+perks and all six abilities are built.** Four perks are not, and `/skills <skill>` marks each of
+them **(not built yet)** so the command never implies otherwise.
+
+| Not built | Why |
+|---|---|
+| Archaeology, Treasure Hunter | there is no treasure table in any skill file to roll on, and the tiers have never been written down |
+| Reforge | needs a whole interaction at an anvil: pick one enchantment, pay levels, raise or lose it. Not a single injection point |
+| Longer Fuse | potion durations past the vanilla maximum, which is applied in several places rather than one |
 
 Two further perks were **dropped on 2026-12-26** rather than built, and no longer appear in the
 skill data at all: **Ore Sense** (outlining ore through stone has to be drawn by the client) and
 **Steady Aim** (the bow's draw is timed by the client). This mod is server-side only.
 
-| Not built | Why |
-|---|---|
-| Tree Feller, Giga Drill Breaker, Green Terra, Serrated Strikes, Skull Splitter | the five remaining active abilities; the block sweep exists, the rest of the ability machinery does not |
-| Mending Efficiency, Template Saver, Reforge | each needs a mixin into one named vanilla system |
-| Catalysis, Longer Fuse, Stable Mixture | the same, for brewing time, potion duration and splash range |
-| Silent Step, Soft Boots | mob detection ranges are per-mob attributes, not one setting, and reaching them needs a mixin |
-| Archaeology, Treasure Hunter | there is no treasure table in any skill file to roll on |
+## 5b. The mixins, and what to watch on first launch
+
+Seven perks are the mod's first use of mixins, which is code injected into the game's own methods
+rather than a published event. **The mixin config is set to fail loudly**, so if an injection point
+has moved the game will refuse to load rather than quietly doing nothing.
+
+> If the game will not start after this update, the log names the mixin that failed. Removing
+> `mcmmo-fabric-0.1.0.jar` from the mods folder restores the previous state; no world data is
+> touched by any of this.
+
+| Mixin | Perk | Riskiest part |
+|---|---|---|
+| `FarmlandBlockMixin` | Soft Boots | none; cancels one method outright |
+| `TargetingConditionsMixin` | Soft Boots | runs for every mob targeting check, so a mistake here is expensive |
+| `EntityMixin` | Silent Step | swallows the step and swim game events only |
+| `SmithingMenuMixin` | Template Saver | shadows two fields the superclass declares final |
+| `ExperienceOrbMixin` | Mending Efficiency | a redirect, which must match one call exactly |
+| `BrewingStandBlockEntityMixin` | Catalysis | injects at the method's last return, and runs the stand forward again behind a guard |
+| `ThrownSplashPotionMixin` | Stable Mixture | modifies a local variable found by position, which is the single most fragile injection in the mod |
+
+**What to check, in order:**
+
+1. The game starts and a world loads. If it does, every injection point was found.
+2. Walk across wheat at Acrobatics 250 or more. The crops should survive. [Soft Boots]
+3. Stand near a zombie that has not seen you. It should sometimes ignore you. [Soft Boots]
+4. Walk past a sculk sensor at Acrobatics 100 or more. It should sometimes stay quiet. [Silent Step]
+5. Use a smithing template. It should sometimes survive. [Template Saver]
+6. Repair a Mending tool with orbs and watch the durability jump further than usual.
+7. Open a brewing stand yourself, then brew. It should finish faster than three minutes twenty.
+8. Throw a splash potion and stand at the edge of the cloud. The effect should be near full length.
 
 ## 6. Known deviations, already decided
 

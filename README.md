@@ -168,21 +168,28 @@ that it compiled:
 | `/skills display on\|off` and `/skills hits on\|off` | built, not yet seen in game |
 | Sounds and particles for every perk, ability, level and unlock | built, **never heard in game**; see `docs/ISSUES.md` |
 
-Eighteen of the twenty-eight perks now happen in the game: Lifesteal, Momentum, Finisher,
-Critical Strikes, Disarm, Crush, Cripple, Ground Pound, Arrow Retrieval, Recall, Double Drops,
-Farmer's Diet, Rhythm, Roll, Dodge, Trailblazer, Vein Miner and Sever. **Super Breaker**, mining's
-active ability, is built too: a pickaxe right-clicked at nothing arms it, the next block spent
-sets off Haste IX for up to twenty-two seconds, and that is the level that breaks plain deepslate
-in a single tick with an Efficiency V pickaxe.
+**Twenty-four of the twenty-eight perks and all six active abilities now happen in the game.**
+Four perks remain: Archaeology and Treasure Hunter wait on a treasure table that has never been
+written, Reforge needs a whole interaction at an anvil, and Longer Fuse needs potion durations
+lifted past the vanilla maximum in several places at once.
 
 Two perks were **dropped on 2026-12-26** instead of built, because a server cannot do them:
 **Ore Sense**, which has to draw an outline on the client, and **Steady Aim**, because the bow's
 draw is timed by the client. This mod is server-side only, so both are gone from the skill data.
 
-The remaining ten perks and five abilities are still data only, and `/skills <skill>` marks each
-of those **(not built yet)** rather than letting a player assume otherwise. Section 12 of
-`docs/SKILL-DESIGN.md` says what each one is waiting on; the largest single win left is a mixin,
-which would release eight perks at once.
+**The six abilities share one engine.** Arming, the window and the cooldown behave identically for
+all of them, so only what happens during the window is written per ability: Super Breaker and Giga
+Drill Breaker are one class granting Haste at the level the data names, Serrated Strikes and Skull
+Splitter are one class passing part of a blow to whatever stands nearby, and Tree Feller stands on
+the same block sweep as Vein Miner. An axe arms both Tree Feller and Skull Splitter, and whichever
+the player does first takes it.
+
+**Seven perks are the mod's first mixins**, which is code injected into the game's own methods
+rather than a published event: Silent Step, Soft Boots, Template Saver, Mending Efficiency,
+Catalysis and Stable Mixture. The mod had never needed one before, and these six perks cannot be
+reached any other way. The config is deliberately set to fail loudly, so a moved injection point
+stops the game rather than quietly doing nothing; `docs/TESTING.md` section 5b says what to watch
+on the first launch after this change.
 
 Seven perks have been seen working in play. The six that reshape a hit could not be told apart
 from an ordinary blow by eye, which is what the design asked for but is not the same as being

@@ -4,19 +4,24 @@ import dev.badger.mcmmo.command.SkillCommands;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.hud.ProgressHud;
+import dev.badger.mcmmo.perk.AbilityEngine;
 import dev.badger.mcmmo.perk.ArrowRetrieval;
+import dev.badger.mcmmo.perk.Brewers;
 import dev.badger.mcmmo.perk.DefencePerks;
 import dev.badger.mcmmo.perk.DeferredDamage;
 import dev.badger.mcmmo.perk.DoubleDrops;
 import dev.badger.mcmmo.perk.FarmersDiet;
+import dev.badger.mcmmo.perk.GreenTerra;
 import dev.badger.mcmmo.perk.GroundPound;
+import dev.badger.mcmmo.perk.HasteBurst;
 import dev.badger.mcmmo.perk.EffectPerks;
 import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
 import dev.badger.mcmmo.perk.PerkLog;
 import dev.badger.mcmmo.perk.Recall;
 import dev.badger.mcmmo.perk.Sever;
-import dev.badger.mcmmo.perk.SuperBreaker;
+import dev.badger.mcmmo.perk.SplashStrikes;
+import dev.badger.mcmmo.perk.TreeFeller;
 import dev.badger.mcmmo.perk.VeinMiner;
 import dev.badger.mcmmo.player.PlayerSkills;
 import dev.badger.mcmmo.xp.BlockBreakXp;
@@ -35,6 +40,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,12 +89,21 @@ public final class McmmoFabric implements ModInitializer {
         HitPerks hitPerks = new HitPerks(registry);
         DefencePerks defencePerks = new DefencePerks(registry);
         EffectPerks effectPerks = new EffectPerks(registry);
-        SuperBreaker superBreaker = new SuperBreaker(registry);
         VeinMiner veinMiner = new VeinMiner(registry, blockBreak);
         Sever sever = new Sever(registry);
         GroundPound groundPound = new GroundPound(registry);
         Recall recall = new Recall(registry);
         FarmersDiet farmersDiet = new FarmersDiet(registry);
+
+        // All six active abilities share one engine for arming, the window and the cooldown.
+        // Only what happens during the window differs, which is what each class below holds.
+        AbilityEngine abilities = new AbilityEngine(registry);
+        HasteBurst superBreaker = new HasteBurst(registry, abilities, "mining");
+        HasteBurst gigaDrillBreaker = new HasteBurst(registry, abilities, "excavation");
+        TreeFeller treeFeller = new TreeFeller(registry, abilities, blockBreak);
+        GreenTerra greenTerra = new GreenTerra(registry, abilities);
+        SplashStrikes serratedStrikes = new SplashStrikes(registry, abilities, "swords");
+        SplashStrikes skullSplitter = new SplashStrikes(registry, abilities, "axes");
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             // Read once. A placement record is spent when it is read, so experience and the
@@ -100,10 +115,15 @@ public final class McmmoFabric implements ModInitializer {
                 doubleDrops.onBlockBroken(
                         serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
                 effectPerks.onLogBroken(serverPlayer, state);
+                greenTerra.onBlockBroken(
+                        serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
                 superBreaker.onBlockBroken(serverPlayer);
-                // Last, because it breaks further blocks of its own and each of those has to be
-                // paid for after the block that started it.
+                gigaDrillBreaker.onBlockBroken(serverPlayer);
+                // Last, because these break further blocks of their own and each of those has to
+                // be paid for after the block that started it. Only one of the two can match a
+                // given block, since no block is both an ore and a log.
                 veinMiner.onBlockBroken(serverLevel, serverPlayer, pos, state, wasPlaced);
+                treeFeller.onBlockBroken(serverLevel, serverPlayer, pos, state, wasPlaced);
             }
         });
 
@@ -114,18 +134,21 @@ public final class McmmoFabric implements ModInitializer {
                     hitPerks.onDamage(entity, source, damageTaken);
                     arrowRetrieval.onDamage(entity, source, damageTaken);
                     groundPound.onDamage(entity, source, damageTaken);
+                    serratedStrikes.onDamage(entity, source, damageTaken);
+                    skullSplitter.onDamage(entity, source, damageTaken);
                 });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(defencePerks::allowDamage);
 
         ServerLivingEntityEvents.AFTER_DEATH.register(sever::onDeath);
 
-        // Right-clicking at nothing in particular is how Super Breaker is armed. The game hands
-        // a mod the same event whether a block was clicked or not, so the ability traces the
-        // player's line of sight itself; this only passes the click along.
+        // Right-clicking at nothing in particular is how every active ability is armed. The game
+        // hands a mod the same event whether a block was clicked or not, so the engine traces the
+        // player's line of sight itself; this only passes the click along. An axe arms both Tree
+        // Feller and Skull Splitter, and whichever the player does first takes it.
         ItemEvents.USE.register((level, player, hand) -> {
             if (!level.isClientSide()) {
-                superBreaker.onUseItem(player, hand);
+                abilities.onUseItem(player, hand);
             }
             return null;
         });
@@ -135,7 +158,7 @@ public final class McmmoFabric implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             DeferredDamage.tick(server);
             effectPerks.tick(server);
-            superBreaker.tick(server);
+            abilities.tick(server);
             groundPound.tick(server);
             recall.tick(server);
             farmersDiet.tick(server);
@@ -145,7 +168,7 @@ public final class McmmoFabric implements ModInitializer {
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             hitPerks.forget(handler.getPlayer().getUUID());
-            superBreaker.forget(handler.getPlayer().getUUID());
+            abilities.forget(handler.getPlayer().getUUID());
             groundPound.forget(handler.getPlayer().getUUID());
             PerkLog.forget(handler.getPlayer().getUUID());
         });
@@ -156,14 +179,27 @@ public final class McmmoFabric implements ModInitializer {
         // already is. Marking the wrong one of those two would quietly let a player farm their
         // own blocks, so the aimed block decides which spot is marked.
         BlockEvents.USE_ITEM_ON.register((stack, state, level, pos, player, hand, hit) -> {
-            if (!level.isClientSide() && stack.getItem() instanceof BlockItem) {
+            if (level.isClientSide()) {
+                return null;
+            }
+            if (stack.getItem() instanceof BlockItem) {
                 BlockPos placedAt = state.canBeReplaced() ? pos : pos.relative(hit.getDirection());
                 PlacedBlocks.mark(level, placedAt);
             }
-            return null;
+            // Catalysis needs a player, and a brewing stand remembers nobody, so the last person
+            // to open one is recorded here and that is whose Alchemy level applies.
+            if (state.getBlock() == Blocks.BREWING_STAND && player instanceof ServerPlayer brewer) {
+                Brewers.opened(level, pos, brewer);
+            }
+            // Green Terra turns dirt back into grass with a hoe, which has to beat the hoe's own
+            // tilling, so it answers the click rather than letting it fall through.
+            return greenTerra.onUseOnBlock(stack, state, level, pos, player);
         });
 
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> PlacedBlocks.clearAll());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            PlacedBlocks.clearAll();
+            Brewers.clearAll();
+        });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
                 SkillCommands.register(dispatcher, registry));

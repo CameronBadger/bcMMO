@@ -186,11 +186,18 @@
     "duration": {
       "unit": "seconds",
       "formula": "2 + floor(min(level, 1000) / 50)",
-      "max": 22
+      "max": 22,
+      "base_seconds": 2,
+      "seconds_per_levels": 50,
+      "levels_counted_max": 1000
     },
     "cooldown_seconds": 240,
     "effect": "A temporary Efficiency +5 on the shovel, near-instant digging, and three treasure rolls per block instead of one.",
-    "yardstick": "peak_output_during_window"
+    "yardstick": "peak_output_during_window",
+    "arm_seconds": 4,
+    "tool": "_shovel",
+    "effect_level": 7,
+    "_effect_level_comment": "Haste VII, the level at which a plain diamond shovel breaks gravel in a single tick. Gravel is the hardest thing a shovel digs at hardness 0.6, and the game breaks a block in one tick once speed reaches thirty times hardness, so eighteen. A diamond shovel is 8. Haste multiplies by one plus a fifth per level, so Haste VI gives 17.6 and misses, and Haste VII gives 19.2. An Efficiency V shovel is already past this on its own, which is why the window matters most to a player without one."
   },
   "milestones": []
 }
