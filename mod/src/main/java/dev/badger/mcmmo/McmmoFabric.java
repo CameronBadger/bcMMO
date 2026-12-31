@@ -11,6 +11,8 @@ import dev.badger.mcmmo.perk.DefencePerks;
 import dev.badger.mcmmo.perk.DeferredDamage;
 import dev.badger.mcmmo.perk.DoubleDrops;
 import dev.badger.mcmmo.perk.FarmersDiet;
+import dev.badger.mcmmo.perk.Forged;
+import dev.badger.mcmmo.perk.ForgingPerks;
 import dev.badger.mcmmo.perk.GreenTerra;
 import dev.badger.mcmmo.perk.GroundPound;
 import dev.badger.mcmmo.perk.HasteBurst;
@@ -18,9 +20,12 @@ import dev.badger.mcmmo.perk.EffectPerks;
 import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
 import dev.badger.mcmmo.perk.PerkLog;
+import dev.badger.mcmmo.perk.Prospector;
 import dev.badger.mcmmo.perk.Recall;
 import dev.badger.mcmmo.perk.Sever;
+import dev.badger.mcmmo.perk.Spoils;
 import dev.badger.mcmmo.perk.SplashStrikes;
+import dev.badger.mcmmo.perk.StoneFist;
 import dev.badger.mcmmo.perk.TreeFeller;
 import dev.badger.mcmmo.perk.VeinMiner;
 import dev.badger.mcmmo.player.PlayerSkills;
@@ -87,9 +92,6 @@ public final class McmmoFabric implements ModInitializer {
                     Math.round(skill.xp.estimatedXpPerHour),
                     skill.xp.rateBasis);
         }
-        LOGGER.warn("Placed-block tracking is in-memory only, so a restart forgets it. "
-                + "Until that is persisted, 'natural blocks only' is softer than the design asks.");
-
         BlockBreakXp blockBreak = new BlockBreakXp(registry);
         CombatXp combat = new CombatXp(registry);
 
@@ -113,6 +115,11 @@ public final class McmmoFabric implements ModInitializer {
         GroundPound groundPound = new GroundPound(registry);
         Recall recall = new Recall(registry);
         FarmersDiet farmersDiet = new FarmersDiet(registry);
+        StoneFist stoneFist = new StoneFist(registry);
+        Prospector prospector = new Prospector(registry);
+        Spoils spoils = new Spoils(registry);
+        // The crafting grid is reached by injection too, so it gets the same kind of handover.
+        Forged.install(new ForgingPerks(registry));
 
         // All six active abilities share one engine for arming, the window and the cooldown.
         // Only what happens during the window differs, which is what each class below holds.
@@ -134,6 +141,8 @@ public final class McmmoFabric implements ModInitializer {
                 doubleDrops.onBlockBroken(
                         serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
                 effectPerks.onLogBroken(serverPlayer, state);
+                stoneFist.onBlockBroken(serverLevel, serverPlayer, pos, state, blockEntity);
+                prospector.onBlockBroken(serverLevel, serverPlayer, pos, state);
                 greenTerra.onBlockBroken(
                         serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
                 superBreaker.onBlockBroken(serverPlayer);
@@ -179,6 +188,7 @@ public final class McmmoFabric implements ModInitializer {
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             sever.onDeath(entity, source);
+            spoils.onDeath(entity, source);
             // The hit that killed it, paid for at last. Zero when there is nothing recorded,
             // which every handler already treats as nothing to do.
             landedHit.onHit(entity, source, LethalBlow.take(entity));
@@ -204,6 +214,7 @@ public final class McmmoFabric implements ModInitializer {
             groundPound.tick(server);
             recall.tick(server);
             farmersDiet.tick(server);
+            spoils.tick(server);
             // Last, so that the hit readout can say what the booked damage actually did.
             PerkLog.tick(server);
         });
@@ -245,6 +256,8 @@ public final class McmmoFabric implements ModInitializer {
             AcrobaticsXp.clearAll();
             ActionXp.clearAll();
             DefencePerks.clearAll();
+            Prospector.clearAll();
+            spoils.clearAll();
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->

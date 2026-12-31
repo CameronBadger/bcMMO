@@ -51,6 +51,15 @@ public final class Perk {
     public final Map<String, Double> extras;
 
     /**
+     * Any plain piece of text the perk carries, keyed as the data spells it.
+     *
+     * <p>The same idea as {@link #extras} for words rather than numbers. The Forging perks are
+     * what this exists for: each names the enchantment it grants, and that name belongs in the
+     * skill file beside the figure, not in a list inside the Java.
+     */
+    public final Map<String, String> text;
+
+    /**
      * Which blocks or entities the perk acts on, as written in the data.
      *
      * <p>Entries beginning with {@code #} are tag names and the rest are plain ids. They are kept
@@ -67,6 +76,7 @@ public final class Perk {
                  Double asymptoticHalfPoint, Double kneeLevel, Double kneeValue,
                  double tailPer1000Levels, Double floor, Double hardStop,
                  String hardStopReason, Map<String, Double> extras,
+                 Map<String, String> text,
                  List<String> appliesTo, List<String> excludes) {
         this.id = id;
         this.name = name;
@@ -84,6 +94,7 @@ public final class Perk {
         this.hardStop = hardStop;
         this.hardStopReason = hardStopReason;
         this.extras = extras;
+        this.text = text;
         this.appliesTo = appliesTo;
         this.excludes = excludes;
     }
@@ -103,14 +114,18 @@ public final class Perk {
         // Any number sitting directly on the perk that is not part of its shape. Keys that
         // start with an underscore are notes for a reader and are skipped.
         Map<String, Double> extras = new LinkedHashMap<>();
+        Map<String, String> text = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : o.entrySet()) {
             String key = entry.getKey();
-            if (Json.isNote(key) || !entry.getValue().isJsonPrimitive()
-                    || !entry.getValue().getAsJsonPrimitive().isNumber()) {
+            if (Json.isNote(key) || !entry.getValue().isJsonPrimitive()) {
                 continue;
             }
-            if (!key.equals("unlocked_at")) {
-                extras.put(key, entry.getValue().getAsDouble());
+            if (entry.getValue().getAsJsonPrimitive().isNumber()) {
+                if (!key.equals("unlocked_at")) {
+                    extras.put(key, entry.getValue().getAsDouble());
+                }
+            } else if (entry.getValue().getAsJsonPrimitive().isString()) {
+                text.put(key, entry.getValue().getAsString());
             }
         }
 
@@ -139,6 +154,7 @@ public final class Perk {
                 stop == null ? null : Json.doubleOrNull(stop, "value"),
                 stop == null ? "" : Json.str(stop, "reason", ""),
                 Map.copyOf(extras),
+                Map.copyOf(text),
                 appliesTo,
                 excludes
         );
@@ -172,6 +188,11 @@ public final class Perk {
     /** One of the perk's extra numbers, or the fallback when the data does not carry it. */
     public double extra(String key, double fallback) {
         return extras.getOrDefault(key, fallback);
+    }
+
+    /** One of the perk's pieces of text, or the fallback when the data does not carry it. */
+    public String textOf(String key, String fallback) {
+        return text.getOrDefault(key, fallback);
     }
 
     /** True when this perk does nothing at all at the given level. */

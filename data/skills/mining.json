@@ -8,7 +8,8 @@
     "growth": 0,
     "estimated_xp_per_hour": 225000,
     "intended_hours_to_knee": 400,
-    "natural_blocks_only": true,
+    "natural_blocks_only": false,
+    "_natural_blocks_only_comment": "Switched off on 31 December 2026 at the server owner's request: the natural-versus-placed distinction was not worth the bookkeeping to him, and the record of which blocks were placed never survived a restart anyway. Mining's pacing is held by its experience cost instead, which was already doubled for this reason. If placed stone ever becomes a problem, the payout_limits block is the instrument, not this flag.",
     "sources": {
       "minecraft:stone": 15,
       "minecraft:deepslate": 30,
@@ -91,6 +92,47 @@
       },
       "yardstick": "minutes_saved_per_hour",
       "notes": "One swing takes the whole connected vein. The number is how many blocks it may take."
+    },
+    {
+      "id": "stone_fist",
+      "name": "Stone Fist",
+      "origin": "new",
+      "shape": "switch",
+      "unit": "on_or_off",
+      "applies_to": [
+        "#minecraft:mineable/pickaxe"
+      ],
+      "excludes": [
+        "#minecraft:needs_iron_tool",
+        "#minecraft:needs_diamond_tool"
+      ],
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "A stone-tier block broken bare-handed drops what it would have dropped for a stone pickaxe. Nothing about the speed changes, and that is the point: the perk saves a tool swap and a tool's durability while shaping a build, it does not mine anything faster. Blocks needing iron or better are excluded, so it is never a way past a tool requirement.",
+      "unlocked_at": 400
+    },
+    {
+      "id": "prospector",
+      "name": "Prospector",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "blocks_of_radius",
+      "ranks": [
+        { "level": 50, "value": 4, "note": "Four blocks is one swing's worth of rock in every direction." },
+        { "level": 200, "value": 6 },
+        { "level": 500, "value": 8 },
+        { "level": 1000, "value": 10, "note": "Ten blocks, which is about as far as a loaded chunk can be relied on." }
+      ],
+      "hard_stop": {
+        "value": 16,
+        "reason": "Past sixteen blocks the scan crosses chunk borders that may not be loaded, and a report that is sometimes wrong is worse than a smaller one that is always right."
+      },
+      "applies_to": [
+        "#minecraft:base_stone_overworld"
+      ],
+      "cooldown_ticks": 100,
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Breaking plain stone says in words what ore lies within reach: which kinds and how much of each, never where. It is not x-ray, it marks nothing and it highlights nothing, so a vein still has to be found by digging; it only says whether digging here is worth the time. No vanilla mechanic tells a player this, which is why it duplicates nothing. It reports at most once every five seconds, so a long dig is not a wall of text.",
+      "unlocked_at": 50
     }
   ],
   "active_ability": {
@@ -121,12 +163,6 @@
       "id": "tailings",
       "name": "Tailings",
       "effect": "Declare up to five block types as spoil. Mining one yields nothing at all: no drop to pick up and no pack entry. Off until you switch it on, and editing the list asks for confirmation, because a voided block cannot be recovered."
-    },
-    {
-      "level": 400,
-      "id": "stone_fist",
-      "name": "Stone Fist",
-      "effect": "Break stone-tier blocks bare-handed, with drops. Deliberately slower than a pickaxe: the point is no tool swap and no durability while shaping a build."
     },
     {
       "level": 600,

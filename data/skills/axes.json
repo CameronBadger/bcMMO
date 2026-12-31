@@ -89,6 +89,22 @@
       },
       "yardstick": "effective_health",
       "notes": "Moved here from Unarmed, and retargeted at MOBS, not players: taking a bow off a skeleton or a crossbow off a pillager neutralises a ranged enemy. Vanilla axes already disable shields, so this is the axe's existing job."
+    },
+    {
+      "id": "greater_impact",
+      "name": "Greater Impact",
+      "origin": "mcmmo",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        { "level": 250, "value": 25, "note": "mcMMO's own flat chance, unchanged." }
+      ],
+      "overflow": "clamp",
+      "bonus_damage": 2.0,
+      "launch_power": 0.5,
+      "yardstick": "peak_output_during_window",
+      "notes": "Flat in mcMMO and flat here, which is why it carries a single rank and no ceiling: the rank is the ceiling. The launch is the fun part, and a chance that climbed with level would turn every axe blow into a punt. A quarter of axe blows against an unarmoured target hit for two points more and throw it into the air. Any armour at all cancels it, which is mcMMO's own rule and the reason it never becomes a way to keep a geared player permanently airborne.",
+      "unlocked_at": 250
     }
   ],
   "active_ability": {
@@ -116,12 +132,5 @@
     "knockback": 0.6,
     "_splash_comment": "mcMMO's Skull Splitter cleaves. The knockback shockwave is this mod's addition and is the reason an axe window feels different from a sword one."
   },
-  "milestones": [
-    {
-      "level": 250,
-      "id": "greater_impact",
-      "name": "Greater Impact",
-      "effect": "A flat 25% chance against unarmoured targets to deal bonus damage and launch them. mcMMO's own, unchanged: the knockback is the fun part."
-    }
-  ]
+  "milestones": []
 }

@@ -196,6 +196,39 @@ public final class Feedback {
         particles(player, ParticleTypes.CLOUD, dodged ? 10 : 12, 0.05);
     }
 
+    /** Mining, Stone Fist: a grinding scrape, because a hand is not a tool. */
+    public static void shaped(ServerPlayer player) {
+        sound(player, SoundEvents.GRINDSTONE_USE, 0.6f, 1.4f);
+    }
+
+    /** Mining, Prospector: the sound of something sniffing out what is buried. */
+    public static void prospected(ServerPlayer player) {
+        sound(player, SoundEvents.SNIFFER_SCENTING, 0.6f, 1.4f);
+    }
+
+    /**
+     * Archery, Spoils: the pickup sound dropped low.
+     *
+     * <p>Low on purpose. Arrow Retrieval uses the same sound pitched up, and both belong to
+     * archery, so the pitch is the only thing telling a player which of the two just happened.
+     */
+    public static void spoilsTaken(ServerPlayer player) {
+        sound(player, SoundEvents.ITEM_PICKUP, 0.9f, 0.7f);
+        particles(player, ParticleTypes.HAPPY_VILLAGER, 6, 0.05);
+    }
+
+    /** Smithing, the Forging perks: an enchantment settling onto a piece straight off the grid. */
+    public static void forged(ServerPlayer player) {
+        sound(player, SoundEvents.ENCHANTMENT_TABLE_USE, 0.9f, 1.3f);
+        particles(player, ParticleTypes.ENCHANTED_HIT, 12, 0.1);
+    }
+
+    /** Axes, Greater Impact: the mace's own air smash, which nothing in an axe fight makes. */
+    public static void launched(Entity victim) {
+        sound(victim, SoundEvents.MACE_SMASH_AIR, 1.2f, 1.1f);
+        particles(victim, ParticleTypes.CLOUD, 12, 0.2);
+    }
+
     /** An active ability is armed and waiting to be spent: a beacon powering up. */
     public static void abilityArmed(ServerPlayer player) {
         sound(player, SoundEvents.BEACON_ACTIVATE, 0.6f, 1.4f);

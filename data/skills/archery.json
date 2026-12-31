@@ -82,6 +82,27 @@
       "yardstick": "minutes_saved_per_hour",
       "notes": "A fired arrow returns to you after it lands, wherever it landed. This is NOT Infinity: it recovers the arrow rather than never spending it, and it works on tipped and spectral arrows, which Infinity refuses.",
       "unlocked_at": 300
+    },
+    {
+      "id": "spoils",
+      "name": "Spoils",
+      "origin": "new",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        { "level": 50, "value": 50, "note": "Half of arrow kills, enough to be felt without making the ground pointless." },
+        { "level": 250, "value": 75 },
+        { "level": 500, "value": 90 },
+        { "level": 1000, "value": 100, "note": "Every arrow kill." }
+      ],
+      "overflow": "clamp",
+      "hard_stop": {
+        "value": 100,
+        "reason": "A chance cannot exceed certainty."
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "What an arrow kill drops arrives in the shooter's pack instead of on the ground where the mob was standing. Nothing is added and nothing is multiplied: the same drops, in a different place. Archery is the only weapon that kills at a distance, so it is the only weapon whose kills are a walk away, and this is what pays for the walk. It unlocks at 50 because archery otherwise offers a player nothing at all for its first hundred hours.",
+      "unlocked_at": 50
     }
   ],
   "active_ability": null,

@@ -157,7 +157,7 @@ that it compiled:
 | `/skills` and `/skills <skill>` report level, progress and perk values | confirmed |
 | `/skills set` and `/skills add` change a level and announce it | confirmed |
 | Experience awarded for breaking a block | confirmed, payouts matched to the figure |
-| Placed blocks paying nothing | confirmed |
+| Placed blocks paying nothing | confirmed, then switched off on 2026-12-31 at the owner's request |
 | Experience awarded for damage dealt | confirmed, but a killing blow paid nothing until 2026-12-27 |
 | Experience from falling, brewing, fishing and smithing | built 2026-12-27, not yet seen in game |
 | The progress line above the hotbar | confirmed |
@@ -168,15 +168,28 @@ that it compiled:
 | Sever, Ground Pound, Recall, Farmer's Diet | built, not yet seen in game |
 | `/skills display on\|off` and `/skills hits on\|off` | built, not yet seen in game |
 | The game starting with the mixins in | confirmed 2026-12-27, after one crash and its fix |
-| Sounds and particles for every perk, ability, level and unlock | built, **never heard in game**; see `docs/ISSUES.md` |
+| Sounds and particles for every perk, ability, level and unlock | mostly confirmed heard; three were raised on 2026-12-31, see `docs/ISSUES.md` |
+| Greater Impact, Stone Fist, Prospector, Spoils, the three Forging perks | built 2026-12-31, not yet seen in game |
 
 **All twelve skills can now earn experience from play.** Acrobatics, Alchemy, Fishing and Smithing
 could not earn a point until 2026-12-27; each now earns on the figures its own data already carried.
 
-**Twenty-four of the twenty-eight perks and all six active abilities now happen in the game.**
+**Thirty-one of the thirty-five perks and all six active abilities now happen in the game.** Seven
+of those arrived on 2026-12-31, when the first batch of announced-but-empty milestones was turned
+into real mechanics: Greater Impact, Stone Fist, the three Forging perks, and two perks designed
+earlier and never written down, Spoils and Prospector.
+
 Four perks remain: Archaeology and Treasure Hunter wait on a treasure table that has never been
 written, Reforge needs a whole interaction at an anvil, and Longer Fuse needs potion durations
 lifted past the vanilla maximum in several places at once.
+
+**Twenty milestones still announce an unlock and deliver nothing.** That is down from twenty-six.
+`docs/ISSUES.md` holds the queue and says what each still needs.
+
+**One milestone was dropped rather than built.** Safe Landing promised that a mace slam would
+cancel the slammer's own fall damage; the game has done that since the mace shipped, which was
+read straight out of the 26.4 jar. A perk that grants what the player already has is exactly the
+duplication this design refuses.
 
 Two perks were **dropped on 2026-12-26** instead of built, because a server cannot do them:
 **Ore Sense**, which has to draw an outline on the client, and **Steady Aim**, because the bow's

@@ -195,3 +195,42 @@ first skill to need one.
 **What this costs.** Dodging now pays a steady trickle rather than a farm: about 120 experience a
 minute at most, which is roughly three levels an hour against the 2.5 the skill was designed for.
 Falling is untouched, and still guarded by the drop-chamber rule.
+---
+
+## 5. Open: twenty milestones announce an unlock and deliver nothing
+
+**What this is.** Every skill file carries a `milestones` list. `/skills` reads it and tells the
+player, at the right level, that something has unlocked. Nothing in the mod reads it for any other
+purpose, so each of those is a name and a sentence with no mechanic behind it.
+
+**Where it stands at 31 December 2026.** Six were cleared: Greater Impact, Stone Fist and the
+three Forging perks became real perks, and Safe Landing was dropped as a vanilla duplicate.
+Twenty are left, in the order they are worth doing.
+
+**Small, and only waiting to be written**
+
+| Milestone | Skill | What it needs |
+|---|---|---|
+| Forester | Woodcutting 100 | plant a sapling where a felled tree stood, from the player's own stock |
+| Timber Haul | Woodcutting 300 | collect what a felled tree dropped into the pack |
+| Green Thumb I-IV | Herbalism 100-1000 | replant a harvested crop, consuming a seed, more reliably with level; four ranks collapse into one perk with four steps |
+| Row Harvest | Herbalism 400 | a block sweep across the connected run of mature crops, which `BlockSweep` already does for ore and logs |
+| Understanding the Art | Smithing 600 | extra vanilla experience when a furnace result is taken; the injection point already exists |
+| Ice Fishing | Fishing 50 | melt a three-by-three hole where the bobber lands |
+
+**Medium: a new interaction or some state to keep**
+
+| Milestone | Skill | What it needs |
+|---|---|---|
+| Shake | Fishing 150 | a cast that hooks a mob and takes its held item |
+| Magic Hunter | Fishing 200 | enchanted books in the treasure pool, so it waits on the treasure table |
+| Tailings | Mining 150 | a per-player list of up to five voided blocks, a command to edit it, and storage that survives a restart |
+| Blast Mining | Mining 600 | a long-reach ray trace from a crouched right-click, and blast damage reduction |
+| Concoctions I-VIII | Alchemy 100-1000 | brewing recipes the game does not have, which means altering what a brewing stand will accept |
+
+**Hard: a whole interface of its own**
+
+| Milestone | Skill | What it needs |
+|---|---|---|
+| Disenchant | Smithing 200 | choose one enchantment on an item, pay in experience levels, receive it on a book. The same family of work as the unbuilt Reforge perk, and the two should be built together |
+| Leaf Blower | Woodcutting 150 | instant leaf breaking. **This one may not be possible.** Breaking speed is decided by the client, and a server-side mod can only change it by granting Haste, which would make everything else instant too. The alternative is to remove the leaf block server-side on the first tick of breaking, which works but leaves the client animating a block that is already gone |

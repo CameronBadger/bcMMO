@@ -100,16 +100,46 @@
         },
         "tail_per_1000_levels": 0
       }
+    },
+    {
+      "id": "forging_unbreaking",
+      "name": "Forging: Unbreaking",
+      "origin": "new",
+      "shape": "switch",
+      "unit": "enchantment_levels",
+      "enchantment": "minecraft:unbreaking",
+      "enchantment_levels": 1,
+      "yardstick": "effective_health",
+      "notes": "One extra level of the enchantment on anything you craft that can wear out, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. Unbreaking I on a fresh tool is small, and an anvil can still take it the rest of the way. What it buys is a reason to craft at all. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
+      "unlocked_at": 100
+    },
+    {
+      "id": "forging_efficiency",
+      "name": "Forging: Efficiency",
+      "origin": "new",
+      "shape": "switch",
+      "unit": "enchantment_levels",
+      "enchantment": "minecraft:efficiency",
+      "enchantment_levels": 1,
+      "yardstick": "effective_health",
+      "notes": "One extra level of the enchantment on a crafted pickaxe, axe, shovel or hoe, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. This is the one with teeth. Breaking stone in a single tick needs a mining speed of 45. A diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there; at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
+      "unlocked_at": 400
+    },
+    {
+      "id": "forging_protection",
+      "name": "Forging: Protection",
+      "origin": "new",
+      "shape": "switch",
+      "unit": "enchantment_levels",
+      "enchantment": "minecraft:protection",
+      "enchantment_levels": 1,
+      "yardstick": "effective_health",
+      "notes": "One extra level of the enchantment on crafted armour, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. The last of the three and the most expensive, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
+      "unlocked_at": 800
     }
   ],
   "active_ability": null,
   "milestones": [
-    {
-      "level": 100,
-      "id": "forging_unbreaking",
-      "name": "Forging: Unbreaking",
-      "effect": "Anything you craft yourself gains +1 Unbreaking, past its natural maximum."
-    },
     {
       "level": 200,
       "id": "disenchant",
@@ -117,22 +147,10 @@
       "effect": "Pull one chosen enchantment off an item onto a book for a price in experience levels, leaving the rest of the item intact. The grindstone strips everything and returns nothing."
     },
     {
-      "level": 400,
-      "id": "forging_efficiency",
-      "name": "Forging: Efficiency",
-      "effect": "Crafted tools gain +1 Efficiency. Instant-breaking stone needs a mining speed of 45: a diamond pickaxe at Efficiency V reaches 34 and netherite 35, but at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe instant-breaks stone and a traded one never can."
-    },
-    {
       "level": 600,
       "id": "understanding_the_art",
       "name": "Understanding the Art",
       "effect": "Smelting yields considerably more vanilla experience. mcMMO's Smelting sub-skill, kept because experience is scarce here."
-    },
-    {
-      "level": 800,
-      "id": "forging_protection",
-      "name": "Forging: Protection",
-      "effect": "Crafted armour gains +1 Protection, past its natural maximum."
     }
   ],
   "implementation_notes": [

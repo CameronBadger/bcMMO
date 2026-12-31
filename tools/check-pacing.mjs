@@ -47,7 +47,15 @@ for (const sk of skills){
     const v = valueAt(p, L);
     if (v == null) continue;
     const full = p.ranks ? p.ranks[p.ranks.length-1].value
-               : p.asymptotic ? 100 : p.curve.knee.value;
+               : p.asymptotic ? 100
+               : p.curve ? p.curve.knee.value
+               : null;
+    if (full == null){
+      // A switch rather than a curve: it is either on or it is not, and a share means nothing.
+      const on = L >= (p.unlocked_at || 0);
+      console.log(`  ${(sk.display_name+' \u00b7 '+p.name).padEnd(34)} ${(on?'on':'locked').padStart(7)}  (a switch, with no number behind it)`);
+      continue;
+    }
     const share = full ? v / full : 0;
     console.log(`  ${(sk.display_name+' · '+p.name).padEnd(34)} ${v.toFixed(1).padStart(7)}  (${Math.round(share*100)}% of its level-1000 value)`);
     if (share < 0.15) flag('WARN', sk.skill, p.id, `only ${Math.round(share*100)}% of its full value after 250 hours — effectively dead content for a season`);

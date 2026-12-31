@@ -108,12 +108,8 @@
     }
   ],
   "active_ability": null,
-  "milestones": [
-    {
-      "level": 120,
-      "id": "safe_landing",
-      "name": "Safe Landing",
-      "effect": "A successful mace slam cancels your own fall damage entirely, so the weapon's own attack stops being its biggest risk."
-    }
-  ]
+  "milestones": [],
+  "_removed": {
+    "safe_landing": "Dropped on 31 December 2026, unbuilt, because the game already does it. MaceItem.postHurtEnemy calls resetFallDistance whenever the blow counts as a smash attack, read straight out of the 26.4 jar, so a mace slam already cancels the slammer's own fall damage with no mod in sight. A perk that grants what the player already has is the duplication this design refuses."
+  }
 }

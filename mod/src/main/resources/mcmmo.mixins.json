@@ -15,6 +15,7 @@
     "FishingHookMixin",
     "FurnaceResultSlotMixin",
     "ItemCombinerMenuAccessor",
+    "ResultSlotMixin",
     "SmithingMenuMixin",
     "TargetingConditionsMixin",
     "ThrownSplashPotionMixin"

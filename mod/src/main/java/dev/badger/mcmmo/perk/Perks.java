@@ -48,7 +48,14 @@ public final class Perks {
             "smithing:template_saver",
             "smithing:mending_efficiency",
             "alchemy:catalysis",
-            "alchemy:stable_mixture");
+            "alchemy:stable_mixture",
+            "axes:greater_impact",
+            "mining:stone_fist",
+            "mining:prospector",
+            "archery:spoils",
+            "smithing:forging_unbreaking",
+            "smithing:forging_efficiency",
+            "smithing:forging_protection");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);

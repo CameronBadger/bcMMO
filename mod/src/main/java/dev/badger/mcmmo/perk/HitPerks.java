@@ -5,6 +5,7 @@ import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.feedback.Feedback;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -73,6 +74,7 @@ public final class HitPerks {
             registry.get("axes").ifPresent(axes -> {
                 criticalStrike(player, victim, source, damageTaken, axes);
                 disarm(player, victim, axes);
+                greaterImpact(player, victim, source, axes);
             });
         } else if (held.endsWith("_sword")) {
             registry.get("swords").ifPresent(swords -> {
@@ -106,6 +108,48 @@ public final class HitPerks {
         PerkLog.note(player, "Critical Strikes " + PerkLog.chance(chance)
                 + " booked " + PerkLog.amount(extra));
         Feedback.criticalHit(victim);
+        DeferredDamage.queue(victim, source, (float) extra, player);
+    }
+
+    /**
+     * Axes, Greater Impact: a quarter of blows against an unarmoured target hit harder and throw
+     * it into the air.
+     *
+     * <p>Armour cancels it outright, which is mcMMO's own rule and the reason it never becomes a
+     * way to keep a geared player permanently airborne. The launch is the point of the perk; the
+     * two extra points of damage are almost incidental.
+     */
+    private void greaterImpact(ServerPlayer player, LivingEntity victim, DamageSource source,
+                               SkillDefinition axes) {
+        Perk perk = axes.perk("greater_impact").orElse(null);
+        if (perk == null) {
+            return;
+        }
+        double chance = Perks.value(player, axes, "greater_impact");
+        if (chance <= 0.0) {
+            return;
+        }
+        if (victim.getArmorValue() > 0) {
+            PerkLog.note(player, "Greater Impact: armoured, so no launch");
+            return;
+        }
+        if (Perks.times(chance, false, player.getRandom()) <= 0) {
+            PerkLog.note(player, "Greater Impact " + PerkLog.chance(chance) + " no");
+            return;
+        }
+
+        double extra = perk.extra("bonus_damage", 2.0);
+        double power = perk.extra("launch_power", 0.5);
+        PerkLog.note(player, "Greater Impact " + PerkLog.chance(chance) + " launched it and booked "
+                + PerkLog.amount((float) extra));
+        Feedback.launched(victim);
+        victim.push(0.0, power, 0.0);
+        // A mob's movement is the server's to simulate and is sent along with everything else. A
+        // player's is not: their own client decides where they are, so the shove has to be told
+        // to them directly or they never leave the ground.
+        if (victim instanceof ServerPlayer launched) {
+            launched.connection.send(new ClientboundSetEntityMotionPacket(launched));
+        }
         DeferredDamage.queue(victim, source, (float) extra, player);
     }
 
