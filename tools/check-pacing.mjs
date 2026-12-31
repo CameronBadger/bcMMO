@@ -7,7 +7,9 @@ const DIR = 'data/skills';
 const HOURS = [10, 50, 100, 250, 500, 1000];
 const KNEE = 1000;
 
-const skills = readdirSync(DIR).filter(f => f.endsWith('.json'))
+// A leading underscore marks a file in this folder that is not a skill: the shared treasure
+// table lives here so the build copies it in with the rest, and it has no perks to check.
+const skills = readdirSync(DIR).filter(f => f.endsWith('.json') && !f.startsWith('_'))
   .map(f => JSON.parse(readFileSync(join(DIR, f), 'utf8')));
 
 const levelAt = (sk, h) => Math.max(1, h * sk.xp.estimated_xp_per_hour / sk.xp.base);
@@ -58,7 +60,9 @@ for (const sk of skills){
     }
     const share = full ? v / full : 0;
     console.log(`  ${(sk.display_name+' · '+p.name).padEnd(34)} ${v.toFixed(1).padStart(7)}  (${Math.round(share*100)}% of its level-1000 value)`);
-    if (share < 0.15) flag('WARN', sk.skill, p.id, `only ${Math.round(share*100)}% of its full value after 250 hours — effectively dead content for a season`);
+    // A perk that unlocks at 1000 is the top of its tree and is meant to be out of reach for
+    // a season; saying so every run would train everyone to ignore the warnings.
+    if (share < 0.15 && (p.unlocked_at || 0) < 1000) flag('WARN', sk.skill, p.id, `only ${Math.round(share*100)}% of its full value after 250 hours — effectively dead content for a season`);
   }
 }
 

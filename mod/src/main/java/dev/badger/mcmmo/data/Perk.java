@@ -60,6 +60,16 @@ public final class Perk {
     public final Map<String, String> text;
 
     /**
+     * A plain map of one name to another that the perk carries, keyed as the data spells it.
+     *
+     * <p>Green Thumb and Forester are what this exists for. Nothing about a wheat block says that
+     * it grows from wheat seeds, or that an oak log goes back as an oak sapling, so the pairing
+     * has to be written down somewhere; this keeps it in the skill file beside the chance of it
+     * happening, rather than in a list inside the Java.
+     */
+    public final Map<String, String> pairs;
+
+    /**
      * Which blocks or entities the perk acts on, as written in the data.
      *
      * <p>Entries beginning with {@code #} are tag names and the rest are plain ids. They are kept
@@ -76,7 +86,7 @@ public final class Perk {
                  Double asymptoticHalfPoint, Double kneeLevel, Double kneeValue,
                  double tailPer1000Levels, Double floor, Double hardStop,
                  String hardStopReason, Map<String, Double> extras,
-                 Map<String, String> text,
+                 Map<String, String> text, Map<String, String> pairs,
                  List<String> appliesTo, List<String> excludes) {
         this.id = id;
         this.name = name;
@@ -95,6 +105,7 @@ public final class Perk {
         this.hardStopReason = hardStopReason;
         this.extras = extras;
         this.text = text;
+        this.pairs = pairs;
         this.appliesTo = appliesTo;
         this.excludes = excludes;
     }
@@ -155,6 +166,7 @@ public final class Perk {
                 stop == null ? "" : Json.str(stop, "reason", ""),
                 Map.copyOf(extras),
                 Map.copyOf(text),
+                Map.copyOf(Json.stringMap(o, "pairs")),
                 appliesTo,
                 excludes
         );

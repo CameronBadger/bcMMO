@@ -1,7 +1,9 @@
 package dev.badger.mcmmo.mixin;
 
+import dev.badger.mcmmo.perk.Injected;
 import dev.badger.mcmmo.xp.Earned;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -10,7 +12,9 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Fishing experience: paid on what the rod actually brought up.
@@ -38,8 +42,27 @@ public abstract class FishingHookMixin {
         if (owner instanceof ServerPlayer angler) {
             for (ItemStack caught : loot) {
                 Earned.caught(angler, caught);
+                Injected.caught(angler, caught);
             }
         }
         return loot;
+    }
+
+    /**
+     * Ice Fishing, checked on the bobber's own tick.
+     *
+     * <p>On the tick rather than on the throw, because in a cold biome the hole freezes over again
+     * on its own and the perk has to work every cast rather than once. It costs one block lookup a
+     * tick while a rod is out, and nothing at all otherwise.
+     */
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void mcmmo$iceFishing(CallbackInfo callback) {
+        FishingHook hook = (FishingHook) (Object) this;
+        if (!(hook.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (hook.getPlayerOwner() instanceof ServerPlayer angler) {
+            Injected.hookTick(angler, level, hook.blockPosition());
+        }
     }
 }

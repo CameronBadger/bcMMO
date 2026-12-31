@@ -1,6 +1,6 @@
 package dev.badger.mcmmo.mixin;
 
-import dev.badger.mcmmo.perk.Forged;
+import dev.badger.mcmmo.perk.Injected;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultSlot;
@@ -28,7 +28,7 @@ public abstract class ResultSlotMixin {
     @Inject(method = "onTake", at = @At("HEAD"))
     private void mcmmo$crafted(Player player, ItemStack made, CallbackInfo callback) {
         if (player instanceof ServerPlayer crafter) {
-            Forged.crafted(crafter, made);
+            Injected.crafted(crafter, made);
         }
     }
 }

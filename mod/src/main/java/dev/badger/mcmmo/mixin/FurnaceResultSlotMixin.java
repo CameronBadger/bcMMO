@@ -1,5 +1,6 @@
 package dev.badger.mcmmo.mixin;
 
+import dev.badger.mcmmo.perk.Injected;
 import dev.badger.mcmmo.xp.Earned;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +28,7 @@ public abstract class FurnaceResultSlotMixin {
     private void mcmmo$smelted(Player player, ItemStack taken, CallbackInfo callback) {
         if (player instanceof ServerPlayer smith) {
             Earned.smelted(smith, taken.getCount());
+            Injected.smelted(smith, taken.getCount());
         }
     }
 }

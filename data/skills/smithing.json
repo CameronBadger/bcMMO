@@ -136,6 +136,53 @@
       "yardstick": "effective_health",
       "notes": "One extra level of the enchantment on crafted armour, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. The last of the three and the most expensive, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
       "unlocked_at": 800
+    },
+    {
+      "id": "understanding_the_art",
+      "name": "Understanding the Art",
+      "origin": "mcmmo",
+      "shape": "scalar",
+      "unit": "experience_points_per_item",
+      "curve": {
+        "shape": "linear_then_tail",
+        "knee": {
+          "level": 1000,
+          "value": 3
+        },
+        "tail_per_1000_levels": 0.5
+      },
+      "hard_stop": {
+        "value": 6,
+        "reason": "A furnace array is a patient thing. Past six points an item it out-earns a mob farm, and experience is meant to be scarce here."
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Extra vanilla experience for every item taken out of a furnace, on top of what the furnace already owed. mcMMO's Smelting sub-skill in one line, kept because experience really is scarce on this server and smelting is the one chore nobody minds doing.",
+      "unlocked_at": 600
+    },
+    {
+      "id": "forging_mastery",
+      "name": "Forging Mastery",
+      "origin": "new",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        {
+          "level": 1000,
+          "value": 50,
+          "note": "Half of crafted digging tools, and never both at once."
+        }
+      ],
+      "overflow": "clamp",
+      "silk_touch_level": 2,
+      "fortune_level": 5,
+      "spawner_silk_touch_level": 2,
+      "hard_stop": {
+        "value": 50,
+        "reason": "Half is the figure. A certainty would make every crafted pickaxe the best pickaxe, and the coin toss is what makes a good one worth keeping."
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "The last thing smithing has to offer. Half of crafted digging tools leave the grid with one of two things the game will not otherwise give: Silk Touch II, or Fortune V. Which one is a coin toss, and the game treats the two as mutually exclusive anyway, so a tool is one or the other for life. Fortune V averages 3.14 drops an ore against Fortune III's 2.20, which is 43 per cent more and comfortably short of double; those figures come from the game's own ore_drops formula, where the multiplier is a uniform roll from one to the level plus one with the bottom two outcomes both counting as one. Silk Touch II is the more interesting of the two: at that level a tool can take a monster spawner out of the ground, and the spawner it drops keeps its own spawn data, so it still spawns whatever it spawned before. That threshold is spawner_silk_touch_level here rather than buried in the code, because it is exactly the kind of number a server owner will want to change.",
+      "unlocked_at": 1000
     }
   ],
   "active_ability": null,
@@ -144,13 +191,8 @@
       "level": 200,
       "id": "disenchant",
       "name": "Disenchant",
-      "effect": "Pull one chosen enchantment off an item onto a book for a price in experience levels, leaving the rest of the item intact. The grindstone strips everything and returns nothing."
-    },
-    {
-      "level": 600,
-      "id": "understanding_the_art",
-      "name": "Understanding the Art",
-      "effect": "Smelting yields considerably more vanilla experience. mcMMO's Smelting sub-skill, kept because experience is scarce here."
+      "effect": "Pull one chosen enchantment off an item onto a book for a price in experience levels, leaving the rest of the item intact. The grindstone strips everything and returns nothing.",
+      "_shelved": "Set aside on 31 December 2026, unbuilt. It needs a whole interface of its own at an anvil: choose one enchantment from a list, be quoted a price in experience levels, pay it, receive a book. That is the same work as the Reforge perk, and the two should be built together as one job rather than twice."
     }
   ],
   "implementation_notes": [

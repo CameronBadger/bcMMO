@@ -197,7 +197,7 @@ minute at most, which is roughly three levels an hour against the 2.5 the skill 
 Falling is untouched, and still guarded by the drop-chamber rule.
 ---
 
-## 5. Open: twenty milestones announce an unlock and deliver nothing
+## 5. Mostly closed: the milestones that announced an unlock and delivered nothing
 
 **What this is.** Every skill file carries a `milestones` list. `/skills` reads it and tells the
 player, at the right level, that something has unlocked. Nothing in the mod reads it for any other
@@ -234,3 +234,55 @@ Twenty are left, in the order they are worth doing.
 |---|---|---|
 | Disenchant | Smithing 200 | choose one enchantment on an item, pay in experience levels, receive it on a book. The same family of work as the unbuilt Reforge perk, and the two should be built together |
 | Leaf Blower | Woodcutting 150 | instant leaf breaking. **This one may not be possible.** Breaking speed is decided by the client, and a server-side mod can only change it by granting Haste, which would make everything else instant too. The alternative is to remove the leaf block server-side on the first tick of breaking, which works but leaves the client animating a block that is already gone |
+---
+
+## 6. Where the milestone queue stands, 31 December 2026
+
+Twenty-six milestones announced something and did nothing. Four are left, and the table below is
+the whole of what remains in the mod.
+
+| Still to build | Skill | What it needs |
+|---|---|---|
+| Shake | Fishing 150 | a cast that hooks a mob and takes its held item |
+| Magic Hunter | Fishing 200 | enchanted books weighted into the shared treasure table, which now exists |
+| Tailings | Mining 150 | a per-player list of up to five voided blocks, a command to edit it, and storage that survives a restart |
+| Blast Mining | Mining 600 | a long-reach ray trace from a crouched right-click, and blast damage reduction |
+
+| Set aside, with the reason in the data | Why |
+|---|---|
+| Disenchant (Smithing 200) | the same anvil interface as the unbuilt Reforge perk; build the two together or neither |
+| Leaf Blower (Woodcutting 150) | instant breaking is the client's decision, and the only server-side route is a Haste level that would make deepslate instant too |
+
+| Dropped outright | Why |
+|---|---|
+| Safe Landing (Maces 120) | the game already resets fall distance on a mace smash |
+
+**One perk is still unbuilt: Reforge.** Everything else in all twelve skill files now does
+something in the game.
+
+---
+
+## 7. The one shared treasure table (2026-12-31)
+
+`data/skills/_treasure.json` holds four weighted tiers, and both Archaeology and Treasure Hunter
+roll on it. One table rather than two, deliberately: a sherd found in gravel and a sherd reeled out
+of a lake are the same sherd.
+
+| Tier | Weight | What is in it |
+|---|---|---|
+| Common | 640 | bone, string, flint, clay, leather, sticks, bowls, paper, rotten flesh |
+| Collectible | 300 | all twenty-three pottery sherds |
+| Trophy | 55 | diamond, emerald, amethyst, echo shard, gold, lapis |
+| Relic | 5 | all eighteen armour trim templates, all twenty-three music discs, the heart of the sea |
+
+The two skills differ only in how often they roll, because that is the one thing that genuinely
+differs: a shovel swing takes a quarter of a second and a cast takes fifteen. Archaeology sits
+between 0.3 and 1.2 per cent a block and Treasure Hunter between 5 and 25 per cent a catch, which
+works out to a relic about every four or five hours either way.
+
+The file's name begins with an underscore so the skill loader does not mistake it for a thirteenth
+skill, while the build still copies it into the jar with the rest. The pacing checker skips it for
+the same reason.
+
+Every item id in it was read out of `assets/minecraft/lang/en_us.json` inside the 26.4 client jar
+rather than typed from memory.

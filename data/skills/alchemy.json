@@ -48,20 +48,41 @@
       "origin": "new",
       "shape": "scalar",
       "unit": "percent_of_vanilla",
-      "curve": {
-        "shape": "linear_then_tail",
-        "knee": {
-          "level": 1000,
-          "value": 50
-        },
-        "tail_per_1000_levels": 2
-      },
       "hard_stop": {
         "value": 150,
         "reason": "Effects lasting beyond about half an hour stop being potions and become permanent attributes."
       },
       "yardstick": "minutes_saved_per_hour",
-      "notes": "Potion durations past the vanilla maximum. Redstone already extends them; the headroom above the cap is the new part."
+      "notes": "Every potion you brew lasts longer than the game would allow, by this much. Redstone already extends a potion; this is headroom above that cap, and it is applied to the bottle as it leaves the stand rather than to whoever drinks it, so a potion brewed by a master is still long when somebody else drinks it. This absorbed the five Concoctions milestones, whose own idea was ingredients the game does not accept: that would have meant rewriting what a brewing stand will take, while this reaches the same place by the same route the crafting perks use. One mechanic with five steps beats five names for one mechanic.",
+      "ranks": [
+        {
+          "level": 100,
+          "value": 10,
+          "note": "What Concoctions I used to promise."
+        },
+        {
+          "level": 250,
+          "value": 20,
+          "note": "Concoctions III"
+        },
+        {
+          "level": 500,
+          "value": 30,
+          "note": "Concoctions V"
+        },
+        {
+          "level": 750,
+          "value": 40,
+          "note": "Concoctions VII"
+        },
+        {
+          "level": 1000,
+          "value": 50,
+          "note": "Concoctions VIII: half as long again as the game allows."
+        }
+      ],
+      "overflow": "clamp",
+      "unlocked_at": 100
     },
     {
       "id": "stable_mixture",
@@ -86,36 +107,5 @@
     }
   ],
   "active_ability": null,
-  "milestones": [
-    {
-      "level": 100,
-      "id": "concoctions_1",
-      "name": "Concoctions I",
-      "effect": "First set of brewing ingredients vanilla does not accept. mcMMO's rank 1."
-    },
-    {
-      "level": 250,
-      "id": "concoctions_3",
-      "name": "Concoctions III",
-      "effect": "mcMMO's rank 3 ingredient set."
-    },
-    {
-      "level": 500,
-      "id": "concoctions_5",
-      "name": "Concoctions V",
-      "effect": "mcMMO's rank 5 ingredient set."
-    },
-    {
-      "level": 750,
-      "id": "concoctions_7",
-      "name": "Concoctions VII",
-      "effect": "mcMMO's rank 7 ingredient set."
-    },
-    {
-      "level": 1000,
-      "id": "concoctions_8",
-      "name": "Concoctions VIII",
-      "effect": "The full non-vanilla potion list. mcMMO's rank 8."
-    }
-  ]
+  "milestones": []
 }

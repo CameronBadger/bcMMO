@@ -47,49 +47,61 @@
       "ranks": [
         {
           "level": 1,
-          "value": 1
+          "value": 5,
+          "note": "One catch in twenty brings something up alongside the fish."
         },
         {
-          "level": 150,
-          "value": 2
+          "level": 250,
+          "value": 10
         },
         {
-          "level": 300,
-          "value": 3
-        },
-        {
-          "level": 450,
-          "value": 4
-        },
-        {
-          "level": 600,
-          "value": 5
+          "level": 500,
+          "value": 15
         },
         {
           "level": 750,
-          "value": 6
-        },
-        {
-          "level": 875,
-          "value": 7
+          "value": 20
         },
         {
           "level": 1000,
-          "value": 8
+          "value": 25,
+          "note": "A quarter of catches."
         }
       ],
       "yardstick": "collectibles_per_hour",
-      "notes": "mcMMO's eight ranks. The rank is which tier of the treasure pool is reachable; each treasure keeps its own odds."
+      "notes": "The chance that a catch brings something from the shared treasure table up with it, on top of whatever the game's own fishing table already gave. It is a far higher chance than Archaeology's because a cast takes fifteen seconds and a shovel swing takes a quarter of one; the two work out to a relic about every four or five hours either way, which is the point of sharing one table.",
+      "overflow": "clamp",
+      "hard_stop": {
+        "value": 30,
+        "reason": "Past this the rod stops being a rod and becomes a slot machine."
+      }
+    },
+    {
+      "id": "ice_fishing",
+      "name": "Ice Fishing",
+      "origin": "mcmmo",
+      "shape": "scalar",
+      "unit": "blocks_of_radius",
+      "ranks": [
+        {
+          "level": 50,
+          "value": 1,
+          "note": "A three-by-three hole, which is mcMMO's own size."
+        }
+      ],
+      "applies_to": [
+        "minecraft:ice",
+        "minecraft:packed_ice",
+        "minecraft:blue_ice",
+        "minecraft:frosted_ice"
+      ],
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "The bobber melts a hole in ice where it lands, so a frozen lake can be fished without digging it open first. Copied from mcMMO unchanged. It melts to water rather than to air, so the hole is fishable the moment it appears, and in a cold biome it freezes over again on its own.",
+      "unlocked_at": 50
     }
   ],
   "active_ability": null,
   "milestones": [
-    {
-      "level": 50,
-      "id": "ice_fishing",
-      "name": "Ice Fishing",
-      "effect": "The bobber melts a three-by-three hole in ice where it lands, so frozen biomes can be fished. Copied from mcMMO."
-    },
     {
       "level": 150,
       "id": "shake",

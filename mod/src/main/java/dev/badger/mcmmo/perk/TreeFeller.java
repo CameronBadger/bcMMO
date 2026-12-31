@@ -45,33 +45,33 @@ public final class TreeFeller {
      * <p>Breaking a log is what spends the arm, which is also how an axe that armed both this and
      * Skull Splitter resolves: whichever the player does first takes it.
      */
-    public void onBlockBroken(ServerLevel level, ServerPlayer player, BlockPos pos,
+    public int onBlockBroken(ServerLevel level, ServerPlayer player, BlockPos pos,
                               BlockState state, boolean wasPlaced) {
         if (wasPlaced || !Perks.earns(player) || BlockSweep.isRunning()) {
-            return;
+            return 0;
         }
         if (!state.is(BlockTags.LOGS, s -> true)) {
-            return;
+            return 0;
         }
 
         SkillDefinition woodcutting = registry.get("woodcutting").orElse(null);
         Ability ability = woodcutting == null ? null : woodcutting.activeAbility().orElse(null);
         if (ability == null) {
-            return;
+            return 0;
         }
 
         // Either the window is already open, or this very log is what opens it.
         if (!engine.isActive(player, "woodcutting") && engine.spend(player, "woodcutting") <= 0) {
-            return;
+            return 0;
         }
 
         Perk budget = ability.blockBudget();
         if (budget == null) {
-            return;
+            return 0;
         }
         int limit = (int) Math.floor(budget.valueAt(PlayerSkills.level(player, woodcutting)));
         if (limit <= 0) {
-            return;
+            return 0;
         }
 
         int taken = BlockSweep.sweep(level, player, pos,
@@ -86,5 +86,6 @@ public final class TreeFeller {
             PerkLog.note(player, "Tree Feller took " + taken + " logs, budget " + limit);
             Feedback.veinTaken(player, taken);
         }
+        return taken;
     }
 }

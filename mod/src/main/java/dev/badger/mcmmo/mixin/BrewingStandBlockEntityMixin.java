@@ -1,6 +1,7 @@
 package dev.badger.mcmmo.mixin;
 
 import dev.badger.mcmmo.perk.Brewers;
+import dev.badger.mcmmo.perk.Injected;
 import dev.badger.mcmmo.perk.PerkValues;
 import dev.badger.mcmmo.xp.Earned;
 import net.minecraft.core.BlockPos;
@@ -48,6 +49,9 @@ public abstract class BrewingStandBlockEntityMixin {
         }
         for (int bottle = 0; bottle < 3; bottle++) {
             Earned.brewed(brewer, stand.getItem(bottle));
+            // Longer Fuse writes itself onto the bottle, so it has to happen here, while the
+            // bottle is still in the stand and before anybody can take it out.
+            Injected.brewed(brewer, stand.getItem(bottle));
         }
     }
 

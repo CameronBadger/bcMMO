@@ -170,26 +170,40 @@ that it compiled:
 | The game starting with the mixins in | confirmed 2026-12-27, after one crash and its fix |
 | Sounds and particles for every perk, ability, level and unlock | mostly confirmed heard; three were raised on 2026-12-31, see `docs/ISSUES.md` |
 | Greater Impact, Stone Fist, Prospector, Spoils, the three Forging perks | built 2026-12-31, not yet seen in game |
+| Green Thumb, Row Harvest, Forester, Timber Haul, Ice Fishing, Understanding the Art | built 2026-12-31, not yet seen in game |
+| Archaeology and Treasure Hunter, on one shared treasure table | built 2026-12-31, not yet seen in game |
+| Forging Mastery, and taking a spawner with Silk Touch II | built 2026-12-31, not yet seen in game |
+| Longer Fuse, which absorbed the five Concoctions milestones | built 2026-12-31, not yet seen in game |
 
 **All twelve skills can now earn experience from play.** Acrobatics, Alchemy, Fishing and Smithing
 could not earn a point until 2026-12-27; each now earns on the figures its own data already carried.
 
-**Thirty-one of the thirty-five perks and all six active abilities now happen in the game.** Seven
-of those arrived on 2026-12-31, when the first batch of announced-but-empty milestones was turned
-into real mechanics: Greater Impact, Stone Fist, the three Forging perks, and two perks designed
-earlier and never written down, Spoils and Prospector.
+**Forty-one of the forty-two perks and all six active abilities now happen in the game.** The day
+of 2026-12-31 accounts for seventeen of them. The announced-but-empty milestones were worked
+through in two passes, and the four perks that had never been built at all came down to one.
 
-Four perks remain: Archaeology and Treasure Hunter wait on a treasure table that has never been
-written, Reforge needs a whole interaction at an anvil, and Longer Fuse needs potion durations
-lifted past the vanilla maximum in several places at once.
+**One perk remains: Reforge.** It needs a whole interface of its own at an anvil - choose one
+enchantment, be quoted a price in experience levels, pay it, watch the level rise, hold or fall.
+The Disenchant milestone is the same work from the other direction and the two should be built
+together as one job rather than twice.
 
-**Twenty milestones still announce an unlock and deliver nothing.** That is down from twenty-six.
-`docs/ISSUES.md` holds the queue and says what each still needs.
+**Four milestones are still a name with nothing behind it**, down from twenty-six: Shake and Magic
+Hunter in fishing, Tailings and Blast Mining in mining. Two more, Disenchant and Leaf Blower, are
+recorded in the data as deliberately set aside, each with the reason written beside it.
 
-**One milestone was dropped rather than built.** Safe Landing promised that a mace slam would
-cancel the slammer's own fall damage; the game has done that since the mace shipped, which was
-read straight out of the 26.4 jar. A perk that grants what the player already has is exactly the
-duplication this design refuses.
+**Two things were dropped rather than built, because the game already does them or cannot.** Safe
+Landing promised that a mace slam cancels the slammer's own fall damage, and the game has done
+exactly that since the mace shipped - read out of the 26.4 jar rather than assumed. Leaf Blower
+needs instant block-breaking, which is decided by the client; a server can only reach it by
+granting a Haste level that would make deepslate instant too.
+
+**Two mcMMO ideas were replaced rather than copied.** The five Concoctions ranks wanted brewing
+ingredients the game does not accept, which would have meant rewriting what a brewing stand will
+take; they became the five steps of Longer Fuse instead, which reaches the same place - potions a
+vanilla brewer cannot make - through the component the game already has for it. And the eight
+Archaeology and Treasure Hunter ranks gated which tier of a treasure table was reachable; the
+tiers here carry weights instead, which says the same thing more honestly, so the level buys how
+often you find anything rather than what you are allowed to find.
 
 Two perks were **dropped on 2026-12-26** instead of built, because a server cannot do them:
 **Ore Sense**, which has to draw an outline on the client, and **Steady Aim**, because the bow's

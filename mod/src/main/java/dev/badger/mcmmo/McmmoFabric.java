@@ -3,6 +3,7 @@ package dev.badger.mcmmo;
 import dev.badger.mcmmo.command.SkillCommands;
 import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
+import dev.badger.mcmmo.data.TreasureTable;
 import dev.badger.mcmmo.hud.ProgressHud;
 import dev.badger.mcmmo.perk.AbilityEngine;
 import dev.badger.mcmmo.perk.ArrowRetrieval;
@@ -11,8 +12,9 @@ import dev.badger.mcmmo.perk.DefencePerks;
 import dev.badger.mcmmo.perk.DeferredDamage;
 import dev.badger.mcmmo.perk.DoubleDrops;
 import dev.badger.mcmmo.perk.FarmersDiet;
-import dev.badger.mcmmo.perk.Forged;
 import dev.badger.mcmmo.perk.ForgingPerks;
+import dev.badger.mcmmo.perk.IceFishing;
+import dev.badger.mcmmo.perk.Injected;
 import dev.badger.mcmmo.perk.GreenTerra;
 import dev.badger.mcmmo.perk.GroundPound;
 import dev.badger.mcmmo.perk.HasteBurst;
@@ -20,12 +22,18 @@ import dev.badger.mcmmo.perk.EffectPerks;
 import dev.badger.mcmmo.perk.HitPerks;
 import dev.badger.mcmmo.perk.Lifesteal;
 import dev.badger.mcmmo.perk.PerkLog;
+import dev.badger.mcmmo.perk.PotionPerks;
 import dev.badger.mcmmo.perk.Prospector;
+import dev.badger.mcmmo.perk.Replanting;
+import dev.badger.mcmmo.perk.RowHarvest;
 import dev.badger.mcmmo.perk.Recall;
 import dev.badger.mcmmo.perk.Sever;
+import dev.badger.mcmmo.perk.SpawnerPickup;
 import dev.badger.mcmmo.perk.Spoils;
 import dev.badger.mcmmo.perk.SplashStrikes;
 import dev.badger.mcmmo.perk.StoneFist;
+import dev.badger.mcmmo.perk.TimberHaul;
+import dev.badger.mcmmo.perk.Treasure;
 import dev.badger.mcmmo.perk.TreeFeller;
 import dev.badger.mcmmo.perk.VeinMiner;
 import dev.badger.mcmmo.player.PlayerSkills;
@@ -118,8 +126,20 @@ public final class McmmoFabric implements ModInitializer {
         StoneFist stoneFist = new StoneFist(registry);
         Prospector prospector = new Prospector(registry);
         Spoils spoils = new Spoils(registry);
-        // The crafting grid is reached by injection too, so it gets the same kind of handover.
-        Forged.install(new ForgingPerks(registry));
+        SpawnerPickup spawnerPickup = new SpawnerPickup(registry);
+        Replanting replanting = new Replanting(registry);
+        RowHarvest rowHarvest = new RowHarvest(registry, blockBreak, replanting);
+        TimberHaul timberHaul = new TimberHaul(registry);
+
+        // The one treasure table, read once and shared by the two perks that roll on it.
+        TreasureTable treasureTable = TreasureTable.loadFromResources();
+        LOGGER.info("Treasure table: {} tiers.", treasureTable.tiers().size());
+        Treasure treasure = new Treasure(registry, treasureTable);
+
+        // The crafting grid, the furnace, the bobber and the brewing stand are all reached by
+        // injection, which cannot be handed anything, so they get the same kind of handover.
+        Injected.install(new ForgingPerks(registry), treasure, new IceFishing(registry),
+                new PotionPerks(registry));
 
         // All six active abilities share one engine for arming, the window and the cooldown.
         // Only what happens during the window differs, which is what each class below holds.
@@ -143,6 +163,9 @@ public final class McmmoFabric implements ModInitializer {
                 effectPerks.onLogBroken(serverPlayer, state);
                 stoneFist.onBlockBroken(serverLevel, serverPlayer, pos, state, blockEntity);
                 prospector.onBlockBroken(serverLevel, serverPlayer, pos, state);
+                spawnerPickup.onBlockBroken(serverLevel, serverPlayer, pos, state, blockEntity);
+                treasure.dug(serverLevel, serverPlayer, pos, state);
+                replanting.harvested(serverLevel, serverPlayer, pos, state);
                 greenTerra.onBlockBroken(
                         serverLevel, serverPlayer, pos, state, blockEntity, wasPlaced);
                 superBreaker.onBlockBroken(serverPlayer);
@@ -151,7 +174,14 @@ public final class McmmoFabric implements ModInitializer {
                 // be paid for after the block that started it. Only one of the two can match a
                 // given block, since no block is both an ore and a log.
                 veinMiner.onBlockBroken(serverLevel, serverPlayer, pos, state, wasPlaced);
-                treeFeller.onBlockBroken(serverLevel, serverPlayer, pos, state, wasPlaced);
+                rowHarvest.onBlockBroken(serverLevel, serverPlayer, pos, state, wasPlaced);
+                if (treeFeller.onBlockBroken(serverLevel, serverPlayer, pos, state, wasPlaced)
+                        > 0) {
+                    // Only once a tree has actually come down. Hauling first, so that the sapling
+                    // going back in is not swept up with the logs it replaces.
+                    timberHaul.treeFelled(serverLevel, serverPlayer, pos);
+                    replanting.treeFelled(serverLevel, serverPlayer, pos, state);
+                }
             }
         });
 

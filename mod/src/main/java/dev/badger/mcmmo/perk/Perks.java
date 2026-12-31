@@ -55,7 +55,17 @@ public final class Perks {
             "archery:spoils",
             "smithing:forging_unbreaking",
             "smithing:forging_efficiency",
-            "smithing:forging_protection");
+            "smithing:forging_protection",
+            "smithing:forging_mastery",
+            "smithing:understanding_the_art",
+            "herbalism:green_thumb",
+            "herbalism:row_harvest",
+            "woodcutting:forester",
+            "woodcutting:timber_haul",
+            "fishing:ice_fishing",
+            "fishing:treasure_hunter",
+            "excavation:archaeology",
+            "alchemy:longer_fuse");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);

@@ -229,6 +229,67 @@ public final class Feedback {
         particles(victim, ParticleTypes.CLOUD, 12, 0.2);
     }
 
+    /** Herbalism and Woodcutting, Green Thumb and Forester: something went back in the ground. */
+    public static void replanted(ServerLevel level, BlockPos pos) {
+        level.playSound(null, pos, SoundEvents.BONE_MEAL_USE, SoundSource.PLAYERS, 0.6f, 1.2f);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.0);
+    }
+
+    /** Woodcutting, Timber Haul: a stack arriving in the pack rather than on the ground. */
+    public static void hauled(ServerPlayer player, int stacks) {
+        float pitch = 1.2f - 0.01f * Math.min(stacks, 40);
+        sound(player, SoundEvents.BUNDLE_INSERT, 0.9f, pitch);
+    }
+
+    /**
+     * Mining, Silk Touch II: a spawner came out of the ground.
+     *
+     * <p>The trial spawner's own waking-up sound, which is the only thing in the game that sounds
+     * like a spawner being interfered with, and which nothing else here uses.
+     */
+    public static void spawnerTaken(ServerPlayer player) {
+        sound(player, SoundEvents.TRIAL_SPAWNER_OMINOUS_ACTIVATE, 1.0f, 1.0f);
+        particles(player, ParticleTypes.ENCHANTED_HIT, 20, 0.2);
+    }
+
+    /** Fishing, Ice Fishing: ice turning to water, which is a hiss in this game. */
+    public static void iceMelted(ServerPlayer player) {
+        sound(player, SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.4f);
+    }
+
+    /** Alchemy, Longer Fuse: the brewing stand's own finish, pitched up. */
+    public static void brewStretched(ServerPlayer player) {
+        sound(player, SoundEvents.BREWING_STAND_BREW, 1.0f, 1.4f);
+    }
+
+    /** Smithing, Understanding the Art: a light tink as the extra experience lands. */
+    public static void wellSmelted(ServerPlayer player) {
+        sound(player, SoundEvents.ANVIL_USE, 0.4f, 1.8f);
+    }
+
+    /** Smithing, Forging Mastery: rare enough to deserve something that happens nowhere else. */
+    public static void mastered(ServerPlayer player) {
+        sound(player, SoundEvents.END_PORTAL_FRAME_FILL, 1.0f, 1.2f);
+        particles(player, ParticleTypes.ENCHANTED_HIT, 24, 0.2);
+    }
+
+    /**
+     * Excavation and Fishing: a find off the treasure table.
+     *
+     * <p>Two sounds, not one. A relic or a trophy gets the vault opening, which is the game's own
+     * sound for something worth having; everything else gets the quiet click of an item going into
+     * a frame, because most of the table is junk and junk should sound like junk.
+     */
+    public static void treasureFound(ServerPlayer player, boolean rare) {
+        if (rare) {
+            sound(player, SoundEvents.VAULT_OPEN_SHUTTER, 1.0f, 1.0f);
+            particles(player, ParticleTypes.HAPPY_VILLAGER, 16, 0.1);
+        } else {
+            sound(player, SoundEvents.ITEM_FRAME_ADD_ITEM, 0.8f, 1.2f);
+        }
+    }
+
     /** An active ability is armed and waiting to be spent: a beacon powering up. */
     public static void abilityArmed(ServerPlayer player) {
         sound(player, SoundEvents.BEACON_ACTIVATE, 0.6f, 1.4f);

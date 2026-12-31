@@ -64,6 +64,46 @@
       ],
       "yardstick": "minutes_saved_per_hour",
       "notes": "Breaking a log grants a short Haste buff, refreshed on each log. A log is hardness 2.0, so instant breaking needs a mining speed of 60. An Efficiency V diamond axe reaches 34 and netherite 35; Haste III takes those to 54 and 56, and only Haste IV reaches 61 and 63. Haste IV cannot be obtained in vanilla."
+    },
+    {
+      "id": "forester",
+      "name": "Forester",
+      "origin": "new",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        {
+          "level": 100,
+          "value": 100,
+          "note": "Always, once it is unlocked. A sapling either goes back in or it does not."
+        }
+      ],
+      "overflow": "clamp",
+      "pairs": {
+        "_comment": "Which sapling goes back where which log stood. Taken out of the player's own stock, so a tree farm still has to keep itself in saplings.",
+        "minecraft:oak_log": "minecraft:oak_sapling",
+        "minecraft:spruce_log": "minecraft:spruce_sapling",
+        "minecraft:birch_log": "minecraft:birch_sapling",
+        "minecraft:jungle_log": "minecraft:jungle_sapling",
+        "minecraft:acacia_log": "minecraft:acacia_sapling",
+        "minecraft:dark_oak_log": "minecraft:dark_oak_sapling",
+        "minecraft:pale_oak_log": "minecraft:pale_oak_sapling",
+        "minecraft:cherry_log": "minecraft:cherry_sapling",
+        "minecraft:mangrove_log": "minecraft:mangrove_propagule"
+      },
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Flat once unlocked, which is why it carries one rank and no ceiling: the rank is the ceiling. A tree taken by Tree Feller plants itself again where it stood, from a sapling in your own pack. It costs the sapling, so nothing is made out of nothing; what it saves is the walk back and the aim. Nothing is planted if the ground will not hold it or if you are out of saplings.",
+      "unlocked_at": 100
+    },
+    {
+      "id": "timber_haul",
+      "name": "Timber Haul",
+      "origin": "new",
+      "shape": "switch",
+      "unit": "on_or_off",
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "What a felled tree dropped goes into your pack instead of lying around the stump. Nothing extra is produced and nothing is lost: anything that will not fit stays on the ground, because a full inventory is not a reason to delete a log. It also takes dozens of item entities off the server a few ticks after a big tree comes down, which on a server with tree farms is not a small thing.",
+      "unlocked_at": 300
     }
   ],
   "active_ability": {
@@ -105,22 +145,11 @@
   },
   "milestones": [
     {
-      "level": 100,
-      "id": "forester",
-      "name": "Forester",
-      "effect": "A felled tree replants itself from its own saplings."
-    },
-    {
       "level": 150,
       "id": "leaf_blower",
       "name": "Leaf Blower",
-      "effect": "Leaves and other non-wood tree parts break instantly while holding an axe. No experience is granted for them. Copied unchanged from mcMMO."
-    },
-    {
-      "level": 300,
-      "id": "timber_haul",
-      "name": "Timber Haul",
-      "effect": "Felled logs go straight to your pack, with no dropped items to chase and no entity load on the server."
+      "effect": "Leaves and other non-wood tree parts break instantly while holding an axe. No experience is granted for them. Copied unchanged from mcMMO.",
+      "_shelved": "Set aside on 31 December 2026 as probably impossible for a server-side mod. Breaking speed is decided by the client from the tool it holds and the effects it has; a server can only change it by granting Haste, and the amplifier that would make leaves instant would make deepslate instant too. The remaining route is to delete the leaf block server-side on the first tick of breaking, which works but leaves the client animating a block that is already gone."
     }
   ]
 }

@@ -42,47 +42,34 @@
       "ranks": [
         {
           "level": 1,
-          "value": 1,
-          "note": "rank 1"
+          "value": 0.3,
+          "note": "Roughly one find every five minutes of steady digging."
         },
         {
           "level": 250,
-          "value": 2,
-          "note": "rank 2"
-        },
-        {
-          "level": 350,
-          "value": 3,
-          "note": "rank 3"
+          "value": 0.5
         },
         {
           "level": 500,
-          "value": 4,
-          "note": "rank 4"
-        },
-        {
-          "level": 650,
-          "value": 5,
-          "note": "rank 5"
+          "value": 0.7
         },
         {
           "level": 750,
-          "value": 6,
-          "note": "rank 6"
-        },
-        {
-          "level": 850,
-          "value": 7,
-          "note": "rank 7"
+          "value": 0.9
         },
         {
           "level": 1000,
-          "value": 8,
-          "note": "rank 8, the full table"
+          "value": 1.2,
+          "note": "About one find a minute while digging without pause."
         }
       ],
       "yardstick": "collectibles_per_hour",
-      "notes": "mcMMO's eight ranks are kept exactly. The rank is which tier of the treasure table is reachable, not a percentage. Each treasure keeps its own odds."
+      "notes": "The chance that a dug block turns up something from the shared treasure table in data/skills/_treasure.json. mcMMO's eight ranks gated which tier of its table was reachable; this does not, because the tiers here carry weights instead, and a weight says the same thing more honestly. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.",
+      "overflow": "clamp",
+      "hard_stop": {
+        "value": 2,
+        "reason": "Digging is the fastest block-breaking in the game. Past two in a hundred the ground stops being ground and becomes a loot pinata."
+      }
     }
   ],
   "treasure": {
