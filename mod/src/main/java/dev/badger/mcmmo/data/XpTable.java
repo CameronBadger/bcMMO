@@ -65,12 +65,33 @@ public final class XpTable {
     /** When true, a block the player placed earns nothing. */
     public final boolean naturalBlocksOnly;
 
+    /**
+     * How long an action must wait between payouts, keyed by action name and holding ticks.
+     *
+     * <p>A guard against frequency rather than against value. Some actions can happen many times
+     * a second through no skill at all: a player pinned by three mobs dodges as fast as they are
+     * hit. Cutting what such an action is worth would punish the ordinary case too, so the data
+     * caps how often it pays instead of how much.
+     */
+    public final Map<String, Double> payoutCooldownTicks;
+
+    /**
+     * The most an action may pay in any one minute, keyed by action name.
+     *
+     * <p>The ceiling that makes a mob pit pointless. A cooldown alone only slows a farm down; a
+     * budget stops it, because standing in the same danger for an hour buys no more than the
+     * minute's worth the data allows.
+     */
+    public final Map<String, Double> payoutMaxPerMinute;
+
     private XpTable(double base, double growth, double estimatedXpPerHour, int intendedHoursToKnee,
                     String hoursMean, String rateBasis, String rateNote,
                     Map<String, Double> sources, Map<String, Double> actionValues,
                     Map<String, String> actionCategories, double perDamagePoint,
                     Map<String, Double> targetMultipliers, Map<String, Double> fadingHalfLevel,
-                    Map<String, String> deniedSources, boolean naturalBlocksOnly) {
+                    Map<String, String> deniedSources, boolean naturalBlocksOnly,
+                    Map<String, Double> payoutCooldownTicks,
+                    Map<String, Double> payoutMaxPerMinute) {
         this.base = base;
         this.growth = growth;
         this.estimatedXpPerHour = estimatedXpPerHour;
@@ -86,6 +107,8 @@ public final class XpTable {
         this.fadingHalfLevel = fadingHalfLevel;
         this.deniedSources = deniedSources;
         this.naturalBlocksOnly = naturalBlocksOnly;
+        this.payoutCooldownTicks = payoutCooldownTicks;
+        this.payoutMaxPerMinute = payoutMaxPerMinute;
     }
 
     static XpTable read(JsonObject o) {
@@ -104,7 +127,9 @@ public final class XpTable {
                 Map.copyOf(Json.numberMap(o, "target_multipliers")),
                 Map.copyOf(Json.nestedNumberMap(o, "fading_sources", "half_value_at_level")),
                 Map.copyOf(Json.stringMap(o, "denied_sources")),
-                Json.bool(o, "natural_blocks_only", false)
+                Json.bool(o, "natural_blocks_only", false),
+                Map.copyOf(Json.nestedNumberMap(o, "payout_limits", "cooldown_ticks")),
+                Map.copyOf(Json.nestedNumberMap(o, "payout_limits", "max_per_minute"))
         );
     }
 
@@ -187,5 +212,17 @@ public final class XpTable {
             return 1.0;
         }
         return 1.0 / (1.0 + level / halfLevel);
+    }
+
+    /** Ticks this action must wait between payouts, or zero when the data sets no limit. */
+    public long cooldownTicks(String action) {
+        Double ticks = payoutCooldownTicks.get(action);
+        return ticks == null ? 0L : (long) Math.max(0.0, ticks);
+    }
+
+    /** The most this action may pay in a minute, or zero when the data sets no ceiling. */
+    public double maxPerMinute(String action) {
+        Double cap = payoutMaxPerMinute.get(action);
+        return cap == null ? 0.0 : Math.max(0.0, cap);
     }
 }

@@ -5,7 +5,33 @@ what would settle it, so nobody has to re-derive the investigation.
 
 ---
 
-## 1. Perk sounds are not heard in game
+## 1. Three perk cues could not be heard (narrowed 31 December 2026)
+
+**Reported:** 26 December 2026, after two rounds of sound work. **Narrowed:** 31 December, when
+play confirmed that most cues are now heard and only three are not.
+
+**Where it stands.** The sound path itself is not at fault. Dodge, Roll, level-up, unlock, Double
+Drops, Vein Miner and the rest are heard in game. Momentum, Finisher and Lifesteal were not, and
+all three were among the quietest cues in the file: Lifesteal at 0.4 of full volume on a bottle
+being filled, Momentum at 0.7 on a chime played under the game's own hit sound, and Finisher
+sharing Critical Strikes' trident impact at a lower pitch.
+
+**What was changed on 31 December.**
+
+- Lifesteal now uses the drinking sound at full volume with eight hearts, rather than a bottle
+  filling at 0.4 with three.
+- Momentum is at full volume, and sounds only while the streak is climbing - four blows and then
+  quiet - rather than a whisper on every swing forever.
+- Finisher has a sound of its own, a beacon switching off, instead of a lower-pitched copy of the
+  sound Critical Strikes already uses.
+
+This is a change of volume and choice of sound, **not yet confirmed heard in play**. Critical
+Strikes and Disarm were left alone, because they were raised in the earlier round and have not been
+retested since the hit readout was added.
+
+---
+
+## 1a. The original report, kept for the record
 
 **Reported:** 26 December 2026, after two rounds of sound work.
 
@@ -137,3 +163,35 @@ damage, so a four-damage blow is 48 experience. Nothing else in the four combat 
 **If you want golems to pay after all,** the figure is data, not code: change the number in
 `data/skills/*.json` and rebuild. Removing the entry entirely makes it 1.0, the same as a zombie,
 because an unlisted mob falls back to full value.
+---
+
+## 4. Fixed: acrobatics levelled in minutes when pinned (2026-12-31)
+
+**What happened.** A player surrounded by mobs levelled acrobatics almost as fast as they were
+hit. Every incoming blow rolled Dodge separately, so five attackers meant five chances a second,
+and every dodge paid for the damage it turned aside at 800 experience a health point against a
+level costing 2,400. Two dodges bought a level. Standing in a mob pit was the fastest acrobatics
+in the game by a wide margin.
+
+**Why.** The skill's experience rate was set from falling, which the data itself calls an
+assumption: ten health points of fall damage an hour. Being hit is a far higher-frequency source
+and nothing about it is paced by the game, so the same figure per health point meant a completely
+different figure per hour. Dodge also had no recovery of its own, which made being surrounded
+safer than being alone against one mob.
+
+**The fix, all of it in the data.** `data/skills/acrobatics.json` now carries:
+
+- `cooldown_ticks: 20` on the Dodge perk - one dodge a second, so being surrounded is dangerous
+  again.
+- `payout_limits.dodge_success_per_hp` with `cooldown_ticks: 20` and `max_per_minute: 120`, a
+  ceiling near the skill's own declared hourly rate.
+
+The second of those is a general mechanism, not an acrobatics one. `XpTable` reads a
+`payout_limits` block for any skill, and `ActionXp` enforces it for every action-paid skill at
+once: a cooldown refuses a payout until enough ticks have passed, and a per-minute budget trims a
+payout that would cross the ceiling rather than refusing it outright. Acrobatics is simply the
+first skill to need one.
+
+**What this costs.** Dodging now pays a steady trickle rather than a farm: about 120 experience a
+minute at most, which is roughly three levels an hour against the 2.5 the skill was designed for.
+Falling is untouched, and still guarded by the drop-chamber rule.

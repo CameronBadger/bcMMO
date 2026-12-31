@@ -28,9 +28,11 @@ import net.minecraft.world.entity.Entity;
  * each was competing with the identical sound the game had just played. They now use impacts
  * nothing else makes mid-fight.
  *
- * <p>The perks that fire on every single blow are quiet rather than absent. Momentum and Crush
- * are a third of the volume of the perks that fire sometimes, so they sit under the game's own
- * hit sound instead of over it: present when listened for, not a sound effect on every swing.
+ * <p>That rule had a second part, and play disproved it. Perks firing on every blow were made a
+ * third of the volume of the rest, so they would sit under the game's own hit sound rather than
+ * over it. Under it turned out to mean inaudible. Momentum is now at full volume and sounds only
+ * while the streak is actually climbing, which is four blows and then quiet, rather than a
+ * permanent whisper on every swing.
  */
 public final class Feedback {
     private Feedback() {
@@ -59,10 +61,17 @@ public final class Feedback {
         particles(victim, ParticleTypes.CRIT, 14, 0.3);
     }
 
-    /** Swords, Finisher: the same impact dropped low, which reads as heavier and final. */
+    /**
+     * Swords, Finisher: a tone that falls away, which is what something being switched off
+     * sounds like in this game.
+     *
+     * <p>The first attempt reused the trident impact that Critical Strikes uses, merely pitched
+     * down. Two perks sharing one sound at two pitches is not two cues, and in play it was heard
+     * as neither, so Finisher now has a sound of its own that melee never makes.
+     */
     public static void finished(Entity victim) {
-        sound(victim, SoundEvents.TRIDENT_HIT, 1.3f, 0.6f);
-        particles(victim, ParticleTypes.ENCHANTED_HIT, 16, 0.4);
+        sound(victim, SoundEvents.BEACON_DEACTIVATE, 1.4f, 1.2f);
+        particles(victim, ParticleTypes.ENCHANTED_HIT, 24, 0.4);
     }
 
     /**
@@ -73,14 +82,15 @@ public final class Feedback {
      * building without a word on screen, and hear it reset when they are hit.
      */
     public static void momentumBuilding(ServerPlayer player, int streak, int fullStreak) {
-        float pitch = 0.9f + 0.12f * Math.min(streak, fullStreak);
-        sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, pitch);
+        float pitch = 0.8f + 0.15f * Math.min(streak, fullStreak);
+        sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, pitch);
+        particles(player, ParticleTypes.CRIT, 4, 0.05);
     }
 
     /** Swords, Momentum at full strength: a bell, once, so the top of the climb is unmistakable. */
     public static void momentumFull(ServerPlayer player) {
-        sound(player, SoundEvents.BELL_BLOCK, 0.6f, 1.5f);
-        particles(player, ParticleTypes.CRIT, 8, 0.1);
+        sound(player, SoundEvents.BELL_BLOCK, 1.0f, 1.6f);
+        particles(player, ParticleTypes.CRIT, 16, 0.1);
     }
 
     /**
@@ -105,10 +115,15 @@ public final class Feedback {
         particles(victim, ParticleTypes.ITEM_SLIME, 8, 0.05);
     }
 
-    /** Swords, Lifesteal: a small glug and a heart or two. */
+    /**
+     * Swords, Lifesteal: the sound of drinking, and hearts.
+     *
+     * <p>A bottle being filled, tried first, is almost silent in a fight. Drinking is the sound
+     * the game already uses for health arriving from somewhere, which is exactly what this is.
+     */
     public static void healed(ServerPlayer player) {
-        sound(player, SoundEvents.BOTTLE_FILL, 0.4f, 1.6f);
-        particles(player, ParticleTypes.HEART, 3, 0.05);
+        sound(player, SoundEvents.GENERIC_DRINK.value(), 1.0f, 1.4f);
+        particles(player, ParticleTypes.HEART, 8, 0.05);
     }
 
     /** Archery, Arrow Retrieval: the item-pickup sound, pitched up. */

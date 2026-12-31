@@ -19,6 +19,13 @@
       "ender_pearl_held": "A pearl in hand means the fall was deliberate and free.",
       "inside_vehicle": "A boat or minecart takes the fall, so the player risked nothing."
     },
+    "payout_limits": {
+      "_comment": "Being hit is a far higher-frequency source than falling, and nothing about it is paced by the game. A player pinned by three mobs dodges several times a second, and at 800 a point that bought a level every few seconds. The cooldown stops the burst and the per-minute ceiling stops a mob pit from being a levelling machine. The ceiling is set near the skill's own declared hourly rate, so dodging is a steady second source rather than a faster one.",
+      "dodge_success_per_hp": {
+        "cooldown_ticks": 20,
+        "max_per_minute": 120
+      }
+    },
     "hours_mean": "total play",
     "rate_basis": "assumed",
     "rate_note": "The game records distance fallen but not damage taken from it, so this cannot be measured. Ten health points of fall damage an hour in normal play is assumed."
@@ -50,6 +57,7 @@
       "id": "dodge",
       "name": "Dodge",
       "origin": "mcmmo",
+      "cooldown_ticks": 20,
       "shape": "chance",
       "unit": "percent_chance",
       "curve": {
@@ -66,7 +74,7 @@
         "reason": "mcMMO halves damage rather than avoiding it, which is their safest design decision, and that is what makes a high chance survivable here: a dodged hit still lands for half. Half of all hits softened is a deliberate choice for this server, so the ceiling sits just above it rather than below."
       },
       "yardstick": "effective_health",
-      "notes": "Halves the incoming hit rather than avoiding it. It never procs when the halved damage would still be lethal."
+      "notes": "Halves the incoming hit rather than avoiding it. It never procs when the halved damage would still be lethal. It also needs a second to recover between dodges, so a player surrounded by mobs cannot dodge every blow at once: being surrounded has to stay dangerous."
     },
     {
       "id": "silent_step",

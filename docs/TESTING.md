@@ -35,9 +35,9 @@ No need to repeat these unless something looks wrong later.
 
 ## 2. Still unconfirmed from before the perks
 
-- [ ] **Experience for damage dealt.** Hit a mob with a sword and watch Swords rise in `/skills`.
+- [x] **Experience for damage dealt.** Hit a mob with a sword and watch Swords rise in `/skills`.
       This has never been checked, and it is the foundation every combat perk sits on.
-- [ ] **`/skills display off`** stops the progress line, and `/skills display on` brings it back.
+- [x] **`/skills display off`** stops the progress line, and `/skills display on` brings it back.
 
 ---
 
@@ -55,7 +55,7 @@ with rather than by eye. `/skills hits off` stops it. A line looks roughly like 
 hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  Disarm 30.0% no  |  landed 7.00
 ```
 
-- [ ] **The readout itself** - `/skills hits on`, then hit anything.
+- [x] **The readout itself** - `/skills hits on`, then hit anything.
       **Expect:** one dark line in chat per hit.
       **Wrong if:** nothing appears at all, which would mean no perk is being reached on a hit -
       check the weapon, because the line names the item it matched.
@@ -66,18 +66,18 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       **Expect:** your health rises by about 15% of the damage you dealt, every hit.
       **Wrong if:** nothing happens on any hit, or it also heals you when you shoot a bow.
 
-- [ ] **Momentum** - same level. Hit a mob five times without taking any damage yourself.
+- [x] **Momentum** - same level. Hit a mob five times without taking any damage yourself.
       **Expect:** the hits get harder, reaching 4 extra health points of damage on the fifth.
       Then let the mob hit you once; the next sword hit should be back to the weakest step.
       **Wrong if:** the damage never climbs, or it stays high after you take a hit.
 
-- [ ] **Finisher** - same level. Whittle a mob down to under a fifth of its health.
+- [x] **Finisher** - same level. Whittle a mob down to under a fifth of its health.
       **Expect:** the next hit kills it outright regardless of how weak the hit was.
       **Wrong if:** a nearly-dead mob survives a hit, or healthy mobs die in one hit.
 
 ### Axes
 
-- [ ] **Critical Strikes** - `/skills set <you> axes 1000`, then hit mobs with an axe.
+- [x] **Critical Strikes** - `/skills set <you> axes 1000`, then hit mobs with an axe.
       **Expect:** roughly **four hits in nine** land for double damage, each with a trident
       impact and sparks. Count twenty hits.
       **Wrong if:** you never see a doubled hit, or you see a hit land three or four times over,
@@ -90,7 +90,7 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 ### Maces
 
-- [ ] **Crush** - `/skills set <you> maces 1000`, then hit a mob with a mace.
+- [x] **Crush** - `/skills set <you> maces 1000`, then hit a mob with a mace.
       **Expect:** every hit is about 12% harder than the same mace at level 0.
       **Wrong if:** damage is unchanged, or a hit lands twice over as two visible blows.
 
@@ -102,7 +102,7 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 - [x] **Arrow Retrieval, on a kill** - confirmed working in play.
 
-- [ ] **Arrow Retrieval with an empty quiver** - carry exactly one arrow, **fill the rest of your
+- [x] **Arrow Retrieval with an empty quiver** - carry exactly one arrow, **fill the rest of your
       inventory**, then shoot something.
       **Expect:** the arrow comes back. If there is genuinely no room for it, it drops **at your
       feet**, not at the mob.
@@ -110,7 +110,7 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       used to look like the perk failing on the last arrow: with arrows still in the pack the
       returned one merges into that stack, so a full inventory never came into it.
 
-- [ ] **Arrow Retrieval, on any hit** - `/skills set <you> archery 1000`, then shoot a mob and
+- [x] **Arrow Retrieval, on any hit** - `/skills set <you> archery 1000`, then shoot a mob and
       let it survive.
       **Expect:** the arrow comes back from that hit too, not only from the hit that kills, and a
       tipped arrow comes back as the same tipped arrow.
@@ -144,13 +144,13 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       **Wrong if:** you take no damage from any height - that would be fall immunity, which this
       is deliberately not.
 
-- [ ] **Dodge** - same level. Stand still and let a mob hit you ten times.
+- [x] **Dodge** - same level. Stand still and let a mob hit you ten times.
       **Expect:** about **five of the ten** land for half damage, each with the missed-swing sound
       and a puff of cloud.
       **Wrong if:** you take no damage at all, or a hit that should have killed you is halved -
       the perk is meant to stand down when half the hit would still be fatal.
 
-- [ ] **Trailblazer** - same level. Walk along a stretch of dirt path.
+- [x] **Trailblazer** - same level. Walk along a stretch of dirt path.
       **Expect:** **Speed IV** while you are on it, lingering a few seconds after you step off.
       At level 400 it is Speed II and at level 750 Speed III, so check the level if the number
       looks low.
@@ -160,7 +160,7 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 ### Mining
 
-- [ ] **Vein Miner** - `/skills set <you> mining 1000`, then find an ore vein and break one block
+- [x] **Vein Miner** - `/skills set <you> mining 1000`, then find an ore vein and break one block
       of it with a pickaxe.
       **Expect:** the whole vein goes, up to 64 further blocks, with a tumbling sound. Fortune and
       Silk Touch apply to every block, and coal or diamond still give their experience orbs.
@@ -170,7 +170,7 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       **Also check:** place a few ore blocks yourself and break them - the sweep should still take
       them, but they should pay no experience, the same rule as breaking one by hand.
 
-- [ ] **Super Breaker** - `/skills set <you> mining 1000`, hold a pickaxe, look at **open air** or
+- [x] **Super Breaker** - `/skills set <you> mining 1000`, hold a pickaxe, look at **open air** or
       the sky and right-click.
       **Expect:** a green "Super Breaker ready" line in chat. Break any block within four seconds
       and you get **Haste IX for 22 seconds**, which breaks plain deepslate instantly with an
@@ -185,16 +185,16 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 ### Sounds and signals
 
-- [ ] **A level makes a sound** - `/skills add <you> mining 200000`, which goes through the same
+- [x] **A level makes a sound** - `/skills add <you> mining 200000`, which goes through the same
       path as earning it.
       **Expect:** a short bright ping, and the usual chat line.
       **Wrong if:** silence, or it sounds exactly like picking up experience orbs while mining.
-- [ ] **An unlock sounds different** - add enough experience to cross level 150 in mining, or
+- [x] **An unlock sounds different** - add enough experience to cross level 150 in mining, or
       level 400 in acrobatics.
       **Expect:** the experience-level fanfare instead of the ping, and a chat line naming what
       was unlocked. Perks and abilities are now named on unlock too, not only milestones.
       **Wrong if:** you get the ping and the fanfare together, or the fanfare on every level.
-- [ ] **Every perk says something.** Nothing a perk does is silent any more. Work through the
+- [x] **Every perk says something.** Nothing a perk does is silent any more. Work through the
       list and listen for each one:
 
       | Perk | Listen for |

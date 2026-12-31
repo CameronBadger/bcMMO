@@ -243,6 +243,8 @@ public final class McmmoFabric implements ModInitializer {
             Brewers.clearAll();
             LethalBlow.clearAll();
             AcrobaticsXp.clearAll();
+            ActionXp.clearAll();
+            DefencePerks.clearAll();
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->

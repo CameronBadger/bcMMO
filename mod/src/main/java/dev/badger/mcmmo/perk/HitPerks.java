@@ -148,9 +148,9 @@ public final class HitPerks {
         int streak = Math.min(MOMENTUM_FULL_STREAK, unbroken);
         if (unbroken == MOMENTUM_FULL_STREAK) {
             Feedback.momentumFull(player);
-        } else {
-            // Quiet, with the pitch climbing as the streak builds, so the build-up can be heard
-            // without a sound effect competing with the game's own hit on every swing.
+        } else if (unbroken < MOMENTUM_FULL_STREAK) {
+            // Only while the streak is actually climbing. Past full strength the figure stops
+            // changing, so a sound there would say nothing and would play on every swing forever.
             Feedback.momentumBuilding(player, streak, MOMENTUM_FULL_STREAK);
         }
         double extra = full * streak / MOMENTUM_FULL_STREAK;

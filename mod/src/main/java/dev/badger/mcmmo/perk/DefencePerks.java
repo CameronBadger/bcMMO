@@ -5,10 +5,15 @@ import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.feedback.Feedback;
 import dev.badger.mcmmo.xp.AcrobaticsXp;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Acrobatics: the two perks that reduce what arrives rather than add to what you deal.
@@ -22,12 +27,27 @@ import net.minecraft.world.entity.LivingEntity;
  * is dead and waiting to be put right.
  */
 public final class DefencePerks {
+
+    /**
+     * When each player last dodged, so a pinned player cannot dodge every blow at once.
+     *
+     * <p>Without this, five mobs attacking together each roll the chance separately, so the
+     * player who is in the most trouble is the one the perk helps most. A short recovery makes
+     * being surrounded dangerous again, which is the whole reason being surrounded is bad.
+     */
+    private static final Map<UUID, Long> LAST_DODGE = new HashMap<>();
+
     private final SkillRegistry registry;
     private final AcrobaticsXp acrobaticsXp;
 
     public DefencePerks(SkillRegistry registry, AcrobaticsXp acrobaticsXp) {
         this.registry = registry;
         this.acrobaticsXp = acrobaticsXp;
+    }
+
+    /** Forget every dodge, for when a world closes. */
+    public static void clearAll() {
+        LAST_DODGE.clear();
     }
 
     /**
@@ -116,12 +136,27 @@ public final class DefencePerks {
             return true;
         }
 
+        // The recovery window, named by the data rather than chosen here.
+        long cooldown = (long) perk.extra("cooldown_ticks", 0.0);
+        long now = player.level() instanceof ServerLevel level ? level.getGameTime() : 0L;
+        if (cooldown > 0L && now > 0L) {
+            Long last = LAST_DODGE.get(player.getUUID());
+            if (last != null && now - last < cooldown) {
+                PerkLog.note(player, "Dodge still recovering, "
+                        + (cooldown - (now - last)) + " ticks left");
+                return true;
+            }
+        }
+
         double chance = Perks.value(player, acrobatics, "dodge");
         if (Perks.times(chance, false, player.getRandom()) <= 0) {
             PerkLog.note(player, "Dodge " + PerkLog.chance(chance) + " no");
             return true;
         }
 
+        if (now > 0L) {
+            LAST_DODGE.put(player.getUUID(), now);
+        }
         PerkLog.note(player, "Dodge " + PerkLog.chance(chance) + " halved to "
                 + PerkLog.amount(halved));
         Feedback.turnedAside(player, true);
