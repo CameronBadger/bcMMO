@@ -24,17 +24,20 @@ public final class Injected {
     private static Treasure treasure;
     private static IceFishing iceFishing;
     private static PotionPerks potions;
+    private static AnvilWork anvil;
 
     private Injected() {
     }
 
     /** Called once, by the mod, after the skills are read. */
     public static void install(ForgingPerks forgingPerks, Treasure treasurePerks,
-                               IceFishing iceFishingPerk, PotionPerks potionPerks) {
+                               IceFishing iceFishingPerk, PotionPerks potionPerks,
+                               AnvilWork anvilWork) {
         forging = forgingPerks;
         treasure = treasurePerks;
         iceFishing = iceFishingPerk;
         potions = potionPerks;
+        anvil = anvilWork;
     }
 
     /** One piece taken out of a crafting grid. */
@@ -62,6 +65,33 @@ public final class Injected {
     public static void hookTick(ServerPlayer angler, ServerLevel level, BlockPos at) {
         if (iceFishing != null && angler != null && level != null && at != null) {
             iceFishing.onHookTick(angler, level, at);
+        }
+    }
+
+    /**
+     * What an anvil should offer for what is in it, or null when it is in ordinary use.
+     *
+     * <p>Asked every time the anvil rebuilds its result, which is on every slot change and every
+     * letter typed, so it must stay cheap and must never roll anything.
+     */
+    public static AnvilWork.Preview anvilPreview(ServerPlayer smith, ItemStack piece,
+                                                 ItemStack reagent, String typed) {
+        if (anvil == null || smith == null) {
+            return null;
+        }
+        AnvilWork.Job job = anvil.jobFor(smith, piece, reagent, typed);
+        return job == null ? null : anvil.preview(smith, piece, job);
+    }
+
+    /** The result of an anvil job, collected. This is where a reforge is actually rolled. */
+    public static void anvilTaken(ServerPlayer smith, ItemStack taken, ItemStack piece,
+                                  ItemStack reagent, String typed) {
+        if (anvil == null || smith == null) {
+            return;
+        }
+        AnvilWork.Job job = anvil.jobFor(smith, piece, reagent, typed);
+        if (job != null) {
+            anvil.apply(smith, taken, job);
         }
     }
 

@@ -3,6 +3,7 @@ package dev.badger.mcmmo.mixin;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.ResultContainer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -29,4 +30,14 @@ public interface ItemCombinerMenuAccessor {
     /** The menu's input slots, template included. */
     @Accessor("inputSlots")
     Container mcmmo$inputSlots();
+
+    /**
+     * The one output slot.
+     *
+     * <p>Needed so that Reforge and Disenchant can put something in it. An anvil builds its own
+     * result and finds nothing for either of those combinations, so the only way to offer one is
+     * to write it in afterwards.
+     */
+    @Accessor("resultSlots")
+    ResultContainer mcmmo$resultSlots();
 }

@@ -250,15 +250,16 @@ the whole of what remains in the mod.
 
 | Set aside, with the reason in the data | Why |
 |---|---|
-| Disenchant (Smithing 200) | the same anvil interface as the unbuilt Reforge perk; build the two together or neither |
 | Leaf Blower (Woodcutting 150) | instant breaking is the client's decision, and the only server-side route is a Haste level that would make deepslate instant too |
+
+Disenchant was on this list and is not any more: it became a perk and was built with Reforge on 31
+December 2026, which is what that entry always said should happen.
 
 | Dropped outright | Why |
 |---|---|
 | Safe Landing (Maces 120) | the game already resets fall distance on a mace smash |
 
-**One perk is still unbuilt: Reforge.** Everything else in all twelve skill files now does
-something in the game.
+**Nothing is unbuilt.** Every perk in all twelve skill files now does something in the game.
 
 ---
 
@@ -286,3 +287,46 @@ the same reason.
 
 Every item id in it was read out of `assets/minecraft/lang/en_us.json` inside the 26.4 client jar
 rather than typed from memory.
+---
+
+## 8. How Reforge and Disenchant work at an anvil (2026-12-31)
+
+**The problem.** Both perks were specified as "choose one enchantment from a list". A mod that runs
+only on the server cannot put a list on the screen, so for five days this was the reason neither
+was built.
+
+**The answer.** An anvil already has everything needed: two input slots, a text box, and a price
+the game itself collects. So the enchantment is chosen by typing its name into the box that would
+otherwise rename the item, and the reagent in the second slot decides which of the two jobs it is.
+
+| Left slot | Right slot | Type in the box | What happens |
+|---|---|---|---|
+| the enchanted piece | a plain book | the enchantment's name | that enchantment comes off onto a book in your pack; the rest of the piece is untouched |
+| the enchanted piece | an amethyst shard | the enchantment's name | that enchantment rises by one, holds, or falls by one |
+
+The name is forgiving: "Fire Aspect", "fire_aspect" and "minecraft:fire_aspect" are the same
+request, and only enchantments actually on the piece are considered, so a typo matches nothing and
+the anvil quietly goes back to renaming.
+
+**Why nothing vanilla breaks.** A piece plus a plain book, and a piece plus an amethyst shard, are
+both combinations a vanilla anvil has no answer for. It leaves the result slot empty, and this only
+fills a slot the anvil gave up on. Anything the anvil can do itself, it still does.
+
+**Three things that had to be got right.**
+
+- *The result method has five exits.* An anvil leaves `createResult` by one of five returns
+  depending on what it made of the inputs, and the combinations these perks use are exactly the
+  ones it gives up on early. An injection at the tail alone would never have run, so this injects
+  at every return - and broadcasts the change itself, because only the last of those five does.
+- *The reforge is rolled on the way out, never in the preview.* The anvil rebuilds its result on
+  every slot change and every letter typed. Rolling there would have let a player retype the name
+  until they liked the answer. The preview states the odds in the item's tooltip and the dice are
+  thrown once, when the result is collected.
+- *The price is the anvil's, not ours.* Setting the anvil's own cost field is enough: its code
+  takes the levels when the result is taken, refuses the result when the player cannot afford it,
+  and shows the figure in the screen exactly as it does for any other anvil work.
+
+**The one design change made while building it.** Reforge used to unlock at level 0. Below level
+421 the chance of falling is higher than the chance of rising, so an unlock at 0 would have been a
+button that costs experience to make your gear worse. It now unlocks at 400, where the gamble is
+roughly even and improves from there. The reason is recorded in the perk's own notes.

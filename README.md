@@ -174,22 +174,26 @@ that it compiled:
 | Archaeology and Treasure Hunter, on one shared treasure table | built 2026-12-31, not yet seen in game |
 | Forging Mastery, and taking a spawner with Silk Touch II | built 2026-12-31, not yet seen in game |
 | Longer Fuse, which absorbed the five Concoctions milestones | built 2026-12-31, not yet seen in game |
+| Reforge and Disenchant, both at an anvil | built 2026-12-31, not yet seen in game |
 
 **All twelve skills can now earn experience from play.** Acrobatics, Alchemy, Fishing and Smithing
 could not earn a point until 2026-12-27; each now earns on the figures its own data already carried.
 
-**Forty-one of the forty-two perks and all six active abilities now happen in the game.** The day
-of 2026-12-31 accounts for seventeen of them. The announced-but-empty milestones were worked
-through in two passes, and the four perks that had never been built at all came down to one.
+**Every one of the forty-three perks, and all six active abilities, now happen in the game.** The
+day of 2026-12-31 accounts for nineteen of them. The announced-but-empty milestones were worked
+through in three passes, and the four perks that had never been built at all came down to none.
 
-**One perk remains: Reforge.** It needs a whole interface of its own at an anvil - choose one
-enchantment, be quoted a price in experience levels, pay it, watch the level rise, hold or fall.
-The Disenchant milestone is the same work from the other direction and the two should be built
-together as one job rather than twice.
+**Reforge and Disenchant both happen at an anvil, and neither needed a new screen.** A server-side
+mod cannot add one, but an anvil already has two input slots, a text box and a price, which turns
+out to be enough: the piece goes in the left slot, a reagent in the right, and the enchantment's
+own name is typed into the box that would otherwise rename it. A plain book disenchants and an
+amethyst shard reforges. Both combinations do nothing at all in a vanilla anvil, so no ordinary
+anvil work is disturbed, and the price goes into the anvil's own cost field, which means the
+anvil's own code takes the levels when the result is collected.
 
 **Four milestones are still a name with nothing behind it**, down from twenty-six: Shake and Magic
-Hunter in fishing, Tailings and Blast Mining in mining. Two more, Disenchant and Leaf Blower, are
-recorded in the data as deliberately set aside, each with the reason written beside it.
+Hunter in fishing, Tailings and Blast Mining in mining. One more, Leaf Blower, is recorded in the
+data as deliberately set aside, with the reason written beside it.
 
 **Two things were dropped rather than built, because the game already does them or cannot.** Safe
 Landing promised that a mace slam cancels the slammer's own fall damage, and the game has done

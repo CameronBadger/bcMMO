@@ -91,15 +91,12 @@
         "reason": "Reforge must stay a gamble. Near-certain success turns it into a button that maxes every enchantment given enough time."
       },
       "yardstick": "collectibles_per_hour",
-      "notes": "At an anvil, pick ONE enchantment and pay experience levels, roughly three times the level being attempted, so Efficiency IV to V costs fifteen. That enchantment then rises by one, holds, or falls by one, and nothing else on the item is touched. The number here is the chance it rises; the chance it falls runs from 40% down to 5% across the same range. It never exceeds an enchantment's natural maximum and never destroys it.",
-      "reforge_fall_chance": {
-        "shape": "linear_then_tail",
-        "knee": {
-          "level": 1000,
-          "value": 5
-        },
-        "tail_per_1000_levels": 0
-      }
+      "notes": "At an anvil: the enchanted piece in the left slot, an amethyst shard in the right, and the enchantment's own name typed into the rename box. The anvil then quotes a price in experience levels, three times the level being attempted, so Efficiency IV to V costs fifteen. Take the result and that one enchantment rises by one, holds, or falls by one. Nothing else on the piece is touched, it never passes the enchantment's natural maximum, and it never destroys it outright. The number here is the chance it rises; the chance it falls runs from 40 per cent down to 5 across the same range, and the two figures are fall_chance_at_zero and fall_chance_at_1000 rather than a curve, because a curve in this file only ever climbs. It unlocks at 400 rather than at 0, which is a change made on 31 December 2026 when it was finally built: below level 421 the chance of falling is higher than the chance of rising, so an earlier unlock would have been a button that costs experience to make your gear worse. 400 is where the gamble becomes roughly even, and it improves from there. The outcome is rolled when the result is taken, not when it is previewed, so retyping the name is not a way to re-roll it.",
+      "unlocked_at": 400,
+      "reagent": "minecraft:amethyst_shard",
+      "levels_per_target_level": 3,
+      "fall_chance_at_zero": 40,
+      "fall_chance_at_1000": 5
     },
     {
       "id": "forging_unbreaking",
@@ -183,18 +180,41 @@
       "yardstick": "minutes_saved_per_hour",
       "notes": "The last thing smithing has to offer. Half of crafted digging tools leave the grid with one of two things the game will not otherwise give: Silk Touch II, or Fortune V. Which one is a coin toss, and the game treats the two as mutually exclusive anyway, so a tool is one or the other for life. Fortune V averages 3.14 drops an ore against Fortune III's 2.20, which is 43 per cent more and comfortably short of double; those figures come from the game's own ore_drops formula, where the multiplier is a uniform roll from one to the level plus one with the bottom two outcomes both counting as one. Silk Touch II is the more interesting of the two: at that level a tool can take a monster spawner out of the ground, and the spawner it drops keeps its own spawn data, so it still spawns whatever it spawned before. That threshold is spawner_silk_touch_level here rather than buried in the code, because it is exactly the kind of number a server owner will want to change.",
       "unlocked_at": 1000
+    },
+    {
+      "id": "disenchant",
+      "name": "Disenchant",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "experience_levels_per_enchantment_level",
+      "ranks": [
+        {
+          "level": 200,
+          "value": 5,
+          "note": "Five levels a rank at unlock, so pulling Efficiency IV costs twenty."
+        },
+        {
+          "level": 400,
+          "value": 4
+        },
+        {
+          "level": 700,
+          "value": 3
+        },
+        {
+          "level": 1000,
+          "value": 2,
+          "note": "Two levels a rank, so the same book costs eight."
+        }
+      ],
+      "reagent": "minecraft:book",
+      "yardstick": "collectibles_per_hour",
+      "notes": "At an anvil: the enchanted piece in the left slot, a plain book in the right, and the enchantment's own name typed into the rename box. Take the result and that one enchantment comes off the piece and arrives in your pack as an enchanted book, at the level it was. Everything else on the piece stays exactly where it was, which is the whole difference between this and a grindstone: the grindstone strips the lot and hands back nothing but experience. The figure here is the price in experience levels for each level of the enchantment being pulled, and it falls as the skill grows, which is what the level buys. It descends through its ranks rather than climbing, so it carries no hard stop: a ceiling takes the lower of the two and would pin the price to the ceiling instead.",
+      "unlocked_at": 200
     }
   ],
   "active_ability": null,
-  "milestones": [
-    {
-      "level": 200,
-      "id": "disenchant",
-      "name": "Disenchant",
-      "effect": "Pull one chosen enchantment off an item onto a book for a price in experience levels, leaving the rest of the item intact. The grindstone strips everything and returns nothing.",
-      "_shelved": "Set aside on 31 December 2026, unbuilt. It needs a whole interface of its own at an anvil: choose one enchantment from a list, be quoted a price in experience levels, pay it, receive a book. That is the same work as the Reforge perk, and the two should be built together as one job rather than twice."
-    }
-  ],
+  "milestones": [],
   "implementation_notes": [
     "Vanilla anvil logic clamps every enchantment to its natural maximum, so the Forging bonus must be stored apart from the enchantment and reapplied after any anvil operation.",
     "The tooltip must read Efficiency VI, or nobody will believe it is there.",
