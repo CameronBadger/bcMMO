@@ -18,7 +18,7 @@ Felling trees with an axe. The only skill whose ability breaks hundreds of block
 | Perks | 3, plus one active ability |
 
 > [!tip] Fastest XP
-> ** comment** at NaN XP, **Mangrove log** at 100 XP, **Shroomlight** at 100 XP.
+> **Mangrove log** at 100 XP, **Shroomlight** at 100 XP, **Oak log** at 90 XP.
 
 ## What earns XP
 
@@ -45,7 +45,7 @@ Felling trees with an axe. The only skill whose ability breaks hundreds of block
 
 ### Rhythm
 
-Breaking a log grants a short Haste buff, refreshed on each log. 0, so instant breaking needs a mining speed of 60. An Efficiency V diamond axe reaches 34 and netherite 35; Haste III takes those to 54 and 56, and only Haste IV reaches 61 and 63.
+Breaking a log grants a short Haste buff, refreshed on each log. A log is hardness 2.0, so instant breaking needs a mining speed of 60. An Efficiency V diamond axe reaches 34 and netherite 35; Haste III takes those to 54 and 56, and only Haste IV reaches 61 and 63.
 
 **Unlocks at level 100.**
 

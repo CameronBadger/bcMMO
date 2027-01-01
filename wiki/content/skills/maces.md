@@ -17,6 +17,35 @@ The mace rewards falling onto things.
 | Level 1000 takes | about 400 hours |
 | Perks | 3 |
 
+> [!tip] Fastest XP
+> **Warden, Ender dragon, Wither** at 30 XP a point, **Breeze** at 20 XP a point, **Wither skeleton, Piglin brute** at 18 XP a point.
+
+## What earns XP
+
+You are paid for damage dealt, not for kills. A plain hit is worth **10 XP a point**, and what you are fighting multiplies it. Take ten points off something and you earn ten times the figure below, whether or not it dies.
+
+| What you hit | XP per point of damage | Holds its value |
+|---|---:|---|
+| Warden | 30 | Always |
+| Ender dragon | 30 | Always |
+| Wither | 30 | Always |
+| Breeze | 20 | Always |
+| Wither skeleton | 18 | Always |
+| Piglin brute | 18 | Always |
+| Enderman | 16 | Always |
+| Blaze | 16 | Always |
+| Creeper | 12 | Always |
+| Skeleton | 11 | Always |
+| Zombie | 10 | Always |
+| Cow | 1.5 | Always |
+| Pig | 1.5 | Always |
+| Sheep | 1.5 | Always |
+| Chicken | 1.5 | Always |
+| Villager | Nothing | — |
+| Iron golem | Nothing | — |
+
+Anything that came out of a spawner is worth half by level 100, whatever it is, so a mob farm stops carrying the skill early.
+
 ## Perks
 
 ### Crush

@@ -53,7 +53,7 @@ Harvesting crops and plants. The one gathering skill that keeps its double drops
 | Short grass | 5 | Halves by level 50 |
 | Fern | 5 | Always |
 
-A fading block is worth half at the level shown, a third at twice that level, and a little for ever after, so the cheap blocks stop carrying the skill as you climb.
+A fading source is worth half at the level shown, a third at twice that level, and a little for ever after, so the cheap ones stop carrying the skill as you climb.
 
 ## Perks
 

@@ -13,3 +13,9 @@ mcmmo-fabric-build/
 *.iml
 Thumbs.db
 desktop.ini
+
+# Kept out of the repository on purpose. wiki/HOSTING.md records the home
+# network this could have been served from: addresses, hostnames and which
+# credentials are and are not to hand. None of that belongs in a public repo.
+# The file stays on disk; wiki/PUBLISHING.md is the part meant to be shared.
+wiki/HOSTING.md

@@ -15,7 +15,28 @@ Repair and Smithing merged into one skill. Its job: everything you make, mend an
 | A typical hour earns | 7,000 XP, about 2.5 levels |
 | One level is worth | about 24 minutes of play |
 | Level 1000 takes | about 400 hours |
-| Perks | 7 |
+| Perks | 6 |
+
+> [!tip] Fastest XP
+> **upgrading a tool or armour piece to netherite** at 8,000 XP, **applying an armour trim** at 3,000 XP, **combining two enchanted items** at 900 XP.
+
+## What earns XP
+
+| What you do | XP each | Holds its value |
+|---|---:|---|
+| Upgrading a tool or armour piece to netherite | 8,000 | Always |
+| Applying an armour trim | 3,000 | Always |
+| Combining two enchanted items | 900 | Always |
+| Applying an enchanted book | 700 | Always |
+| Smelting one item | 10 | Halves by level 200 |
+| Each point of durability an anvil restores | 1.2 | Always |
+| Crafting anything | Nothing | — |
+
+A fading source is worth half at the level shown, a third at twice that level, and a little for ever after, so the cheap ones stop carrying the skill as you climb.
+
+### What earns nothing
+
+- Repairing an almost-undamaged item is a treadmill; payment follows durability actually restored.
 
 ## Perks
 
@@ -41,38 +62,22 @@ Each experience orb that Mending consumes restores more durability.
 
 Chance to keep a smithing template when it is consumed. The asymptotic curve is correct here and nowhere else in this mod: a probability genuinely cannot pass 100%, so approaching it forever is the right shape. Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%.
 
-**Unlocks at level 150.**
+**Unlocks at level 200.**
 
 > [!warning] Hard ceiling
 > It never goes above 100% chance, however high the level.
 
-### Reforge
-
-At an anvil: the enchanted piece in the left slot, an amethyst shard in the right, and the enchantment's own name typed into the rename box. The anvil then quotes a price in experience levels, three times the level being attempted, so Efficiency IV to V costs fifteen. Take the result and that one enchantment rises by one, holds, or falls by one. Nothing else on the piece is touched, it never passes the enchantment's natural maximum, and it never destroys it outright. The number here is the chance it rises; the chance it falls runs from 40 per cent down to 5 across the same range, and the two figures are fall_chance_at_zero and fall_chance_at_1000 rather than a curve, because a curve in this file only ever climbs. It unlocks at 400 rather than at 0, which is a change made on 31 December 2026 when it was finally built: below level 421 the chance of falling is higher than the chance of rising, so an earlier unlock would have been a button that costs experience to make your gear worse. 400 is where the gamble becomes roughly even, and it improves from there. The outcome is rolled when the result is taken, not when it is previewed, so retyping the name is not a way to re-roll it.
-
-**Unlocks at level 450.**
-
-| Level | Strength |
-|---:|---|
-| 450 | 27% chance |
-| 500 | 30% chance |
-| 1,000 | 60% chance |
-| 2,000 | 61% chance |
-
-> [!warning] Hard ceiling
-> It never goes above 85% chance, however high the level.
-
 ### Forging: Unbreaking
 
-One extra level of the enchantment on anything you craft that can wear out, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. Unbreaking I on a fresh tool is small, and an anvil can still take it the rest of the way. What it buys is a reason to craft at all. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
+Anything you craft that can wear out is marked as forged, and the first time Unbreaking is actually put on it the level lands one higher than it should. Unbreaking III from a book becomes Unbreaking IV. Crafting alone gives no enchantment and no bonus: the mark is a promise the enchanting table or the anvil redeems later. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
 
-**Unlocks at level 300.**
+**Unlocks at level 400.**
 
 Once unlocked it is simply on, and it does not grow with level.
 
 ### Forging: Efficiency
 
-One extra level of the enchantment on a crafted pickaxe, axe, shovel or hoe, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. This is the one with teeth. Breaking stone in a single tick needs a mining speed of 45. A diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there; at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
+A crafted pickaxe, axe, shovel or hoe is marked as forged, and the first time Efficiency is actually put on it the level lands one higher than it should. This is the one with teeth, and it is why the bonus waits for the enchantment rather than arriving with the item. Efficiency V is the most the game will give, and a forged tool enchanted to V comes out at VI. Breaking stone in a single tick needs a mining speed of 45: a diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there, while at VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe taken to the table can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
 
 **Unlocks at level 600.**
 
@@ -80,7 +85,7 @@ Once unlocked it is simply on, and it does not grow with level.
 
 ### Forging: Protection
 
-One extra level of the enchantment on crafted armour, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. The last of the three and the most expensive, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
+Crafted armour is marked as forged, and the first time Protection is actually put on it the level lands one higher than it should, so Protection IV becomes Protection V. The most expensive of the three, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
 
 **Unlocks at level 800.**
 
@@ -88,7 +93,7 @@ Once unlocked it is simply on, and it does not grow with level.
 
 ### Forging Mastery
 
-The last thing smithing has to offer. Half of crafted digging tools leave the grid with one of two things the game will not otherwise give: Silk Touch II, or Fortune V. Which one is a coin toss, and the game treats the two as mutually exclusive anyway, so a tool is one or the other for life. 20, which is 43 per cent more and comfortably short of double; those figures come from the game's own ore_drops formula, where the multiplier is a uniform roll from one to the level plus one with the bottom two outcomes both counting as one. Silk Touch II is the more interesting of the two: at that level a tool can take a monster spawner out of the ground, and the spawner it drops keeps its own spawn data, so it still spawns whatever it spawned before.
+The last thing smithing has to offer. Half of crafted digging tools leave the grid with one of two things the game will not otherwise give: Silk Touch II, or Fortune V. Which one is a coin toss, and the game treats the two as mutually exclusive anyway, so a tool is one or the other for life. Fortune V averages 3.14 drops an ore against Fortune III's 2.20, which is 43 per cent more and comfortably short of double; those figures come from the game's own ore_drops formula, where the multiplier is a uniform roll from one to the level plus one with the bottom two outcomes both counting as one. Silk Touch II is the more interesting of the two: at that level a tool can take a monster spawner out of the ground, and the spawner it drops keeps its own spawn data, so it still spawns whatever it spawned before.
 
 **Unlocks at level 1,000.**
 

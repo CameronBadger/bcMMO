@@ -17,11 +17,42 @@ Melee with an axe.
 | Level 1000 takes | about 400 hours |
 | Perks | 3, plus one active ability |
 
+> [!tip] Fastest XP
+> **Warden, Ender dragon, Wither** at 36 XP a point, **Wither skeleton, Piglin brute** at 21.6 XP a point, **Enderman, Blaze** at 19.2 XP a point.
+
+## What earns XP
+
+You are paid for damage dealt, not for kills. A plain hit is worth **12 XP a point**, and what you are fighting multiplies it. Take ten points off something and you earn ten times the figure below, whether or not it dies.
+
+| What you hit | XP per point of damage | Holds its value |
+|---|---:|---|
+| Warden | 36 | Always |
+| Ender dragon | 36 | Always |
+| Wither | 36 | Always |
+| Wither skeleton | 21.6 | Always |
+| Piglin brute | 21.6 | Always |
+| Enderman | 19.2 | Always |
+| Blaze | 19.2 | Always |
+| Creeper | 14.4 | Always |
+| Skeleton | 13.2 | Always |
+| Zombie | 12 | Halves by level 300 |
+| Spider | 12 | Always |
+| Cow | 1.8 | Always |
+| Pig | 1.8 | Always |
+| Sheep | 1.8 | Always |
+| Chicken | 1.8 | Always |
+| Villager | Nothing | — |
+| Iron golem | Nothing | — |
+
+A fading source is worth half at the level shown, a third at twice that level, and a little for ever after, so the cheap ones stop carrying the skill as you climb.
+
+Anything that came out of a spawner is worth half by level 100, whatever it is, so a mob farm stops carrying the skill early.
+
 ## Perks
 
 ### Critical Strikes
 
-5% at level 1000. Raised to 45% after play, because a critical is the main thing an axe does and three hits in eight read as too few. Crits feel good even when the damage itself is unnecessary, which is the whole reason this is kept on a post-scarcity server.
+Raised to 45% after play, because a critical is the main thing an axe does and three hits in eight read as too few. Crits feel good even when the damage itself is unnecessary, which is the whole reason this is kept on a post-scarcity server.
 
 **Unlocks at level 1.**
 

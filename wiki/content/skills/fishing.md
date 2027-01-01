@@ -11,11 +11,22 @@ Master Angler is the one cut: it is the Lure enchantment.
 
 | | |
 |---|---|
-| One level costs | 32,000 XP |
-| A typical hour earns | 80,000 XP, about 2.5 levels |
-| One level is worth | about 24 minutes of play |
-| Level 1000 takes | about 400 hours |
+| One level costs | 8,000 XP |
+| A typical hour earns | 80,000 XP, about 10 levels |
+| One level is worth | about 6 minutes of play |
+| Level 1000 takes | about 100 hours |
 | Perks | 4 |
+
+> [!tip] Fastest XP
+> **pulling up treasure** at 2,000 XP, **catching a fish** at 800 XP, **pulling up junk** at 200 XP.
+
+## What earns XP
+
+| What you do | XP each | Holds its value |
+|---|---:|---|
+| Pulling up treasure | 2,000 | Always |
+| Catching a fish | 800 | Always |
+| Pulling up junk | 200 | Always |
 
 ## Perks
 
@@ -77,4 +88,4 @@ A share of what Treasure Hunter finds comes up as a randomly enchanted book inst
 
 ## How levelling works
 
-Every level of Fishing costs the same 32,000 XP, so your level is a straight measure of the hours you have put in. There is no soft cap and no reset.
+Every level of Fishing costs the same 8,000 XP, so your level is a straight measure of the hours you have put in. There is no soft cap and no reset.

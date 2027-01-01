@@ -17,6 +17,26 @@ Surviving falls, slipping punches and moving quietly. The only skill with no act
 | Level 1000 takes | about 400 hours |
 | Perks | 5 |
 
+> [!tip] Fastest XP
+> **each point of damage you dodge** at 800 XP, **each point of fall damage you take** at 600 XP, **each point of damage a roll absorbs** at 600 XP.
+
+## What earns XP
+
+| What you do | XP each | Holds its value |
+|---|---:|---|
+| Each point of damage you dodge | 800 | Always |
+| Each point of fall damage you take | 600 | Always |
+| Each point of damage a roll absorbs | 600 | Always |
+
+### What earns nothing
+
+- The same fall repeated from the same place is a drop chamber, not acrobatics.
+- A pearl in hand means the fall was deliberate and free.
+- A boat or minecart takes the fall, so the player risked nothing.
+
+> [!warning] Paced on purpose
+> Dodging pays at most once a second, and at most 120 times a minute.
+
 ## Perks
 
 ### Roll

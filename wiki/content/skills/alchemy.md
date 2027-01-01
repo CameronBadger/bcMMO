@@ -17,11 +17,25 @@ Brewing. Batch Brewing was cut as a yield perk in disguise.
 | Level 1000 takes | about 400 hours |
 | Perks | 3 |
 
+> [!tip] Fastest XP
+> **brewing something the base game has no recipe for** at 800 XP, **making a potion stronger** at 400 XP, **brewing a potion that does something** at 300 XP.
+
+## What earns XP
+
+| What you do | XP each | Holds its value |
+|---|---:|---|
+| Brewing something the base game has no recipe for | 800 | Always |
+| Making a potion stronger | 400 | Always |
+| Brewing a potion that does something | 300 | Always |
+| Making a potion last longer | 200 | Always |
+| Making it a splash or lingering potion | 150 | Always |
+| Brewing a base potion | 60 | Always |
+
 ## Perks
 
 ### Catalysis
 
-Brewing speed, from normal at level 0 to four times as fast at level 1000. 0x.
+Brewing speed, from normal at level 0 to four times as fast at level 1000.
 
 **Unlocks at level 1.**
 

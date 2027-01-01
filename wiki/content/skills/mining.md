@@ -58,7 +58,7 @@ Breaking stone and ore with a pickaxe.
 | End stone | 15 | Always |
 | Tuff | 10 | Always |
 
-A fading block is worth half at the level shown, a third at twice that level, and a little for ever after, so the cheap blocks stop carrying the skill as you climb.
+A fading source is worth half at the level shown, a third at twice that level, and a little for ever after, so the cheap ones stop carrying the skill as you climb.
 
 ## Perks
 
