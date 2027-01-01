@@ -7,14 +7,12 @@ import dev.badger.bcmmo.feedback.Feedback;
 import dev.badger.bcmmo.player.PlayerSkills;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.Locale;
 
 /**
  * Smithing's crafting perks: a piece leaves the grid already better than the game allows.
@@ -67,15 +65,6 @@ public final class ForgingPerks {
     private static final List<String> ARMOUR =
             List.of("_helmet", "_chestplate", "_leggings", "_boots");
 
-    /**
-     * The Mastery coin toss already made for a player, against the item it was made for.
-     *
-     * <p>Not saved anywhere and not meant to be: it exists only between a result appearing in a
-     * crafting grid and that result being taken, which is a matter of seconds. Keyed by player id
-     * rather than by player so a disconnect cannot hold a reference to them.
-     */
-    private final Map<UUID, Item> lastRoll = new HashMap<>();
-
     private final SkillRegistry registry;
 
     public ForgingPerks(SkillRegistry registry) {
@@ -124,13 +113,13 @@ public final class ForgingPerks {
      * happens here, where an emptied stack does not matter.
      */
     public void craftTaken(ServerPlayer crafter, ItemStack taken) {
-        Item rolled = lastRoll.remove(crafter.getUUID());
-        if (taken.isEmpty()) {
+        if (!Perks.earns(crafter)) {
             return;
         }
-        if (Forged.any(taken) || rolled != null) {
+        if (Forged.any(taken)) {
             Feedback.forged(crafter);
         }
+        resolveMastery(crafter);
     }
 
     /**
@@ -169,52 +158,115 @@ public final class ForgingPerks {
      * toss is deliberate: a certainty would make every crafted pickaxe the best pickaxe, and it is
      * the toss that makes a good one worth keeping.
      */
-    private boolean mastery(ServerPlayer crafter, SkillDefinition smithing, double level,
-                            ItemStack made, boolean digger) {
+    private void mastery(ServerPlayer crafter, SkillDefinition smithing, double level,
+                         ItemStack made, boolean digger) {
         if (!digger) {
-            return false;
+            return;
         }
         Perk perk = smithing.perk("forging_mastery").orElse(null);
         if (perk == null || perk.isLocked(level)) {
-            return false;
+            return;
         }
-        // The roll is remembered until the result is taken, because this runs every time the grid
-        // rebuilds its result and a fresh roll each time would let a player re-roll Silk Touch II
-        // by taking one ingredient out and putting it back. Cleared in craftTaken, so the next
-        // craft is a new toss rather than a repeat of this one.
-        Item kind = made.getItem();
-        Item remembered = lastRoll.get(crafter.getUUID());
-        if (remembered != null && remembered != kind) {
-            lastRoll.remove(crafter.getUUID());
-            remembered = null;
-        }
-        if (Forged.mastered(made)) {
-            return true;
-        }
-        if (remembered != null) {
-            return false;
-        }
+        // Promise only. Nothing is decided while the piece is in the grid, where the player can
+        // look at it and put the ingredients back; see Forged.promiseMastery for why.
+        Forged.promiseMastery(made, masteryPromise(crafter, smithing));
+    }
 
+    /** The lore line that states the odds, worded once so the promise and its removal match. */
+    private String masteryPromise(ServerPlayer crafter, SkillDefinition smithing) {
         double chance = Perks.value(crafter, smithing, "forging_mastery");
-        if (Perks.times(chance, false, crafter.getRandom()) <= 0) {
-            PerkLog.note(crafter, "Forging Mastery " + PerkLog.chance(chance) + " no");
-            lastRoll.put(crafter.getUUID(), kind);
-            return false;
+        Perk perk = smithing.perk("forging_mastery").orElse(null);
+        int silk = perk == null ? 0 : (int) perk.extra("silk_touch_level", 0.0);
+        int fortune = perk == null ? 0 : (int) perk.extra("fortune_level", 0.0);
+        return String.format(Locale.ROOT, "Forging Mastery: %s chance of %s or %s, decided on craft",
+                PerkLog.chance(chance),
+                Forged.readable(SILK_TOUCH) + " " + roman(silk),
+                Forged.readable(FORTUNE) + " " + roman(fortune));
+    }
+
+    /**
+     * Makes the Mastery toss, now that the piece has really been crafted.
+     *
+     * <p>Looks for the promise on the stacks the player now holds rather than on the stack handed
+     * to the take, because a shift-click has already emptied that one into the inventory. Every
+     * piece is tossed for separately, which is also more correct than the old arrangement:
+     * shift-crafting five pickaxes is five coin tosses, not one answer copied five times.
+     */
+    private void resolveMastery(ServerPlayer crafter) {
+        SkillDefinition smithing = registry.get("smithing").orElse(null);
+        if (smithing == null) {
+            return;
+        }
+        double level = PlayerSkills.level(crafter, smithing);
+        Perk perk = smithing.perk("forging_mastery").orElse(null);
+        if (perk == null || perk.isLocked(level)) {
+            return;
+        }
+        String promise = masteryPromise(crafter, smithing);
+        double chance = Perks.value(crafter, smithing, "forging_mastery");
+
+        boolean anyWon = false;
+        boolean anyDecided = false;
+        for (ItemStack held : heldStacks(crafter)) {
+            if (!Forged.owesMastery(held)) {
+                continue;
+            }
+            anyDecided = true;
+            Forged.takeMastery(held, promise);
+
+            if (Perks.times(chance, false, crafter.getRandom()) <= 0) {
+                PerkLog.note(crafter, "Forging Mastery " + PerkLog.chance(chance) + " no");
+                continue;
+            }
+            boolean silk = crafter.getRandom().nextBoolean();
+            String which = silk ? SILK_TOUCH : FORTUNE;
+            int want = (int) perk.extra(silk ? "silk_touch_level" : "fortune_level", 0.0);
+            if (want <= 0 || !Enchantments.setOn(crafter, held, which, want)) {
+                continue;
+            }
+            PerkLog.note(crafter, "Forging Mastery " + PerkLog.chance(chance) + " gave "
+                    + which + " " + want);
+            anyWon = true;
         }
 
-        boolean silk = crafter.getRandom().nextBoolean();
-        String which = silk ? SILK_TOUCH : FORTUNE;
-        int want = (int) perk.extra(silk ? "silk_touch_level" : "fortune_level", 0.0);
-        if (want <= 0 || !Enchantments.setOn(crafter, made, which, want)) {
-            return false;
+        if (anyWon) {
+            Feedback.mastered(crafter);
         }
+        if (anyDecided) {
+            crafter.containerMenu.broadcastChanges();
+        }
+    }
 
-        PerkLog.note(crafter, "Forging Mastery " + PerkLog.chance(chance) + " gave "
-                + which + " " + want);
-        Forged.setMastered(made);
-        lastRoll.put(crafter.getUUID(), kind);
-        Feedback.mastered(crafter);
-        return true;
+    /** Everything the player is holding that a freshly crafted piece could be sitting in. */
+    private static List<ItemStack> heldStacks(ServerPlayer crafter) {
+        List<ItemStack> all = new ArrayList<>();
+        Inventory inventory = crafter.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty()) {
+                all.add(stack);
+            }
+        }
+        if (crafter.containerMenu != null) {
+            ItemStack carried = crafter.containerMenu.getCarried();
+            if (!carried.isEmpty()) {
+                all.add(carried);
+            }
+        }
+        return all;
+    }
+
+    /** Small roman numerals, for the two levels the promise names. */
+    private static String roman(int value) {
+        return switch (value) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            case 5 -> "V";
+            case 6 -> "VI";
+            default -> String.valueOf(value);
+        };
     }
 
     /**

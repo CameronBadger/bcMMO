@@ -633,3 +633,33 @@ crafting grid in the game, so it is worth a careful look.
 The glint colour cannot be changed per item from a server - it is a client shader and texture, and a
 resource pack would change it for every enchanted item in the game. Do not spend time looking for a
 setting.
+
+## 9. The Mastery promise, and the rarity colour (1 January 2027)
+
+**Built and unverified.** This replaces step 6 of section 8, which tested a guard that has since
+been removed.
+
+`/skills set @s smithing 1000`
+
+1. **Put pickaxe ingredients in a crafting table and look at the result without taking it.**
+   **Expect** a lore line reading `Forging Mastery: 50.0% chance of Silk Touch II or Fortune V,
+   decided on craft`, and **no enchantment on the previewed item**. An enchantment visible here is
+   the bug: it means the toss has already been made where the player can see it.
+2. **The cycling test.** Take an ingredient out and put it back ten times, watching the result.
+   **Expect the line never to change and no enchantment ever to appear.** There is nothing to cycle
+   for, which is the point.
+3. **Take it.** **Expect** either a Silk Touch II or Fortune V pickaxe, or a plain one, and in both
+   cases **the promise line gone**. A line still promising 50% after the craft is wrong.
+4. **Shift-craft five pickaxes at once** with enough materials. **Expect roughly half of them
+   enchanted** - five separate coin tosses, not five identical results. Two or three is the normal
+   case; five of five or none of five happens about three per cent of the time each, so repeat it
+   before calling it broken.
+5. **The colour.** A forged piece's **name should be aqua** in the tooltip, and the name itself
+   unchanged - no renaming, just the colour. An ordinary crafted tool stays white.
+6. **The glint** should still be there on a forged piece with no enchantment, from section 8.
+
+### The one known gap
+
+If your inventory is full when you take the result, the game drops the item on the floor after the
+take and that piece keeps its unresolved promise. Pick it up and craft anything to resolve it. This
+is known rather than unexpected.

@@ -731,3 +731,52 @@ at all. That is a plain item property which a vanilla client renders unaided.
 of the item's name in the tooltip: setting it would turn a forged pickaxe's name aqua or light
 purple. It is a one-line change and is left undone because it is a matter of taste rather than
 correctness, and a purple iron pickaxe may not be wanted.
+
+---
+
+## 15. Fixed: Forging Mastery could be re-rolled from the crafting grid (2027-01-01)
+
+**Reported, hours after section 14 moved the marking into the grid.** "The attribute is applied
+before the item is crafted and can be seen in the crafting grid. So if the player does not want a
+particular kind they can just remove the items and keep cycling until they get one they want."
+
+**This was my fault and it was the predictable one.** Moving the marking into the grid fixed
+shift-clicking, and in the same move it put a *decided* coin toss somewhere the player could look at
+it before committing. A guard was written against re-rolling by jiggling the grid - the outcome was
+remembered against the player until the result was taken - but that guard only held for the same
+item type in an unbroken sequence, and it was the wrong shape anyway. The honest problem is not
+"how do I stop them cycling"; it is that nothing decided should be visible before the player has
+committed.
+
+**The owner's answer is better than the guard, and it is what was built.** The grid shows the odds
+and decides nothing:
+
+> Forging Mastery: 50.0% chance of Silk Touch II or Fortune V, decided on craft
+
+The toss is made once the piece has actually been crafted, at which point there is nothing left to
+cycle. The promise line is then removed, win or lose, because a piece still advertising a fifty per
+cent chance after the chance has been taken is telling its owner something untrue.
+
+**Where the toss happens, given section 14.** Not on the stack handed to the take - a shift-click
+has already emptied that one. It looks for the promise on what the player now holds: every
+inventory slot, plus the stack on the cursor. That turns out to be more correct as well as
+necessary, because **shift-crafting five pickaxes is now five independent coin tosses** rather than
+one answer copied five times, which is what the old arrangement would have given.
+
+**One narrow case, stated rather than hidden.** If the inventory is full when the result is taken,
+the game drops the item on the floor *after* the take, so a dropped piece keeps its promise and is
+not resolved at that moment. It self-heals: the resolution sweeps everything the player is holding,
+so picking the piece up and crafting anything resolves it. Worth knowing rather than being surprised
+by an uncashed promise.
+
+### Forged pieces are now coloured, and the name is left alone
+
+The owner asked for the rarity colour and for the item's name to be left as it is. Those are the
+same setting: rarity only tints the name the item already has and never renames anything, so
+setting it does exactly what was asked and nothing more. Forged pieces are RARE, which is the game's
+aqua and matches their lore lines; every ordinary tool is COMMON, so a forged one stands out in a
+full chest.
+
+This is in addition to the forced glint from section 14, not instead of it. The glint is visible
+across the room and the colour is visible in a list, and between them a forged piece never has to be
+hovered over to be recognised.

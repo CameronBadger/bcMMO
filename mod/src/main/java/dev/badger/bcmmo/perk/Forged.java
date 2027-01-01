@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -56,6 +57,7 @@ public final class Forged {
     private static final String GRANTS = "grants";
     private static final String USED = "used";
     private static final String MASTERED = "mastered";
+    private static final String PENDING = "mastery_pending";
 
     private Forged() {
     }
@@ -112,6 +114,85 @@ public final class Forged {
         // like an ordinary one at a glance - the lore is the only difference and a player has to
         // hover to see it. The glint says "this is not an ordinary pickaxe" across the room.
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+
+        // Rarity only tints the name the item already has; it does not rename anything, which is
+        // what was asked for. RARE is the game's aqua, matching the lore lines above, and every
+        // ordinary tool is COMMON, so a forged piece is distinguishable in a full chest.
+        stack.set(DataComponents.RARITY, Rarity.RARE);
+    }
+
+    /**
+     * Marks a piece as owing a Forging Mastery coin toss, and says so in its lore.
+     *
+     * <p><b>The toss itself is deliberately not made here.</b> This runs while the piece is still
+     * sitting in the crafting grid, where the player can see it and has not committed to it, so a
+     * decided outcome would be an invitation: take the ingredients out, put them back, and look
+     * again until Silk Touch II comes up. That is a free re-roll against a perk whose whole point
+     * is that it is a coin toss, and it was reported from play as exactly that.
+     *
+     * <p>So the grid shows the odds and nothing else. The toss is made in
+     * {@link #takeMastery} once the piece has actually been crafted and is in the
+     * player\'s hands, by which point there is nothing left to cycle.
+     */
+    public static void promiseMastery(ItemStack stack, String chance) {
+        if (stack.isEmpty() || mastered(stack) || owesMastery(stack)) {
+            return;
+        }
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
+            CompoundTag mine = root.getCompoundOrEmpty(ROOT);
+            mine.putBoolean(PENDING, true);
+            root.put(ROOT, mine);
+        });
+        ItemLore lore = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+        for (Component line : lore.lines()) {
+            if (line.getString().equals(chance)) {
+                return;
+            }
+        }
+        stack.set(DataComponents.LORE,
+                lore.withLineAdded(Component.literal(chance).withStyle(ChatFormatting.AQUA)));
+    }
+
+    /** Whether this piece is still owed its Mastery toss. */
+    public static boolean owesMastery(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null
+                && data.copyTag().getCompoundOrEmpty(ROOT).getBooleanOr(PENDING, false);
+    }
+
+    /**
+     * Clears the owed toss and takes the promise line back off the lore.
+     *
+     * <p>Called once the toss has been made, win or lose. The line has to go either way: a piece
+     * that still advertises a fifty per cent chance after the chance has been taken is telling its
+     * owner something untrue, and on a loss there is nothing else to show them.
+     */
+    public static void takeMastery(ItemStack stack, String chance) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
+            CompoundTag mine = root.getCompoundOrEmpty(ROOT);
+            mine.putBoolean(PENDING, false);
+            mine.putBoolean(MASTERED, true);
+            root.put(ROOT, mine);
+        });
+        ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore == null) {
+            return;
+        }
+        List<Component> kept = new ArrayList<>();
+        boolean dropped = false;
+        for (Component line : lore.lines()) {
+            if (!dropped && chance.equals(line.getString())) {
+                dropped = true;
+                continue;
+            }
+            kept.add(line);
+        }
+        if (dropped) {
+            stack.set(DataComponents.LORE, new ItemLore(kept));
+        }
     }
 
     /**
@@ -128,15 +209,6 @@ public final class Forged {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data != null
                 && data.copyTag().getCompoundOrEmpty(ROOT).getBooleanOr(MASTERED, false);
-    }
-
-    /** Records that Mastery has had its say, whatever it decided. */
-    public static void setMastered(ItemStack stack) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
-            CompoundTag mine = root.getCompoundOrEmpty(ROOT);
-            mine.putBoolean(MASTERED, true);
-            root.put(ROOT, mine);
-        });
     }
 
     /** The enchantments this piece was forged for, by name. Empty for anything not forged. */
