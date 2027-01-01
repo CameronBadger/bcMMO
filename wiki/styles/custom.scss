@@ -303,13 +303,8 @@ footer {
   }
 }
 
-/* The experience chart is an SVG with dark grey text and no background of its
-   own. Page CSS cannot reach inside an <img>, so the element itself carries a
-   pale card in both themes; on the dark theme the chart would otherwise be
-   grey text on near-black. */
-.center article img[src$="experience-rates.svg"] {
-  background: #fbf6e8;
-  border: 2px solid var(--lightgray);
-  padding: 0.75rem;
-  width: 100%;
-}
+/* The experience chart used to need a card from this stylesheet, because it was
+   dark grey ink on nothing and vanished on the dark theme. It now draws its own
+   white card, so a card here would be a second one in a slightly different
+   cream, with two borders. Removed after looking at it. The chart is already
+   width:100% in its own markup. */
