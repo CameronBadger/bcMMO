@@ -65,7 +65,6 @@ public final class Perks {
             "fishing:treasure_hunter",
             "excavation:archaeology",
             "alchemy:longer_fuse",
-            "smithing:reforge",
             "mining:tailings",
             "mining:blast_mining",
             "fishing:shake",

@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -19,22 +20,31 @@ import java.util.List;
  * the one place nobody has a reason to stand. These perks give it one: a crafted tool carries a
  * level the game will not otherwise hand out, so the best pickaxe in the world is one you made.
  *
- * <p>Four perks here, in order of level.
+ * <p><b>Three of the four do not enchant anything.</b> They used to, at level one, the moment the
+ * piece left the grid, and that was wrong twice over: it handed out an enchantment nobody chose,
+ * and level one of anything is nearly worthless, so six hundred levels of smithing bought an
+ * Unbreaking I pickaxe. Worse, the anvil clamps every enchantment to its natural maximum, so a
+ * bonus written into the enchantment was thrown away the first time the piece was repaired. The
+ * design note in the data said so from the start and the code had never done it.
+ *
+ * <p>They now leave a <em>mark</em> instead, and the mark is redeemed later, when the player
+ * actually enchants the piece — see {@link Forged} for the mark and {@link ForgingBonus} for the
+ * payout. An Efficiency V pickaxe comes out of the table at VI, which is the level that matters.
  *
  * <ul>
- *   <li><b>Unbreaking</b> at 100, on anything that wears out.</li>
- *   <li><b>Efficiency</b> at 400, on a digging tool. This is the one with teeth: breaking stone in
- *       a single tick needs a mining speed of 45, a diamond pickaxe at Efficiency V reaches 34 and
+ *   <li><b>Unbreaking</b>, on anything that wears out.</li>
+ *   <li><b>Efficiency</b>, on a digging tool. This is the one with teeth: breaking stone in a
+ *       single tick needs a mining speed of 45, a diamond pickaxe at Efficiency V reaches 34 and
  *       netherite 35, and at Efficiency VI diamond reaches exactly 45. One level is the whole
- *       difference between a crafted pickaxe and a traded one.</li>
- *   <li><b>Protection</b> at 800, on armour.</li>
- *   <li><b>Mastery</b> at 1000: half of crafted digging tools get Silk Touch II or Fortune V, by a
- *       coin toss. The game treats those two as mutually exclusive, so a tool is one or the other
- *       for life.</li>
+ *       difference between a crafted pickaxe and a traded one, and it is why the bonus waits for
+ *       the enchantment rather than arriving with the item.</li>
+ *   <li><b>Protection</b>, on armour.</li>
+ *   <li><b>Mastery</b>, the exception: it does enchant on craft, because Silk Touch II and
+ *       Fortune V are whole levels past the maximum rather than one step up from whatever a player
+ *       manages, and there is nothing to wait for. Half of crafted digging tools get one or the
+ *       other, by a coin toss; the game treats the two as mutually exclusive, so a tool is one or
+ *       the other for life.</li>
  * </ul>
- *
- * <p>Also here, because it is smithing and reached the same way: <b>Understanding the Art</b>,
- * extra vanilla experience for every item taken out of a furnace.
  *
  * <p>Every perk names its own enchantment and its own figures in the data. What each one applies
  * to is the only thing decided in this class, because "a tool", "armour" and "anything that wears
@@ -78,12 +88,17 @@ public final class ForgingPerks {
         String item = BuiltInRegistries.ITEM.getKey(made.getItem()).getPath();
         boolean digger = endsWithAny(item, DIGGERS);
 
-        boolean any = false;
-        any |= apply(crafter, smithing, level, made, "forging_unbreaking",
-                made.isDamageableItem());
-        any |= apply(crafter, smithing, level, made, "forging_efficiency", digger);
-        any |= apply(crafter, smithing, level, made, "forging_protection",
-                endsWithAny(item, ARMOUR));
+        List<String> marks = new ArrayList<>();
+        collect(marks, smithing, level, "forging_unbreaking", made.isDamageableItem());
+        collect(marks, smithing, level, "forging_efficiency", digger);
+        collect(marks, smithing, level, "forging_protection", endsWithAny(item, ARMOUR));
+
+        boolean any = !marks.isEmpty();
+        if (any) {
+            Forged.mark(made, marks);
+            PerkLog.note(crafter, "Forged the " + item + " for "
+                    + String.join(", ", marks) + ", one level each when enchanted");
+        }
         any |= mastery(crafter, smithing, level, made, digger);
 
         if (any) {
@@ -156,32 +171,28 @@ public final class ForgingPerks {
     }
 
     /**
-     * Puts one perk's enchantment on the piece, if the perk is unlocked and the piece qualifies.
+     * Adds one perk's enchantment to the list this piece will be marked for.
      *
-     * @return whether anything was actually changed
+     * <p>Nothing is written to the piece here and no enchantment is applied: the mark is the
+     * promise, and the player redeems it by enchanting. A perk that is locked, absent, or names no
+     * enchantment simply adds nothing.
      */
-    private boolean apply(ServerPlayer crafter, SkillDefinition smithing, double level,
-                          ItemStack made, String perkId, boolean qualifies) {
+    private void collect(List<String> marks, SkillDefinition smithing, double level,
+                         String perkId, boolean qualifies) {
         if (!qualifies) {
-            return false;
+            return;
         }
         Perk perk = smithing.perk(perkId).orElse(null);
         if (perk == null || perk.isLocked(level)) {
-            return false;
+            return;
         }
 
         String name = perk.textOf("enchantment", "");
         int bonus = (int) perk.extra("enchantment_levels", 1.0);
-        if (name.isEmpty() || bonus <= 0) {
-            return false;
+        if (name.isEmpty() || bonus <= 0 || marks.contains(name)) {
+            return;
         }
-        if (!Enchantments.addOn(crafter, made, name, bonus)) {
-            return false;
-        }
-
-        PerkLog.note(crafter, perk.name + " put " + bonus + " level(s) of " + name
-                + " on the " + BuiltInRegistries.ITEM.getKey(made.getItem()).getPath());
-        return true;
+        marks.add(name);
     }
 
     private static boolean endsWithAny(String item, List<String> suffixes) {

@@ -7,11 +7,11 @@
     "defaultRequire": 1
   },
   "mixins": [
-    "AnvilMenuAccessor",
     "AnvilMenuMixin",
     "BlockDropsMixin",
     "BlockItemMixin",
     "BrewingStandBlockEntityMixin",
+    "EnchantmentHelperMixin",
     "EntityMixin",
     "ExperienceOrbMixin",
     "FarmlandBlockMixin",

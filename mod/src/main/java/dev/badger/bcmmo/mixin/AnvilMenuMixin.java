@@ -1,12 +1,9 @@
 package dev.badger.bcmmo.mixin;
 
-import dev.badger.bcmmo.perk.AnvilWork;
-import dev.badger.bcmmo.perk.Injected;
 import dev.badger.bcmmo.xp.Earned;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,12 +21,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>The two input slots are reached through {@link ItemCombinerMenuAccessor}, since the anvil
  * inherits them from the same base the smithing table does.
  *
- * <p>Smithing's two anvil jobs, Reforge and Disenchant, also live here, because the anvil is where
- * they happen. Neither combination means anything to a vanilla anvil, so the result it builds is
- * empty and this writes one in afterwards; the price goes into the anvil's own cost field, which
- * means the anvil's own code takes the levels when the result is collected. The outcome of a
- * reforge is rolled on the way out rather than in the preview, since the preview is rebuilt on
- * every keystroke and rolling there would be a free re-roll.
+ * <p>This used to do a second job. Smithing had two anvil perks of its own, Reforge and Disenchant,
+ * which the vanilla anvil has no idea about, so the mod wrote a result into the slot the anvil had
+ * given up on - from an injection at every one of the five exits of the anvil\'s result method,
+ * running on every slot change and every letter typed. Both perks have since been cut, Disenchant
+ * on 1 January 2027 and Reforge later the same day, so that injection is gone with them. What is
+ * left is a single read when the result is taken, which is the cheapest thing this file has ever
+ * been and no longer sits in the path of everyone\'s anvil.
  */
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin {
@@ -41,39 +39,5 @@ public abstract class AnvilMenuMixin {
         }
         Container inputs = ((ItemCombinerMenuAccessor) (Object) this).bcmmo$inputSlots();
         Earned.anvilled(smith, inputs.getItem(0), inputs.getItem(1), result);
-        // Read before the anvil clears its slots, and applied to the very stack now in the
-        // player's hands.
-        Injected.anvilTaken(smith, result, inputs.getItem(0), inputs.getItem(1),
-                ((AnvilMenuAccessor) (Object) this).bcmmo$itemName());
-    }
-
-    /**
-     * Offers a Reforge or a Disenchant where the anvil itself found nothing to offer.
-     *
-     * <p>At every exit rather than at the tail. The anvil leaves its result method by five
-     * different returns depending on what it made of the inputs, and the combinations these two
-     * perks use are exactly the ones it gives up on early, so an injection at the tail alone would
-     * never run. Each exit has already set the result slot by the time this sees it, so anything
-     * the anvil can do itself still stands and this only fills a slot the anvil left empty.
-     *
-     * <p>It also broadcasts the change itself, because only the last of those five exits does.
-     */
-    @Inject(method = "createResult", at = @At("RETURN"))
-    private void bcmmo$anvilJobs(CallbackInfo callback) {
-        ItemCombinerMenuAccessor combiner = (ItemCombinerMenuAccessor) (Object) this;
-        if (!(combiner.bcmmo$player() instanceof ServerPlayer smith)) {
-            return;
-        }
-        Container inputs = combiner.bcmmo$inputSlots();
-        AnvilMenuAccessor anvil = (AnvilMenuAccessor) (Object) this;
-
-        AnvilWork.Preview offer = Injected.anvilPreview(smith,
-                inputs.getItem(0), inputs.getItem(1), anvil.bcmmo$itemName());
-        if (offer == null) {
-            return;
-        }
-        combiner.bcmmo$resultSlots().setItem(0, offer.result());
-        anvil.bcmmo$cost().set(offer.cost());
-        ((AbstractContainerMenu) (Object) this).broadcastChanges();
     }
 }

@@ -290,31 +290,6 @@ public final class Feedback {
         }
     }
 
-    /** Smithing, Disenchant: an enchantment lifted off a piece and onto a book. */
-    public static void disenchanted(ServerPlayer player) {
-        sound(player, SoundEvents.CHISELED_BOOKSHELF_PICKUP_ENCHANTED, 1.0f, 1.0f);
-        particles(player, ParticleTypes.ENCHANTED_HIT, 12, 0.1);
-    }
-
-    /**
-     * Smithing, Reforge: three outcomes, three sounds.
-     *
-     * <p>The gamble is the whole perk, so it has to be heard before it is read. A rise is the
-     * anvil's working sound pitched up and bright, a fall is the anvil landing, dropped low, and a
-     * hold is the plain working sound: nothing happened, and it sounds like nothing happened.
-     */
-    public static void reforged(ServerPlayer player, int change) {
-        if (change > 0) {
-            sound(player, SoundEvents.ANVIL_USE, 1.0f, 1.4f);
-            particles(player, ParticleTypes.HAPPY_VILLAGER, 16, 0.1);
-        } else if (change < 0) {
-            sound(player, SoundEvents.ANVIL_LAND, 0.9f, 0.6f);
-            particles(player, ParticleTypes.SMOKE, 16, 0.05);
-        } else {
-            sound(player, SoundEvents.ANVIL_USE, 0.7f, 1.0f);
-        }
-    }
-
     /**
      * Mining, Tailings: a block that went nowhere.
      *

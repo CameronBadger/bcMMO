@@ -6,7 +6,6 @@ import dev.badger.bcmmo.data.SkillRegistry;
 import dev.badger.bcmmo.data.TreasureTable;
 import dev.badger.bcmmo.hud.ProgressHud;
 import dev.badger.bcmmo.perk.AbilityEngine;
-import dev.badger.bcmmo.perk.AnvilWork;
 import dev.badger.bcmmo.perk.ArrowRetrieval;
 import dev.badger.bcmmo.perk.BlastMining;
 import dev.badger.bcmmo.perk.Brewers;
@@ -156,7 +155,7 @@ public final class BcmmoFabric implements ModInitializer {
         // The crafting grid, the furnace, the bobber and the brewing stand are all reached by
         // injection, which cannot be handed anything, so they get the same kind of handover.
         Injected.install(new ForgingPerks(registry), treasure, new IceFishing(registry),
-                new PotionPerks(registry), new AnvilWork(registry), tailings,
+                new PotionPerks(registry), tailings,
                 new Shake(registry));
 
         // All six active abilities share one engine for arming, the window and the cooldown.

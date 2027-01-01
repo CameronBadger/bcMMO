@@ -69,62 +69,34 @@
         "reason": "A chance cannot exceed certainty."
       },
       "yardstick": "collectibles_per_hour",
-      "unlocked_at": 150,
+      "unlocked_at": 200,
       "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000. Before this it had no unlock at all, which meant a useless two per cent from level one.",
       "notes": "Chance to keep a smithing template when it is consumed. The asymptotic curve is correct here and nowhere else in this mod: a probability genuinely cannot pass 100%, so approaching it forever is the right shape. Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%."
-    },
-    {
-      "id": "reforge",
-      "name": "Reforge",
-      "origin": "new",
-      "shape": "chance",
-      "unit": "percent_chance",
-      "curve": {
-        "shape": "linear_then_tail",
-        "knee": {
-          "level": 1000,
-          "value": 60
-        },
-        "tail_per_1000_levels": 1
-      },
-      "overflow": "clamp",
-      "hard_stop": {
-        "value": 85,
-        "reason": "Reforge must stay a gamble. Near-certain success turns it into a button that maxes every enchantment given enough time."
-      },
-      "yardstick": "collectibles_per_hour",
-      "notes": "At an anvil: the enchanted piece in the left slot, an amethyst shard in the right, and the enchantment's own name typed into the rename box. The anvil then quotes a price in experience levels, three times the level being attempted, so Efficiency IV to V costs fifteen. Take the result and that one enchantment rises by one, holds, or falls by one. Nothing else on the piece is touched, it never passes the enchantment's natural maximum, and it never destroys it outright. The number here is the chance it rises; the chance it falls runs from 40 per cent down to 5 across the same range, and the two figures are fall_chance_at_zero and fall_chance_at_1000 rather than a curve, because a curve in this file only ever climbs. It unlocks at 400 rather than at 0, which is a change made on 31 December 2026 when it was finally built: below level 421 the chance of falling is higher than the chance of rising, so an earlier unlock would have been a button that costs experience to make your gear worse. 400 is where the gamble becomes roughly even, and it improves from there. The outcome is rolled when the result is taken, not when it is previewed, so retyping the name is not a way to re-roll it.",
-      "unlocked_at": 450,
-      "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000. Moving it later also suits the perk: below about level 421 a reforge is more likely to fall than to rise.",
-      "reagent": "minecraft:amethyst_shard",
-      "levels_per_target_level": 3,
-      "fall_chance_at_zero": 40,
-      "fall_chance_at_1000": 5
     },
     {
       "id": "forging_unbreaking",
       "name": "Forging: Unbreaking",
       "origin": "new",
       "shape": "switch",
-      "unit": "enchantment_levels",
+      "unit": "enchantment_levels_on_enchant",
       "enchantment": "minecraft:unbreaking",
       "enchantment_levels": 1,
       "yardstick": "effective_health",
-      "notes": "One extra level of the enchantment on anything you craft that can wear out, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. Unbreaking I on a fresh tool is small, and an anvil can still take it the rest of the way. What it buys is a reason to craft at all. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
-      "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000.",
-      "unlocked_at": 300
+      "notes": "Anything you craft that can wear out is marked as forged, and the first time Unbreaking is actually put on it the level lands one higher than it should. Unbreaking III from a book becomes Unbreaking IV. Crafting alone gives no enchantment and no bonus: the mark is a promise the enchanting table or the anvil redeems later. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
+      "_unlocked_at_comment": "Respread twice on 1 January 2027. First when Disenchant and Understanding the Art came out, then again when Reforge came out as well; the six that remain are spaced evenly from 1 to 1000: 1, 200, 400, 600, 800, 1000.",
+      "unlocked_at": 400
     },
     {
       "id": "forging_efficiency",
       "name": "Forging: Efficiency",
       "origin": "new",
       "shape": "switch",
-      "unit": "enchantment_levels",
+      "unit": "enchantment_levels_on_enchant",
       "enchantment": "minecraft:efficiency",
       "enchantment_levels": 1,
       "yardstick": "effective_health",
-      "notes": "One extra level of the enchantment on a crafted pickaxe, axe, shovel or hoe, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. This is the one with teeth. Breaking stone in a single tick needs a mining speed of 45. A diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there; at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
-      "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000.",
+      "notes": "A crafted pickaxe, axe, shovel or hoe is marked as forged, and the first time Efficiency is actually put on it the level lands one higher than it should. This is the one with teeth, and it is why the bonus waits for the enchantment rather than arriving with the item. Efficiency V is the most the game will give, and a forged tool enchanted to V comes out at VI. Breaking stone in a single tick needs a mining speed of 45: a diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there, while at VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe taken to the table can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
+      "_unlocked_at_comment": "Respread twice on 1 January 2027. First when Disenchant and Understanding the Art came out, then again when Reforge came out as well; the six that remain are spaced evenly from 1 to 1000: 1, 200, 400, 600, 800, 1000.",
       "unlocked_at": 600
     },
     {
@@ -132,11 +104,11 @@
       "name": "Forging: Protection",
       "origin": "new",
       "shape": "switch",
-      "unit": "enchantment_levels",
+      "unit": "enchantment_levels_on_enchant",
       "enchantment": "minecraft:protection",
       "enchantment_levels": 1,
       "yardstick": "effective_health",
-      "notes": "One extra level of the enchantment on crafted armour, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. The last of the three and the most expensive, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
+      "notes": "Crafted armour is marked as forged, and the first time Protection is actually put on it the level lands one higher than it should, so Protection IV becomes Protection V. The most expensive of the three, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
       "unlocked_at": 800
     },
     {

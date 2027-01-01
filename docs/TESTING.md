@@ -547,3 +547,60 @@ for the reason in the warning below.
   because a weaker version of that is just a slightly faster pickaxe.
 - **Double Drops refuses blocks you placed**, which also costs you a crop replanted in the same
   session. Erring against an unlimited supply is the right way round.
+
+## 7. The forging rework and the spawner, 1 January 2027
+
+Everything in this section is **built and unverified in play**. The three Forging perks changed
+shape completely and the spawner fault was a real one in the game's own placement code, so none of
+it should be trusted until it has been seen.
+
+### Forging: Unbreaking, Efficiency, Protection
+
+The perks no longer enchant anything on craft. They mark the piece, and the mark pays out one extra
+level the first time that enchantment is actually applied.
+
+1. `/skills set @s smithing 1000` so all three are unlocked.
+2. Craft a diamond pickaxe. **Expect**: an aqua lore line reading `Forged: Efficiency +1`, a second
+   reading `Forged: Unbreaking +1`, and **no enchantment on the item at all**. A glint here is a
+   failure - it means the old behaviour is still running.
+3. Take it to an enchanting table and get Efficiency on it. **Expect**: the level one higher than
+   the table offered. If the table said Efficiency V, the pickaxe reads **Efficiency VI**.
+4. Look at the lore again. **Expect**: the Efficiency line now reads `Forged: Efficiency +1
+   (applied)` in dark grey, and the Unbreaking line is still aqua.
+5. Put the pickaxe in an anvil with an Unbreaking III book. **Expect**: **Unbreaking IV**, and that
+   line turning grey too.
+6. **The one that catches the worst bug.** Repair the same pickaxe in an anvil three or four times.
+   **Expect the levels not to move.** If Efficiency climbs to VII, VIII and IX, the record of which
+   marks have been paid is not working and every forged tool on the server will inflate.
+7. Craft a diamond chestplate and enchant it to Protection IV. **Expect Protection V.**
+8. Mine stone with the Efficiency VI pickaxe. **Expect one-tick breaking**, which is the whole
+   reason the bonus waits for the enchantment.
+
+### The spawner
+
+The item was always correct; the game refused to apply its data when the spawner was placed, because
+the mob spawner is on a list of block entities only an operator may set data on.
+
+1. `/skills set @s smithing 1000`, then craft pickaxes until one comes out with Silk Touch II - it
+   is a coin toss at half of crafted digging tools, so expect to make several.
+2. Find a real spawner in the world. **A spawner you placed yourself in creative will not prove
+   anything**, because it has no spawn data until something sets it.
+3. Break it with the Silk Touch II pickaxe. **Expect** the dropped item to be named for its mob,
+   for example **Blaze Spawner**, with a lore line reading `Spawns Blaze`.
+4. **The actual test.** Place it back down in survival, as a non-operator, and wait. **Expect the
+   same mob.** Pigs mean the data is still being thrown away and the fix has not taken.
+5. Break and replace it a second time to confirm the data survives a round trip.
+
+### What is no longer there
+
+- **Reforge and Disenchant are gone**, and so is all of their code. If an anvil ever offers
+  anything for a piece plus an amethyst shard, something has gone badly wrong.
+- **Smithing's first unlock is now at level 200**, which the pacing checker reports as eighty hours
+  with nothing new. Mending Efficiency works from level 1, so the skill is not dead in that time,
+  but nothing *new* arrives.
+
+### Fishing levels four times faster
+
+`/skills set @s fishing 1` then catch fish and watch the readout. Each level now costs 8,000 rather
+than 32,000, so level 1000 is about a hundred hours of fishing rather than four hundred. Shake
+arrives around fifteen hours and Magic Hunter around twenty.

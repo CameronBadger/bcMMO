@@ -5,7 +5,7 @@ what would settle it, so nobody has to re-derive the investigation.
 
 ---
 
-## 1. Three perk cues could not be heard (narrowed 31 December 2026)
+## 1. Fixed: three perk cues could not be heard (closed 1 January 2027)
 
 **Reported:** 26 December 2026, after two rounds of sound work. **Narrowed:** 31 December, when
 play confirmed that most cues are now heard and only three are not.
@@ -25,9 +25,14 @@ sharing Critical Strikes' trident impact at a lower pitch.
 - Finisher has a sound of its own, a beacon switching off, instead of a lower-pitched copy of the
   sound Critical Strikes already uses.
 
-This is a change of volume and choice of sound, **not yet confirmed heard in play**. Critical
-Strikes and Disarm were left alone, because they were raised in the earlier round and have not been
-retested since the hit readout was added.
+**Closed 1 January 2027.** Play confirmed the sword and axe cues are now heard, so the louder
+sounds and the sounds of their own did the job. Critical Strikes and Disarm were left alone through
+all of this, because they were raised in the earlier round, and they are heard too.
+
+The lesson worth keeping is that the sound path was never broken. Three rounds of work went into
+it on the suspicion that it was, and every round found the same thing: the cues were playing and
+were simply too quiet to notice under the game's own noise. A cue competing with a hit sound needs
+to be at full volume or have a sound nothing else uses.
 
 ---
 
@@ -284,9 +289,15 @@ rather than typed from memory.
 
 ## 8. How Reforge and Disenchant work at an anvil (2026-12-31)
 
-> **Disenchant was taken out of the data on 1 January 2027 and no longer happens.** What is
-> written below about it is still accurate about the code, which is intact and idle. See
-> section 12.
+> **Both perks are gone, and so is the code.** Disenchant came out of the data on 1 January 2027
+> and Reforge came out later the same day, at the owner's request - it was not needed. With neither
+> left, the whole anvil-perk machinery was deleted rather than left idle: `AnvilWork`, the
+> `AnvilMenuAccessor` mixin, the two entry points in `Injected`, the two sound cues, and - the part
+> that matters - the injection at every exit of the anvil's result method, which ran on every slot
+> change and every letter typed by anybody using any anvil. That injection was one of the three
+> riskiest things in the mod and it is no longer there. What survives in `AnvilMenuMixin` is a
+> single read when a result is taken, which is how smithing earns experience. Everything below is
+> kept as a record of how it worked and why the anvil was the right screen for it.
 
 **The problem.** Both perks were specified as "choose one enchantment from a list". A mod that runs
 only on the server cannot put a list on the screen, so for five days this was the reason neither
@@ -567,3 +578,86 @@ with the mod id, which did change.
 **The old jar had to be removed from the mods folders by hand.** It carries a different mod id, so
 leaving both in place would load this mod twice and register the same saved data twice. The build
 script does not install anything, so this is a manual step either way.
+
+---
+
+## 13. Why a dropped spawner came back empty, and the forging rework (2027-01-01)
+
+Two faults and one redesign, all in smithing, all reported from play on 1 January.
+
+### The spawner dropped empty, and the item was never the problem
+
+**Reported.** A spawner taken with Silk Touch II dropped as what looked like an empty spawner.
+
+**The item was correct all along.** Silk Touch II saves the block entity onto the item exactly as
+the game saves it to disk, and that part worked. The game then threw the data away on the way back
+into the world.
+
+**The cause, read out of the game's own bytecode.** `BlockItem.updateCustomBlockEntityTag` asks the
+block entity type whether `onlyOpCanSetNbt()`, and for those types it applies saved data only when
+the placing player `canUseGameMasterBlocks()` - creative, with operator permissions. Six types
+answer yes, and they are command blocks, lecterns, signs, hanging signs, the trial spawner, and the
+mob spawner. So on a survival server nobody could ever place a spawner with its data intact: the
+data sat unread on the item and a default spawner went into the ground, which spawns pigs.
+
+**The fix.** A redirect answers that one check as though the mob spawner were not on the list.
+Every other type still answers for itself. It does mean any player may place a spawner carrying
+data rather than only an operator, which is the mechanic working as intended - the only way to hold
+such an item here is to have earned Forging Mastery and enchanted a pickaxe to Silk Touch II.
+
+**Worth knowing for next time.** This was invisible from the outside because a spawner item with
+data looks exactly like one without: the game displays nothing about its contents. The report was
+"it drops empty" and the truth was "it is placed empty", and those have different causes. The label
+described below is what makes the difference visible.
+
+### A spawner item now says what it spawns
+
+A player holding two spawners could not tell a blaze from a skeleton, or either from a genuinely
+empty one. The dropped item is now named for its mob - "Blaze Spawner" - with a lore line saying
+the same. Both are plain item data that a vanilla client renders unaided, which matters because
+this is a server-side mod. The name is read from the tag the game itself just wrote, so what the
+label claims and what the item carries cannot disagree.
+
+### Forging: Unbreaking, Efficiency and Protection were the wrong shape
+
+**Reported.** "You are automatically enchanting them with level 1 for each."
+
+**That is exactly what they did,** and it was wrong twice over. It handed out an enchantment nobody
+chose, and level one of anything is nearly worthless, so six hundred levels of smithing bought an
+Unbreaking I pickaxe. There was a third fault nobody had hit yet: the anvil clamps every
+enchantment to its natural maximum, so a bonus written into the enchantment would have been thrown
+away the first time the piece was repaired.
+
+**The data had said so from the start.** `smithing.json`'s implementation notes read: "the Forging
+bonus must be stored apart from the enchantment and reapplied after any anvil operation." The note
+was written as a design intention and the code had never done it. As of today it does.
+
+**What happens now.** A crafted piece carries a *mark* rather than an enchantment, listing the
+enchantments that will land one level higher than the game allows, **when they are eventually put
+on**. A forged pickaxe enchanted to Efficiency V comes out at VI. The mark costs nothing until it
+is redeemed and it survives the anvil, because it is not an enchantment.
+
+**Where it is redeemed, and why two places.** There are two ways an enchantment reaches an item and
+they do not share a path. The enchanting table goes through `ItemStack.enchant`, which calls
+`EnchantmentHelper.updateEnchantments`. The anvil does not: it builds the finished list itself and
+hands it to `EnchantmentHelper.setEnchantments`. Hooking one would have silently missed the other,
+and the anvil is the likelier of the two for a book.
+
+**Three guards, none optional.**
+
+- **Paid once.** Which marks have been redeemed is recorded on the item. Without that the bonus
+  would be paid again every time the anvil recomputed its output, and the anvil recomputes on every
+  click, so a pickaxe would climb a level each time its owner opened one.
+- **One past the maximum, never more.** Efficiency V becomes VI and stops. An Efficiency VI from
+  any other source is left exactly as it is and never lowered.
+- **No re-entry.** Writing the raised level is itself an enchantment write, which would call the
+  same code again.
+
+**The lore line is rewritten when the mark is spent,** from "Forged: Efficiency +1" to the same
+with "(applied)" after it, because a piece still promising a bonus it has already paid is telling
+its owner something untrue. Only the exact line the mod wrote is replaced, matched on its text, so
+a name the player gave the item is left alone.
+
+**Forging Mastery is deliberately unchanged** and still enchants on craft. Silk Touch II and
+Fortune V are whole levels past the maximum rather than one step up from whatever a player manages,
+so there is nothing to wait for.
