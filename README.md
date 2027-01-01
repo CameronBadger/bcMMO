@@ -178,6 +178,7 @@ that it compiled:
 | Tailings, and the `/skills tailings` list behind it | built 2026-12-31, not yet seen in game |
 | Blast Mining, lighting TNT at range | built 2026-12-31, not yet seen in game |
 | Shake and Magic Hunter, the last two in fishing | built 2026-12-31, not yet seen in game |
+| Placed blocks recorded for real, and saved with the chunk | rebuilt 2027-01-01, not yet seen in game |
 
 **All twelve skills can now earn experience from play.** Acrobatics, Alchemy, Fishing and Smithing
 could not earn a point until 2026-12-27; each now earns on the figures its own data already carried.
@@ -277,8 +278,12 @@ Section 11 of `docs/SKILL-DESIGN.md` has the arithmetic and the reasoning.
 
 Woodcutting and herbalism now count blocks the player placed, because a tree farm and a
 replanted crop are how this server is meant to be played; mining and excavation still
-refuse them, because a cobblestone generator is not a farm. Common logs were deliberately
-left without a fade, so a tree farm is currently the fastest woodcutting in the game.
+refuse them, because a cobblestone generator is not a farm. That refusal finally works
+properly as of 1 January 2027: a placed block is recorded by the game's own placement code
+rather than guessed at, the record is saved with the chunk instead of forgotten on restart,
+and it unloads with the chunk instead of sitting in memory for the life of the server.
+Common logs were deliberately left without a fade, so a tree farm is currently the fastest
+woodcutting in the game.
 
 Progress between milestones used to be invisible, which in Mining means 250 silent levels
 between Tailings and Stone Fist. A line above the hotbar now shows the skill, its level and

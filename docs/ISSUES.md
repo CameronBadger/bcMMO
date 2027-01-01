@@ -466,3 +466,50 @@ and was read out of the 26.4 jar rather than assumed.
 A roll that produces no enchantment at all falls back to the table, because a plain book is not a
 find. The announcement is kept apart from the table's own, because a book belongs to no tier:
 calling it a relic would be a lie and calling it common would be worse.
+
+---
+
+## 11. Fixed: placed blocks were guessed at, forgotten and leaked (2027-01-01)
+
+Mining and excavation refuse to pay for a block the player put there, because a cobblestone
+generator and a bucket of dirt are not farms. That refusal was the weakest thing in the mod, and
+for three separate reasons.
+
+**Reported:** as a known limit in the code itself from the first build, and as the last open item
+in section 9 of `docs/SKILL-DESIGN.md`. **Fixed:** 1 January 2027. **Not yet seen working in game.**
+
+| Fault | What it did | What it does now |
+|---|---|---|
+| It guessed | marked wherever a player aimed a block item, placed or not | marked from the game's own placement code, after it has already succeeded |
+| It forgot | every mark was lost on restart, so Monday's wall paid full price on Tuesday | marks ride the chunk and are saved with it |
+| It leaked | every mark ever made sat in one set per dimension for the life of the server | a chunk's marks unload with the chunk, and an untouched chunk stores nothing |
+
+The first of those was the one that could be felt. A click with a block item that placed nothing -
+against a chest, into a space already full, with a face that does not take a block - still left a
+mark, and the next person to break that spot got no experience for it and no reason why. That is a
+silent wrong answer, which is worse than a missing feature.
+
+**Where the mark is written.** Fabric still has no "a block was placed" event, which is what sent
+the first version guessing. There is, however, exactly one method the game calls to put a placed
+block into the world, and it returns whether that worked, so there is nothing left to guess about.
+The position is read off the context the game has already corrected, which is the position the
+block now occupies rather than the one the player clicked. One class in the game overrides that
+method - the item behind tall grass and double flowers - and it calls this one for the lower half
+and returns its answer, so it is covered without a second injection. That was read out of the 26.4
+jar rather than assumed.
+
+**Where the marks are stored.** On the chunk, through the same attachment mechanism the levels and
+the Tailings list already use, which means they are written into the chunk's own save data by code
+that is not this mod's. No new file, no new format, nothing to migrate, and a chunk that has never
+been built in carries nothing at all. Section 9 of the design document asked for per-chunk storage
+and a mixin into placement; this is both, and that item is now closed.
+
+**One unchecked step remains, deliberately.** Chunks are made attachment targets by the attachment
+API's own mixins rather than by an interface the compiler can see, so the cast to reach them cannot
+be checked at build time. It is checked at run time on the first block anybody places, which is
+early and loud rather than late and quiet.
+
+**The break path was kept cheap.** It is asked on every block every player breaks, so it reads the
+chunk's marks without creating them - confirmed by disassembling the attachment API, whose plain
+read returns nothing rather than falling back to the initializer. A chunk nobody has built in is
+therefore never written to merely because somebody mined in it.

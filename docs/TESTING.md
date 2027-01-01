@@ -211,6 +211,32 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 ---
 
+### Placed blocks
+
+- [ ] **A placed block pays nothing, and still does after a restart** - `/skills set <you> mining
+      1`, place a cobblestone block, break it, then check `/skills`.
+      **Expect:** no mining experience at all for that block.
+      **Then quit to the title screen and come back in**, place another, break it, and also break
+      one you placed *before* the restart.
+      **Expect:** neither pays. The one placed before the restart is the whole point of this fix -
+      it used to pay full price.
+
+- [ ] **A click that places nothing leaves no mark** - hold a cobblestone block and right-click a
+      chest, then right-click a spot that is already full. Now mine the natural block you were
+      aiming at.
+      **Expect:** full mining experience. A failed click used to leave a mark and silently cost you
+      the next block broken there.
+
+- [ ] **Natural blocks are untouched** - mine plain stone in a cave you have never built in.
+      **Expect:** full experience, exactly as before.
+
+- [ ] **Woodcutting and herbalism still ignore the rule** - place a log and break it, then place a
+      wheat crop and break it.
+      **Expect:** both pay in full, because a tree farm and a replanted crop are how this server is
+      meant to be played.
+
+---
+
 ### Fishing
 
 - [ ] **Shake** - `/skills set <you> fishing 150`, give a zombie a sword (`/item replace entity

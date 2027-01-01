@@ -451,11 +451,12 @@ finished, so both are upper bounds too.
 - Whether the vanilla item tags name swords, axes, bows and the mace in this version. The mod
   currently decides which weapon dealt a hit by matching the item's registered name, because
   recent versions describe a weapon with data components rather than a class per weapon.
-- How to record a placed block properly. There is no "a block was placed" event in Fabric, so
-  the mod marks the spot a player aimed a block item at, and forgets every mark on restart.
-  Until that is replaced with a mixin into placement and per-chunk storage, **natural blocks
-  only** is softer than this document asks for. It now matters for two skills rather than
-  four: see section 11.
+- ~~How to record a placed block properly.~~ **Done on 1 January 2027, and no longer a
+  question.** There is still no "a block was placed" event in Fabric, so the mark is now written
+  from inside the game's own placement code, which already knows whether a block went in; it is
+  stored on the chunk it belongs to, which saves and loads with that chunk. **Natural blocks
+  only** now means what this document always said it meant. It is still only asked of two skills
+  rather than four: see section 11. Not yet seen working in game.
 
 ## 10. Showing progress
 

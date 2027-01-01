@@ -10,6 +10,7 @@
     "AnvilMenuAccessor",
     "AnvilMenuMixin",
     "BlockDropsMixin",
+    "BlockItemMixin",
     "BrewingStandBlockEntityMixin",
     "EntityMixin",
     "ExperienceOrbMixin",

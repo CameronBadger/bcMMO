@@ -62,10 +62,8 @@ import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,6 +94,7 @@ public final class McmmoFabric implements ModInitializer {
         PlayerSkills.register();
         ProgressHud.register();
         Tailings.register();
+        PlacedBlocks.register();
 
         LOGGER.info("Loaded {} skills.", registry.ids().size());
         for (SkillDefinition skill : registry.all()) {
@@ -273,18 +272,14 @@ public final class McmmoFabric implements ModInitializer {
             Tailings.forget(handler.getPlayer().getUUID());
         });
 
-        // Marks where a player aimed a block item, so that breaking your own wall earns nothing.
-        // A block normally goes against the face that was clicked, but when the clicked block is
-        // one a block replaces outright - grass, a fern, snow, water - it goes where that block
-        // already is. Marking the wrong one of those two would quietly let a player farm their
-        // own blocks, so the aimed block decides which spot is marked.
+        // Placed blocks are no longer recorded here. This handler used to mark wherever a
+        // player aimed a block item and hope one went in; a click that placed nothing still left
+        // a mark, and breaking that spot later paid nothing for no visible reason. The mark is now
+        // written from inside the game's own placement code, which already knows whether it
+        // worked: see BlockItemMixin.
         BlockEvents.USE_ITEM_ON.register((stack, state, level, pos, player, hand, hit) -> {
             if (level.isClientSide()) {
                 return null;
-            }
-            if (stack.getItem() instanceof BlockItem) {
-                BlockPos placedAt = state.canBeReplaced() ? pos : pos.relative(hit.getDirection());
-                PlacedBlocks.mark(level, placedAt);
             }
             // Catalysis needs a player, and a brewing stand remembers nobody, so the last person
             // to open one is recorded here and that is whose Alchemy level applies.
@@ -297,7 +292,6 @@ public final class McmmoFabric implements ModInitializer {
         });
 
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            PlacedBlocks.clearAll();
             Brewers.clearAll();
             LethalBlow.clearAll();
             AcrobaticsXp.clearAll();
