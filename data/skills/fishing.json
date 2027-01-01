@@ -98,21 +98,63 @@
       "yardstick": "minutes_saved_per_hour",
       "notes": "The bobber melts a hole in ice where it lands, so a frozen lake can be fished without digging it open first. Copied from mcMMO unchanged. It melts to water rather than to air, so the hole is fishable the moment it appears, and in a cold biome it freezes over again on its own.",
       "unlocked_at": 50
+    },
+    {
+      "id": "shake",
+      "name": "Shake",
+      "origin": "mcmmo",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        {
+          "level": 150,
+          "value": 100,
+          "note": "Every cast that hooks a mob. Landing a bobber on a moving mob is already the hard part, and a roll on top of it would only make the perk feel broken."
+        }
+      ],
+      "_applies_to_comment": "Equipment slots rather than blocks, in the order they are tried; the first one holding anything is the one that comes loose, so a cast takes one piece and no more. Held items only, which is exactly what the perk announces. Adding \"head\", \"chest\", \"legs\" or \"feet\" here would extend it to armour with no code change, and that was left off on purpose: armour off a spawner farm is gear, and gear is not what this server is short of.",
+      "applies_to": [
+        "mainhand",
+        "offhand"
+      ],
+      "yardstick": "collectibles_per_hour",
+      "notes": "Hook a mob and whatever it is holding comes loose. Axes already take a weapon out of a mob's hand, so this is deliberately the other way of doing it rather than a better one: Axes is a chance, in melee, on the main hand alone, while this is certain, at the length of a cast, and reaches the off hand too. The cost is already charged by the game, which takes five points off the rod for hooking a mob against one for a fish, so nothing extra is taken here. Mobs only, never players.",
+      "unlocked_at": 150
+    },
+    {
+      "id": "magic_hunter",
+      "name": "Magic Hunter",
+      "origin": "mcmmo",
+      "shape": "chance",
+      "unit": "percent_chance",
+      "ranks": [
+        {
+          "level": 200,
+          "value": 10,
+          "note": "One find in ten comes up as a book instead."
+        },
+        {
+          "level": 500,
+          "value": 15
+        },
+        {
+          "level": 1000,
+          "value": 20,
+          "note": "A fifth of finds."
+        }
+      ],
+      "enchant_power": 24,
+      "_enchant_power_comment": "What an enchanting table would charge for the same roll. Thirty is the table's best; this sits a notch below it, so a Magic Hunter book is usually good and is never a guaranteed top roll. A book accepts every enchantment in the game, treasure ones included, which is the same rule the game's own fishing table plays by.",
+      "yardstick": "collectibles_per_hour",
+      "notes": "A share of what Treasure Hunter finds comes up as a randomly enchanted book instead of an item from the table. Instead, not as well: the rate of finds is Treasure Hunter's and this only changes what they turn out to be, so a fifth of finds becoming books also means a fifth fewer rolls on the relic tier. That is the trade, and it is meant to be felt.",
+      "overflow": "clamp",
+      "unlocked_at": 200,
+      "hard_stop": {
+        "value": 20,
+        "reason": "Past a fifth the treasure table stops being a treasure table and becomes a book press."
+      }
     }
   ],
   "active_ability": null,
-  "milestones": [
-    {
-      "level": 150,
-      "id": "shake",
-      "name": "Shake",
-      "effect": "Cast at a mob in water to force it to drop its held item, as though it were killed with Looting. Copied from mcMMO."
-    },
-    {
-      "level": 200,
-      "id": "magic_hunter",
-      "name": "Magic Hunter",
-      "effect": "Enchanted books enter the treasure pool. Copied from mcMMO."
-    }
-  ]
+  "milestones": []
 }

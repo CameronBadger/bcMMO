@@ -28,6 +28,7 @@ public final class Injected {
     private static PotionPerks potions;
     private static AnvilWork anvil;
     private static Tailings tailings;
+    private static Shake shake;
 
     private Injected() {
     }
@@ -35,13 +36,15 @@ public final class Injected {
     /** Called once, by the mod, after the skills are read. */
     public static void install(ForgingPerks forgingPerks, Treasure treasurePerks,
                                IceFishing iceFishingPerk, PotionPerks potionPerks,
-                               AnvilWork anvilWork, Tailings tailingsPerk) {
+                               AnvilWork anvilWork, Tailings tailingsPerk,
+                               Shake shakePerk) {
         forging = forgingPerks;
         treasure = treasurePerks;
         iceFishing = iceFishingPerk;
         potions = potionPerks;
         anvil = anvilWork;
         tailings = tailingsPerk;
+        shake = shakePerk;
     }
 
     /** One piece taken out of a crafting grid. */
@@ -62,6 +65,13 @@ public final class Injected {
     public static void caught(ServerPlayer angler, ItemStack catchStack) {
         if (treasure != null && angler != null && catchStack != null) {
             treasure.caught(angler, catchStack);
+        }
+    }
+
+    /** A rod being reeled in with something hooked on the end of it. */
+    public static void hookedEntity(ServerPlayer angler, Entity hooked) {
+        if (shake != null && angler != null && hooked != null) {
+            shake.hooked(angler, hooked);
         }
     }
 

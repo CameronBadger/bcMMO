@@ -359,6 +359,26 @@ public final class Feedback {
         particles(player, ParticleTypes.SMOKE, 16, 0.05);
     }
 
+    /**
+     * Fishing, Shake: something torn loose off a hooked mob.
+     *
+     * <p>A lead snapping, which is the closest the game has to the sound of a thing being pulled
+     * off something else. It plays twice for the same reason the blast cue does: once at the mob,
+     * where the item is now falling, and once quieter at the angler, who may be twenty blocks away
+     * and would otherwise hear nothing at all.
+     */
+    public static void shaken(ServerPlayer angler, Entity mob) {
+        sound(mob, SoundEvents.LEAD_BREAK, 1.0f, 0.9f);
+        particles(mob, ParticleTypes.SWEEP_ATTACK, 1, 0.0);
+        sound(angler, SoundEvents.LEAD_BREAK, 0.5f, 1.2f);
+    }
+
+    /** Fishing, Magic Hunter: a book came up instead of a trinket. */
+    public static void magicFound(ServerPlayer angler) {
+        sound(angler, SoundEvents.ENCHANTMENT_TABLE_USE, 1.0f, 1.0f);
+        particles(angler, ParticleTypes.ENCHANT, 20, 0.2);
+    }
+
     /** An active ability is armed and waiting to be spent: a beacon powering up. */
     public static void abilityArmed(ServerPlayer player) {
         sound(player, SoundEvents.BEACON_ACTIVATE, 0.6f, 1.4f);

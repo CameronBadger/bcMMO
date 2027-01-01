@@ -211,6 +211,36 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
 
 ---
 
+### Fishing
+
+- [ ] **Shake** - `/skills set <you> fishing 150`, give a zombie a sword (`/item replace entity
+      @e[type=zombie,limit=1] weapon.mainhand with minecraft:iron_sword`), then cast a rod at it and
+      reel in while it is hooked.
+      **Expect:** a snapping sound at the zombie and a quieter one at you, a sweep particle, the
+      sword on the ground where the zombie is, and the zombie now empty-handed.
+      **Wrong if:** the zombie takes damage - it should not be touched at all; or more than one
+      piece comes off in a single cast; or its armour comes off too, which is listed as off in the
+      data; or it works on another player.
+      **Then check the off hand:** put something in the zombie's off hand only and cast again, which
+      should take that instead.
+      **And check it is silent when there is nothing to take:** hook a cow, which holds nothing.
+      **Expect:** an ordinary reel with no cue at all, and a `/skills hits on` line saying so.
+
+- [ ] **Magic Hunter** - `/skills set <you> fishing 1000`, `/skills hits on`, then fish until finds
+      start coming up. Treasure Hunter is a quarter of catches at that level and this is a fifth of
+      those, so expect a book roughly every twenty catches.
+      **Expect:** a `Magic Hunter:` line in purple, the enchanting-table sound, enchant particles,
+      and an *enchanted* book in the pack with something real written in it.
+      **Wrong if:** a plain unenchanted book ever arrives; or a book arrives *as well as* a table
+      find in the same catch rather than instead of it; or the usual `Relic:`/`Trophy:` lines stop
+      appearing altogether, which would mean the share is wrong rather than a fifth.
+
+- [ ] **Both survive a restart** - set the levels, confirm both work once, quit to the title screen,
+      and come back in.
+      **Expect:** `/skills` still shows fishing at the same level, and both still fire.
+
+---
+
 ### Sounds and signals
 
 - [x] **A level makes a sound** - `/skills add <you> mining 200000`, which goes through the same

@@ -30,6 +30,7 @@ import dev.badger.mcmmo.perk.Replanting;
 import dev.badger.mcmmo.perk.RowHarvest;
 import dev.badger.mcmmo.perk.Recall;
 import dev.badger.mcmmo.perk.Sever;
+import dev.badger.mcmmo.perk.Shake;
 import dev.badger.mcmmo.perk.SpawnerPickup;
 import dev.badger.mcmmo.perk.Spoils;
 import dev.badger.mcmmo.perk.SplashStrikes;
@@ -145,7 +146,8 @@ public final class McmmoFabric implements ModInitializer {
         // The crafting grid, the furnace, the bobber and the brewing stand are all reached by
         // injection, which cannot be handed anything, so they get the same kind of handover.
         Injected.install(new ForgingPerks(registry), treasure, new IceFishing(registry),
-                new PotionPerks(registry), new AnvilWork(registry), tailings);
+                new PotionPerks(registry), new AnvilWork(registry), tailings,
+                new Shake(registry));
 
         // All six active abilities share one engine for arming, the window and the cooldown.
         // Only what happens during the window differs, which is what each class below holds.

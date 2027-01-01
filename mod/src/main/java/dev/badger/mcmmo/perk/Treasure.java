@@ -5,6 +5,7 @@ import dev.badger.mcmmo.data.SkillDefinition;
 import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.data.TreasureTable;
 import dev.badger.mcmmo.feedback.Feedback;
+import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -95,16 +98,74 @@ public final class Treasure {
             return;
         }
 
-        Optional<ItemStack> find = rollOne(angler);
+        Optional<ItemStack> book = magicHunterBook(angler, fishing);
+        Optional<ItemStack> find = book.isPresent() ? book : rollOne(angler);
         if (find.isEmpty()) {
             return;
         }
-        announce(angler, find.get());
+        if (book.isPresent()) {
+            announceBook(angler, find.get());
+        } else {
+            announce(angler, find.get());
+        }
         if (!angler.getInventory().add(find.get()) && !find.get().isEmpty()
                 && angler.level() instanceof ServerLevel level) {
             // No room in the pack, so it lands at the angler's feet rather than being lost.
             Block.popResource(level, angler.blockPosition(), find.get());
         }
+    }
+
+    /**
+     * Fishing's Magic Hunter: a share of finds come up as an enchanted book instead.
+     *
+     * <p>Instead, not as well. Treasure Hunter decides how often a find happens and this only
+     * decides what it turns out to be, so a fifth of finds becoming books also means a fifth fewer
+     * rolls on the relic tier. That is the trade, and it is meant to be felt rather than hidden.
+     *
+     * <p>The book is rolled exactly the way an enchanting table rolls one, at a cost the data
+     * names, so nothing here decides how good it is. A book accepts every enchantment in the game,
+     * treasure ones included, which is the same rule the game's own fishing table plays by.
+     *
+     * <p>An empty answer means the find should come off the table after all, which also covers the
+     * case where the roll produced no enchantment at all: a plain book is not a find.
+     */
+    private Optional<ItemStack> magicHunterBook(ServerPlayer angler, SkillDefinition fishing) {
+        Perk perk = fishing.perk("magic_hunter").orElse(null);
+        if (perk == null || perk.isLocked(PlayerSkills.level(angler, fishing))) {
+            return Optional.empty();
+        }
+        if (!(angler.level() instanceof ServerLevel level)) {
+            return Optional.empty();
+        }
+        double share = Perks.value(angler, fishing, "magic_hunter");
+        if (Perks.times(share, false, angler.getRandom()) <= 0) {
+            PerkLog.note(angler, "Magic Hunter " + PerkLog.chance(share) + " no");
+            return Optional.empty();
+        }
+
+        double power = perk.extra("enchant_power", 24.0);
+        ItemStack book = EnchantmentHelper.enchantItem(angler.getRandom(),
+                new ItemStack(Items.BOOK), (int) power, level.registryAccess(), Optional.empty());
+        if (!book.isEnchanted()) {
+            PerkLog.note(angler, "Magic Hunter rolled nothing, so the table decides");
+            return Optional.empty();
+        }
+        PerkLog.note(angler, "Magic Hunter " + PerkLog.chance(share) + " book at power "
+                + (int) power);
+        return Optional.of(book);
+    }
+
+    /**
+     * Says that the find was a book, and what is written in it.
+     *
+     * <p>Kept apart from the table's own announcement because a book belongs to no tier: calling it
+     * a relic would be a lie and calling it common would be worse.
+     */
+    private void announceBook(ServerPlayer angler, ItemStack book) {
+        Feedback.magicFound(angler);
+        angler.sendSystemMessage(Component.literal("Magic Hunter: ")
+                .withStyle(ChatFormatting.LIGHT_PURPLE)
+                .append(book.getHoverName().copy().withStyle(ChatFormatting.WHITE)));
     }
 
     /** One roll on the table, turned into a real item this world actually has. */

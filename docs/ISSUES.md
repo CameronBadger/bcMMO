@@ -238,14 +238,10 @@ Twenty are left, in the order they are worth doing.
 
 ## 6. Where the milestone queue stands, 31 December 2026
 
-Twenty-six milestones announced something and did nothing. Two are left, and the table below is
-the whole of what remains in the mod. Tailings and Blast Mining left this list on 31 December 2026,
-which emptied mining's milestones entirely; how both work is written up in section 9.
-
-| Still to build | Skill | What it needs |
-|---|---|---|
-| Shake | Fishing 150 | a cast that hooks a mob and takes its held item |
-| Magic Hunter | Fishing 200 | enchanted books weighted into the shared treasure table, which now exists |
+Twenty-six milestones announced something and did nothing. None is left. Tailings and Blast
+Mining left this list on 31 December 2026, which emptied mining's milestones; Shake and Magic
+Hunter left it the same day, which emptied fishing's and with it the queue. How all four work is
+written up in sections 9 and 10.
 
 | Set aside, with the reason in the data | Why |
 |---|---|
@@ -403,3 +399,70 @@ distinguishes, and which is exactly the accident the perk exists to survive: a c
 closer than planned. It is taken off the hit the same way Roll and Dodge take their share, by
 refusing the blow and booking the remainder a tick later, because the game will let a mod refuse a
 hit but not shrink one.
+
+---
+
+## 10. Shake and Magic Hunter, the last two in fishing (2026-12-31)
+
+Both were built on 31 December 2026, which leaves every skill file in the mod with an empty
+milestone list. Neither has been seen in the game.
+
+### Shake, and the one real objection to it
+
+**Axes already takes a weapon out of a mob's hand**, and the rule for this whole project is that a
+perk repeating something an enchantment, a potion or another skill already does is not worth
+having. That rule applies to how a thing is obtained as well as to the thing itself, so this was
+the closest call in the mod so far.
+
+It was kept because the two are genuinely different ways of doing it rather than a better and a
+worse one:
+
+| | Axes, Disarm | Fishing, Shake |
+|---|---|---|
+| Range | melee | the length of a cast |
+| Certainty | a chance that rises with level | certain once unlocked |
+| Slots | main hand only | main hand, then off hand |
+| The mob | is being hit at the time | is never touched |
+
+A player who wants a piglin's ingot without standing next to the piglin now has a way to get it,
+and a player already swinging an axe has lost nothing.
+
+**Nothing extra is charged for it.** The game already takes five points off a rod for hooking a mob
+against one for a fish, which is four casts' worth of wear every time, so the perk adds no cost of
+its own. A perk that charges twice for one action reads as a bug rather than as a cost.
+
+**Which slots it reaches is a list in the skill file, not a decision in the code.** Held items only
+is what the perk announces and what the file lists. Adding `head`, `chest`, `legs` or `feet` to that
+list would extend it to armour with no code change at all, and that was left off on purpose: armour
+stripped off a spawner farm is gear, and gear is not what this server is short of. A slot name the
+game does not have is skipped quietly rather than crashing on the first cast.
+
+**Players are never a target**, at any level. A rod that could strip another player's off hand at
+twenty blocks is a different perk altogether, and not one anybody asked for.
+
+### Where Shake hooks into the game
+
+There is no event for a rod being reeled in with something on the end of it. The injection stands
+in front of the one call that drags a hooked thing towards the player, rather than at the top of
+the method, because everything deciding whether the reel happens at all - the rod still being in
+hand, the owner still existing, the world being a server world - has already been decided by the
+time the game reaches that call. A guard the game itself has already written cannot drift out of
+step with the game. Nothing is cancelled and nothing is returned differently: the mob is still
+pulled, the advancement still fires, and the rod takes the wear it always did.
+
+### Magic Hunter
+
+A share of what Treasure Hunter finds comes up as a randomly enchanted book instead of an item from
+the table. **Instead, not as well.** Treasure Hunter alone decides how often a find happens and this
+only decides what it turns out to be, so a fifth of finds becoming books also means a fifth fewer
+rolls on the relic tier. That is the trade, and it is meant to be felt rather than hidden.
+
+The book is rolled exactly the way an enchanting table rolls one, at a cost the data names, so
+nothing in the code decides how good it is. The figure is 24 where a table's best is 30, which makes
+a Magic Hunter book usually good and never a guaranteed top roll. A book accepts every enchantment
+in the game, treasure ones included, which is the same rule the game's own fishing table plays by
+and was read out of the 26.4 jar rather than assumed.
+
+A roll that produces no enchantment at all falls back to the table, because a plain book is not a
+find. The announcement is kept apart from the table's own, because a book belongs to no tier:
+calling it a relic would be a lie and calling it common would be worse.

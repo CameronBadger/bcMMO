@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Fishing experience: paid on what the rod actually brought up.
@@ -46,6 +47,29 @@ public abstract class FishingHookMixin {
             }
         }
         return loot;
+    }
+
+    /**
+     * Shake, at the one moment a rod is reeled in with something hooked on the end of it.
+     *
+     * <p>Standing in front of the call that drags the hooked thing towards the player, rather than
+     * at the top of the method, because everything that decides whether the reel happens at all --
+     * the rod still being in hand, the owner still existing, the world being a server world -- has
+     * already been decided by the time the game reaches here. A guard that the game itself has
+     * already written is a guard that cannot drift out of step with it.
+     *
+     * <p>Nothing is cancelled and nothing is returned differently. The mob is still pulled, the
+     * advancement still fires, and the rod still takes the same wear it always did.
+     */
+    @Inject(method = "retrieve",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/projectile/FishingHook;"
+                            + "pullEntity(Lnet/minecraft/world/entity/Entity;)V"))
+    private void mcmmo$shake(ItemStack rod, CallbackInfoReturnable<Integer> callback) {
+        FishingHook hook = (FishingHook) (Object) this;
+        if (hook.getPlayerOwner() instanceof ServerPlayer angler) {
+            Injected.hookedEntity(angler, hook.getHookedIn());
+        }
     }
 
     /**

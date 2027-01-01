@@ -69,7 +69,9 @@ public final class Perks {
             "smithing:reforge",
             "smithing:disenchant",
             "mining:tailings",
-            "mining:blast_mining");
+            "mining:blast_mining",
+            "fishing:shake",
+            "fishing:magic_hunter");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);
