@@ -3,7 +3,9 @@ package dev.badger.mcmmo.perk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The only way the game's own code is allowed to reach a perk.
@@ -25,6 +27,7 @@ public final class Injected {
     private static IceFishing iceFishing;
     private static PotionPerks potions;
     private static AnvilWork anvil;
+    private static Tailings tailings;
 
     private Injected() {
     }
@@ -32,12 +35,13 @@ public final class Injected {
     /** Called once, by the mod, after the skills are read. */
     public static void install(ForgingPerks forgingPerks, Treasure treasurePerks,
                                IceFishing iceFishingPerk, PotionPerks potionPerks,
-                               AnvilWork anvilWork) {
+                               AnvilWork anvilWork, Tailings tailingsPerk) {
         forging = forgingPerks;
         treasure = treasurePerks;
         iceFishing = iceFishingPerk;
         potions = potionPerks;
         anvil = anvilWork;
+        tailings = tailingsPerk;
     }
 
     /** One piece taken out of a crafting grid. */
@@ -100,5 +104,19 @@ public final class Injected {
         if (potions != null && brewer != null && bottle != null) {
             potions.brewed(brewer, bottle);
         }
+    }
+
+    /**
+     * Whether this block, broken by this entity, should yield nothing at all.
+     *
+     * <p>Asked from inside the game's own drop code, on every block every player breaks, which is
+     * why it answers on the first cheap test it can. Anything that is not a player breaking a block
+     * is not this perk's business and leaves immediately.
+     */
+    public static boolean voidsDrops(Entity breaker, BlockState state) {
+        if (tailings == null || state == null) {
+            return false;
+        }
+        return breaker instanceof ServerPlayer player && tailings.voids(player, state);
     }
 }

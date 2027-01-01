@@ -67,7 +67,9 @@ public final class Perks {
             "excavation:archaeology",
             "alchemy:longer_fuse",
             "smithing:reforge",
-            "smithing:disenchant");
+            "smithing:disenchant",
+            "mining:tailings",
+            "mining:blast_mining");
 
     public static boolean isBuilt(String skillId, String perkId) {
         return BUILT.contains(skillId + ":" + perkId);

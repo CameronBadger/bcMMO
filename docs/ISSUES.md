@@ -238,15 +238,14 @@ Twenty are left, in the order they are worth doing.
 
 ## 6. Where the milestone queue stands, 31 December 2026
 
-Twenty-six milestones announced something and did nothing. Four are left, and the table below is
-the whole of what remains in the mod.
+Twenty-six milestones announced something and did nothing. Two are left, and the table below is
+the whole of what remains in the mod. Tailings and Blast Mining left this list on 31 December 2026,
+which emptied mining's milestones entirely; how both work is written up in section 9.
 
 | Still to build | Skill | What it needs |
 |---|---|---|
 | Shake | Fishing 150 | a cast that hooks a mob and takes its held item |
 | Magic Hunter | Fishing 200 | enchanted books weighted into the shared treasure table, which now exists |
-| Tailings | Mining 150 | a per-player list of up to five voided blocks, a command to edit it, and storage that survives a restart |
-| Blast Mining | Mining 600 | a long-reach ray trace from a crouched right-click, and blast damage reduction |
 
 | Set aside, with the reason in the data | Why |
 |---|---|
@@ -330,3 +329,77 @@ fills a slot the anvil gave up on. Anything the anvil can do itself, it still do
 421 the chance of falling is higher than the chance of rising, so an unlock at 0 would have been a
 button that costs experience to make your gear worse. It now unlocks at 400, where the gamble is
 roughly even and improves from there. The reason is recorded in the perk's own notes.
+
+---
+
+## 9. Tailings and Blast Mining, the last two in mining (2026-12-31)
+
+Both of these had sat unbuilt because each needed something the mod had never done: one needed
+state that is neither a level nor a flag and still has to survive a restart, and the other needed
+to reach a block well past the distance the game lets a player touch.
+
+### Tailings: a list of block types that yield nothing
+
+A long-running server with farms has no ore problem. It has a cobblestone problem: every dig
+produces far more rubbish than product, and the rubbish has to be carried somewhere and thrown
+away. Tailings lets a player name the rubbish once.
+
+| Command | What it does |
+|---|---|
+| `/skills tailings` | shows the list and whether it is switched on |
+| `/skills tailings add <block>` | names a type as spoil, and has to be typed twice |
+| `/skills tailings remove <block>` | takes one off |
+| `/skills tailings clear` | empties the list |
+| `/skills tailings on` / `off` | starts or stops the voiding; the list itself is kept either way |
+
+Three decisions are worth recording.
+
+**The list is saved with the player file, not in a file of the mod's own.** It rides Fabric's
+attachment API exactly as the levels do, which means it survives a restart, survives death, and
+needed no new storage and no new mixin to persist. The record is a Java record with a codec, so
+changing the list and saving it are the same act.
+
+**Only adding asks for confirmation.** Turning the list on with something already in it asks too,
+because that is also the moment destruction starts. Removing, clearing and switching off are all
+safe - they can only ever stop something being destroyed - so none of them asks. The request is
+remembered as its own text rather than as a flag, which is what stops a confirmation meant for
+gravel being spent on diamond ore.
+
+**Where it takes effect is the one call that turns a broken block into drops**, and specifically
+the overload the game uses when a *player* breaks a block, which is the only one handed the entity
+doing the breaking. Every other way a block can be destroyed goes through a different overload and
+is untouched, so an explosion, a piston or another mod is never affected by anyone's spoil list.
+
+Cancelling there also stops the block's own experience orb. For the rubble this perk exists for
+there is no orb anyway; for an ore there is, and that is a deliberate consequence rather than an
+oversight - a player who lists diamond ore as spoil has asked for exactly that, twice. The mod's
+own experience is not affected at all, because mining is paid from the block that broke, on a
+separate event, and has never had anything to do with what fell out of it.
+
+### Blast Mining: lighting TNT from out of its reach
+
+mcMMO's version is eight ranks of extra ore out of a blast. All eight are dropped here, for the
+same reason the triple drops came off Super Breaker: this server does not need the ore. What is
+kept is the part that saves a walk - crouch, point a pickaxe at a block of TNT up to a hundred
+blocks off, right-click, and it lights.
+
+The reach is the only thing that made this hard. The game stops a player's own reach at a few
+blocks, so the perk traces the line of sight itself out to the perk's own distance and stops at the
+first solid block, which means a charge round a corner cannot be lit and one at the end of a
+straight tunnel can. Priming is then exactly what flint and steel does, in the order the game does
+it: the primed entity first, then the block out from under it. The game plays the fuse and fires
+its own lit-fuse event, so anything listening for one still hears it; the striker sound plays at the
+player as well, because a charge a hundred blocks off may be too faint to hear and the click has to
+confirm itself either way.
+
+Crouching is what keeps this out of Super Breaker's way. Super Breaker is armed by a standing
+right-click with a pickaxe at nothing; this is a crouched right-click with a pickaxe at a charge,
+and when it fires, nothing else is offered the click.
+
+**The damage reduction is deliberately narrow.** Blast Protection already softens explosions in
+general, and under the no-duplication rule a perk that softened them again would be worth nothing.
+This softens an explosion only when the TNT was lit by that same player, which no enchantment
+distinguishes, and which is exactly the accident the perk exists to survive: a charge that went off
+closer than planned. It is taken off the hit the same way Roll and Dodge take their share, by
+refusing the blow and booking the remainder a tick later, because the game will let a mod refuse a
+hit but not shrink one.

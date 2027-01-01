@@ -181,6 +181,34 @@ hit Zombie for 7.00 with diamond_axe  |  Critical Strikes 37.5% booked 7.00  |  
       **Note:** deepslate **ore** is harder than deepslate and stays slower on purpose. Arming,
       the window and the cooldown live in memory, so a restart forgets them.
 
+- [ ] **Tailings** - `/skills set <you> mining 150`, then `/skills tailings add cobblestone`.
+      **Expect:** a warning that names cobblestone and says it cannot be got back, and nothing
+      added yet. Type the same command again within fifteen seconds and it is added, with a line
+      saying the list is still off. Then `/skills tailings on` and mine some stone.
+      **Expect:** no cobblestone at all - none on the floor and none in your pack - and Mining
+      still rises exactly as it did before. A soft sponge sound now and then, not on every block.
+      **Wrong if:** cobblestone still drops; or one confirmation lets a *different* block onto the
+      list; or Mining stops paying for voided blocks; or the sound fires on every single block.
+      **Also check:** `/skills tailings off`, mine again, and the cobblestone comes back while the
+      list stays as it was. Then **restart the game** and `/skills tailings` - the list and the
+      on-or-off state must both still be there, because this is the mod's first saved state that
+      is not a level.
+      **And check nothing else changed:** break a block with Silk Touch, break an ore for its
+      experience orb, and let a creeper blow up a wall - none of those is on anyone's list, so all
+      three must behave exactly as they always did.
+
+- [ ] **Blast Mining** - `/skills set <you> mining 600`, place a block of TNT at the end of a long
+      straight tunnel, walk back, **crouch**, hold a pickaxe and right-click it.
+      **Expect:** the striker sound in your hand, the fuse lighting where the TNT is, the TNT block
+      gone, and a chat line saying how far away it was if `/skills hits on`.
+      **Wrong if:** it lights while you are standing up, which should arm Super Breaker instead; or
+      it lights through a wall; or it lights past a hundred blocks; or the TNT block stays put
+      beside the primed one.
+      **Then check the reduction:** stand close enough to be caught by your own charge.
+      **Expect:** about half the damage you would otherwise take, and a shield-block thud.
+      **Wrong if:** a *creeper* is also softened - only TNT you lit yourself should be, because
+      Blast Protection already covers the rest.
+
 ---
 
 ### Sounds and signals

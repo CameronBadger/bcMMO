@@ -175,13 +175,16 @@ that it compiled:
 | Forging Mastery, and taking a spawner with Silk Touch II | built 2026-12-31, not yet seen in game |
 | Longer Fuse, which absorbed the five Concoctions milestones | built 2026-12-31, not yet seen in game |
 | Reforge and Disenchant, both at an anvil | built 2026-12-31, not yet seen in game |
+| Tailings, and the `/skills tailings` list behind it | built 2026-12-31, not yet seen in game |
+| Blast Mining, lighting TNT at range | built 2026-12-31, not yet seen in game |
 
 **All twelve skills can now earn experience from play.** Acrobatics, Alchemy, Fishing and Smithing
 could not earn a point until 2026-12-27; each now earns on the figures its own data already carried.
 
-**Every one of the forty-three perks, and all six active abilities, now happen in the game.** The
-day of 2026-12-31 accounts for nineteen of them. The announced-but-empty milestones were worked
-through in three passes, and the four perks that had never been built at all came down to none.
+**Every one of the forty-five perks, and all six active abilities, now happen in the game.** The
+day of 2026-12-31 accounts for twenty-one of them. The announced-but-empty milestones were worked
+through in four passes, and the four perks that had never been built at all came down to none.
+Mining has no empty milestone left at all.
 
 **Reforge and Disenchant both happen at an anvil, and neither needed a new screen.** A server-side
 mod cannot add one, but an anvil already has two input slots, a text box and a price, which turns
@@ -191,9 +194,17 @@ amethyst shard reforges. Both combinations do nothing at all in a vanilla anvil,
 anvil work is disturbed, and the price goes into the anvil's own cost field, which means the
 anvil's own code takes the levels when the result is collected.
 
-**Four milestones are still a name with nothing behind it**, down from twenty-six: Shake and Magic
-Hunter in fishing, Tailings and Blast Mining in mining. One more, Leaf Blower, is recorded in the
-data as deliberately set aside, with the reason written beside it.
+**Two milestones are still a name with nothing behind it**, down from twenty-six: Shake and Magic
+Hunter, both in fishing. One more, Leaf Blower, is recorded in the data as deliberately set aside,
+with the reason written beside it.
+
+**Tailings and Blast Mining were the last two in mining, and both are now perks.** Tailings lets a
+player name up to five block types as spoil, after which mining one yields nothing at all; the list
+is saved with the player file, is off until switched on, and adding a type has to be typed twice,
+because nothing in this mod can fetch a voided block back. Blast Mining lights a block of TNT from
+up to a hundred blocks away on a crouched right-click with a pickaxe, and softens an explosion only
+when it came from TNT that same player lit, because Blast Protection already covers the general
+case and a perk that duplicated it would be worth nothing.
 
 **Two things were dropped rather than built, because the game already does them or cannot.** Safe
 Landing promised that a mace slam cancels the slammer's own fall damage, and the game has done

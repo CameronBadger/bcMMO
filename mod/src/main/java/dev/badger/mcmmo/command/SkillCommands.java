@@ -11,6 +11,7 @@ import dev.badger.mcmmo.data.SkillRegistry;
 import dev.badger.mcmmo.hud.ProgressHud;
 import dev.badger.mcmmo.perk.PerkLog;
 import dev.badger.mcmmo.perk.Perks;
+import dev.badger.mcmmo.perk.Tailings;
 import dev.badger.mcmmo.player.PlayerSkills;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -23,6 +24,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.PermissionProviderCheck;
 
 import java.util.Locale;
@@ -38,6 +41,11 @@ import java.util.Optional;
  *   /skills add &lt;player&gt; &lt;skill&gt; &lt;xp&gt;      operators only
  *   /skills display [on|off]         the progress line above your own hotbar
  *   /skills hits [on|off]            a readout of what every hit paid, for checking perks
+ *   /skills tailings                 your spoil list: block types that yield nothing when mined
+ *   /skills tailings on|off          start or stop voiding them; the list itself is kept
+ *   /skills tailings add &lt;block&gt;     name a type as spoil, which has to be typed twice
+ *   /skills tailings remove &lt;block&gt;  take one off the list
+ *   /skills tailings clear           empty the list
  * </pre>
  */
 public final class SkillCommands {
@@ -82,7 +90,7 @@ public final class SkillCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
-                                SkillRegistry registry) {
+                                SkillRegistry registry, Tailings tailings) {
         dispatcher.register(Commands.literal("skills")
                 .executes(context -> listAll(context, registry))
                 .then(Commands.literal("set")
@@ -115,6 +123,26 @@ public final class SkillCommands {
                                 .executes(context -> setHits(context, true)))
                         .then(Commands.literal("off")
                                 .executes(context -> setHits(context, false))))
+                .then(Commands.literal("tailings")
+                        .executes(context -> tailingsList(context, tailings))
+                        .then(Commands.literal("on")
+                                .executes(context -> tailingsSwitch(context, tailings, true)))
+                        .then(Commands.literal("off")
+                                .executes(context -> tailingsSwitch(context, tailings, false)))
+                        .then(Commands.literal("clear")
+                                .executes(context -> tailingsClear(context, tailings)))
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("block",
+                                                StringArgument.greedyString())
+                                        .suggests(blockNames())
+                                        .executes(context ->
+                                                tailingsAdd(context, tailings))))
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("block",
+                                                StringArgument.greedyString())
+                                        .suggests(blockNames())
+                                        .executes(context ->
+                                                tailingsRemove(context, tailings)))))
                 .then(Commands.argument("skill", StringArgument.word())
                         .suggests(skillNames(registry))
                         .executes(context -> describe(context, registry))));
@@ -304,5 +332,80 @@ public final class SkillCommands {
                 "%s gained %,.0f %s experience and is now level %d",
                 target.getName().getString(), amount, skill.displayName, level)), true);
         return level;
+    }
+
+    /**
+     * Suggests block names as the player types, matching either the bare name or the full one.
+     *
+     * <p>Wrapped as server-only for the same reason the skill names are: 26.x insists on being
+     * able to tell the client how a node's suggestions are produced.
+     *
+     * <p>Capped, because there are over a thousand blocks and a player who has typed nothing does
+     * not want all of them. Anyone who knows the name they want will have typed enough of it.
+     */
+    private static SuggestionProvider<CommandSourceStack> blockNames() {
+        return SuggestionProviders.serverOnly((server, context, builder) -> {
+            String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
+            int offered = 0;
+            for (Identifier id : BuiltInRegistries.BLOCK.keySet()) {
+                if (offered >= 100) {
+                    break;
+                }
+                if (id.getPath().startsWith(typed) || id.toString().startsWith(typed)) {
+                    builder.suggest(id.getPath());
+                    offered++;
+                }
+            }
+            return builder.buildFuture();
+        });
+    }
+
+    private static int tailingsList(CommandContext<CommandSourceStack> context, Tailings tailings)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        for (String line : tailings.describe(player)) {
+            tell(player, line);
+        }
+        return 1;
+    }
+
+    private static int tailingsSwitch(CommandContext<CommandSourceStack> context,
+                                      Tailings tailings, boolean on)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        for (String line : tailings.setOn(player, on)) {
+            tell(player, line);
+        }
+        return on ? 1 : 0;
+    }
+
+    private static int tailingsAdd(CommandContext<CommandSourceStack> context, Tailings tailings)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        String block = StringArgument.getString(context, "block");
+        for (String line : tailings.add(player, block)) {
+            tell(player, line);
+        }
+        return 1;
+    }
+
+    private static int tailingsRemove(CommandContext<CommandSourceStack> context,
+                                      Tailings tailings)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        String block = StringArgument.getString(context, "block");
+        for (String line : tailings.remove(player, block)) {
+            tell(player, line);
+        }
+        return 1;
+    }
+
+    private static int tailingsClear(CommandContext<CommandSourceStack> context, Tailings tailings)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        for (String line : tailings.clear(player)) {
+            tell(player, line);
+        }
+        return 1;
     }
 }

@@ -117,10 +117,24 @@
       "shape": "scalar",
       "unit": "blocks_of_radius",
       "ranks": [
-        { "level": 50, "value": 4, "note": "Four blocks is one swing's worth of rock in every direction." },
-        { "level": 200, "value": 6 },
-        { "level": 500, "value": 8 },
-        { "level": 1000, "value": 10, "note": "Ten blocks, which is about as far as a loaded chunk can be relied on." }
+        {
+          "level": 50,
+          "value": 4,
+          "note": "Four blocks is one swing's worth of rock in every direction."
+        },
+        {
+          "level": 200,
+          "value": 6
+        },
+        {
+          "level": 500,
+          "value": 8
+        },
+        {
+          "level": 1000,
+          "value": 10,
+          "note": "Ten blocks, which is about as far as a loaded chunk can be relied on."
+        }
       ],
       "hard_stop": {
         "value": 16,
@@ -133,6 +147,44 @@
       "yardstick": "minutes_saved_per_hour",
       "notes": "Breaking plain stone says in words what ore lies within reach: which kinds and how much of each, never where. It is not x-ray, it marks nothing and it highlights nothing, so a vein still has to be found by digging; it only says whether digging here is worth the time. No vanilla mechanic tells a player this, which is why it duplicates nothing. It reports at most once every five seconds, so a long dig is not a wall of text.",
       "unlocked_at": 50
+    },
+    {
+      "id": "tailings",
+      "name": "Tailings",
+      "origin": "new",
+      "shape": "scalar",
+      "unit": "block_types",
+      "ranks": [
+        {
+          "level": 150,
+          "value": 5,
+          "note": "Five is mcMMO's own figure and it is enough. Cobblestone, dirt, gravel, netherrack and one of andesite or tuff covers every spoil a dig actually produces."
+        }
+      ],
+      "cooldown_ticks": 100,
+      "confirm_seconds": 15,
+      "unlocked_at": 150,
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Name up to five block types as spoil and mining one yields nothing at all: no item on the floor, nothing in the pack, and no experience orb from the block itself. The skill still pays, so voiding cobblestone levels Mining exactly as keeping it would. It is off until switched on, and adding a type asks for the same command twice, because the list destroys and a destroyed block cannot be fetched back. Nothing in the game does this: a hopper into lava needs building and still has to be walked to, and a bundle only delays the problem. Edited with /skills tailings."
+    },
+    {
+      "id": "blast_mining",
+      "name": "Blast Mining",
+      "origin": "mcmmo_modified",
+      "shape": "scalar",
+      "unit": "blocks_of_reach",
+      "ranks": [
+        {
+          "level": 600,
+          "value": 100,
+          "note": "A hundred blocks is far enough to set a charge, walk out of the tunnel and fire it from daylight."
+        }
+      ],
+      "own_blast_damage_reduction_percent": 50,
+      "tool": "_pickaxe",
+      "unlocked_at": 600,
+      "yardstick": "minutes_saved_per_hour",
+      "notes": "Crouch and right-click with a pickaxe while looking at a block of TNT and it lights, at up to a hundred blocks, through clear line of sight. mcMMO's eight ranks of extra ore are dropped outright: this server does not need the ore, it needs to not walk back down the tunnel. The damage reduction is deliberately narrow, and applies only to TNT this player lit themselves, because Blast Protection already covers explosions in general and a perk that duplicated it would be worth nothing. Nothing vanilla lights TNT at range: a lever needs redstone run to it and a bow needs a clear arc and a fire arrow."
     }
   ],
   "active_ability": {
@@ -157,18 +209,5 @@
     "yardstick": "peak_output_during_window",
     "tool": "_pickaxe"
   },
-  "milestones": [
-    {
-      "level": 150,
-      "id": "tailings",
-      "name": "Tailings",
-      "effect": "Declare up to five block types as spoil. Mining one yields nothing at all: no drop to pick up and no pack entry. Off until you switch it on, and editing the list asks for confirmation, because a voided block cannot be recovered."
-    },
-    {
-      "level": 600,
-      "id": "blast_mining",
-      "name": "Blast Mining",
-      "effect": "Crouch and right-click TNT with a pickaxe to detonate it from up to 100 blocks away. mcMMO's eight ranks of ore yield are dropped; only the remote detonation and the blast damage reduction are kept."
-    }
-  ]
+  "milestones": []
 }

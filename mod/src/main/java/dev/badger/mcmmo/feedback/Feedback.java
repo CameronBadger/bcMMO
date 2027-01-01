@@ -315,6 +315,50 @@ public final class Feedback {
         }
     }
 
+    /**
+     * Mining, Tailings: a block that went nowhere.
+     *
+     * <p>A sponge soaking something up, which is as close as the game has to a sound for a thing
+     * being swallowed. Kept quiet and rationed by the perk itself, because on a long dig most of
+     * what breaks is spoil and a cue on every block would be punishment rather than feedback.
+     */
+    public static void voided(ServerPlayer player) {
+        sound(player, SoundEvents.SPONGE_ABSORB, 0.35f, 1.6f);
+    }
+
+    /** Mining, Tailings: the list switched on or off, which deserves to be unmistakable. */
+    public static void tailingsSwitched(ServerPlayer player, boolean on) {
+        if (on) {
+            sound(player, SoundEvents.COMPOSTER_FILL_SUCCESS, 1.0f, 0.8f);
+            particles(player, ParticleTypes.SMOKE, 12, 0.05);
+        } else {
+            sound(player, SoundEvents.COMPOSTER_EMPTY, 1.0f, 1.2f);
+        }
+    }
+
+    /** Mining, Tailings: the list itself changed. */
+    public static void tailingsEdited(ServerPlayer player) {
+        sound(player, SoundEvents.BUNDLE_INSERT, 1.0f, 1.0f);
+    }
+
+    /**
+     * Mining, Blast Mining: a charge lit from a distance.
+     *
+     * <p>Two sounds reach the player, and that is deliberate. The fuse itself plays where the TNT
+     * is, so a charge a hundred blocks off may be too faint to hear; this is the striker in the
+     * player's own hand, which confirms that the click did something even when the blast does not.
+     */
+    public static void blastLit(ServerPlayer player) {
+        sound(player, SoundEvents.FLINTANDSTEEL_USE, 1.0f, 0.8f);
+        particles(player, ParticleTypes.FLAME, 8, 0.02);
+    }
+
+    /** Mining, Blast Mining: your own charge, taken on the chin. */
+    public static void blastShrugged(ServerPlayer player) {
+        sound(player, SoundEvents.SHIELD_BLOCK.value(), 1.0f, 0.7f);
+        particles(player, ParticleTypes.SMOKE, 16, 0.05);
+    }
+
     /** An active ability is armed and waiting to be spent: a beacon powering up. */
     public static void abilityArmed(ServerPlayer player) {
         sound(player, SoundEvents.BEACON_ACTIVATE, 0.6f, 1.4f);

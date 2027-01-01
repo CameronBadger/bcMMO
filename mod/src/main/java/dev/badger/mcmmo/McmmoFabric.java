@@ -8,6 +8,7 @@ import dev.badger.mcmmo.hud.ProgressHud;
 import dev.badger.mcmmo.perk.AbilityEngine;
 import dev.badger.mcmmo.perk.AnvilWork;
 import dev.badger.mcmmo.perk.ArrowRetrieval;
+import dev.badger.mcmmo.perk.BlastMining;
 import dev.badger.mcmmo.perk.Brewers;
 import dev.badger.mcmmo.perk.DefencePerks;
 import dev.badger.mcmmo.perk.DeferredDamage;
@@ -33,6 +34,7 @@ import dev.badger.mcmmo.perk.SpawnerPickup;
 import dev.badger.mcmmo.perk.Spoils;
 import dev.badger.mcmmo.perk.SplashStrikes;
 import dev.badger.mcmmo.perk.StoneFist;
+import dev.badger.mcmmo.perk.Tailings;
 import dev.badger.mcmmo.perk.TimberHaul;
 import dev.badger.mcmmo.perk.Treasure;
 import dev.badger.mcmmo.perk.TreeFeller;
@@ -92,6 +94,7 @@ public final class McmmoFabric implements ModInitializer {
         registry = SkillRegistry.loadFromResources();
         PlayerSkills.register();
         ProgressHud.register();
+        Tailings.register();
 
         LOGGER.info("Loaded {} skills.", registry.ids().size());
         for (SkillDefinition skill : registry.all()) {
@@ -131,6 +134,8 @@ public final class McmmoFabric implements ModInitializer {
         Replanting replanting = new Replanting(registry);
         RowHarvest rowHarvest = new RowHarvest(registry, blockBreak, replanting);
         TimberHaul timberHaul = new TimberHaul(registry);
+        Tailings tailings = new Tailings(registry);
+        BlastMining blastMining = new BlastMining(registry);
 
         // The one treasure table, read once and shared by the two perks that roll on it.
         TreasureTable treasureTable = TreasureTable.loadFromResources();
@@ -140,7 +145,7 @@ public final class McmmoFabric implements ModInitializer {
         // The crafting grid, the furnace, the bobber and the brewing stand are all reached by
         // injection, which cannot be handed anything, so they get the same kind of handover.
         Injected.install(new ForgingPerks(registry), treasure, new IceFishing(registry),
-                new PotionPerks(registry), new AnvilWork(registry));
+                new PotionPerks(registry), new AnvilWork(registry), tailings);
 
         // All six active abilities share one engine for arming, the window and the cooldown.
         // Only what happens during the window differs, which is what each class below holds.
@@ -215,6 +220,10 @@ public final class McmmoFabric implements ModInitializer {
             return true;
         });
 
+        // Before the acrobatics listener, so a charge of your own is softened by the perk
+        // that is about it rather than rolled against a dodge.
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(blastMining::allowDamage);
+
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(defencePerks::allowDamage);
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -231,7 +240,11 @@ public final class McmmoFabric implements ModInitializer {
         // Feller and Skull Splitter, and whichever the player does first takes it.
         ItemEvents.USE.register((level, player, hand) -> {
             if (!level.isClientSide()) {
-                abilities.onUseItem(player, hand);
+                // Crouched, and aimed at a charge: that click lights TNT and is not an arming
+                // click, so nothing else is offered it.
+                if (!blastMining.onUseItem(player, hand)) {
+                    abilities.onUseItem(player, hand);
+                }
             }
             return null;
         });
@@ -255,6 +268,7 @@ public final class McmmoFabric implements ModInitializer {
             abilities.forget(handler.getPlayer().getUUID());
             groundPound.forget(handler.getPlayer().getUUID());
             PerkLog.forget(handler.getPlayer().getUUID());
+            Tailings.forget(handler.getPlayer().getUUID());
         });
 
         // Marks where a player aimed a block item, so that breaking your own wall earns nothing.
@@ -289,10 +303,11 @@ public final class McmmoFabric implements ModInitializer {
             DefencePerks.clearAll();
             Prospector.clearAll();
             spoils.clearAll();
+            Tailings.clearAll();
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
-                SkillCommands.register(dispatcher, registry));
+                SkillCommands.register(dispatcher, registry, tailings));
     }
 
     /**
