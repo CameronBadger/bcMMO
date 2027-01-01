@@ -11,10 +11,10 @@ Harvesting crops and plants. The one gathering skill that keeps its double drops
 
 | | |
 |---|---|
-| One level costs | 30,880 XP |
-| A typical hour earns | 77,200 XP, about 2.5 levels |
-| One level is worth | about 24 minutes of play |
-| Level 1000 takes | about 400 hours |
+| One level costs | 25,000 XP |
+| A typical hour earns | 77,200 XP, about 3.1 levels |
+| One level is worth | about 19 minutes of play |
+| Level 1000 takes | about 324 hours |
 | Perks | 4, plus one active ability |
 
 > [!tip] Fastest XP

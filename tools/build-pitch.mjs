@@ -2,14 +2,14 @@
 //
 //   node tools/build-pitch.mjs
 //
-// Writes docs/pitch/mcmmo-fabric-pitch.html, which Chrome prints to PDF.
+// Writes docs/pitch/bcmmo-pitch.html, which Chrome prints to PDF.
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
 const SKILLS_DIR = path.join(ROOT, 'data', 'skills');
-const OUT = path.join(ROOT, 'docs', 'pitch', 'mcmmo-fabric-pitch.html');
+const OUT = path.join(ROOT, 'docs', 'pitch', 'bcmmo-pitch.html');
 
 const ORDER = ['mining', 'woodcutting', 'excavation', 'herbalism', 'fishing',
                'swords', 'axes', 'archery', 'maces', 'acrobatics', 'alchemy', 'smithing'];
@@ -154,7 +154,7 @@ const totalHours = SAMPLES.reduce((a, s) => a + s.hours, 0);
 
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>mcMMO-Fabric \u2014 design and pacing</title>
+<title>bcMMO \u2014 design and pacing</title>
 <style>
   @page { size: A4; margin: 18mm 16mm 20mm; }
   :root{ --ink:#191919; --ink2:#5a5a5a; --ink3:#8a8a8a; --rule:#e3e3e3; --rule2:#cfcfcf;
@@ -212,7 +212,7 @@ const html = `<!DOCTYPE html>
 <!-- cover -->
 <div class="page"><div class="cover">
   <div class="rule"></div>
-  <h1>mcMMO-Fabric</h1>
+  <h1>bcMMO</h1>
   <p class="tagline">A skill-levelling mod for a server that ran out of things to want.</p>
   <dl>
     <dt>Game</dt><dd>Minecraft 26.4, Fabric</dd>

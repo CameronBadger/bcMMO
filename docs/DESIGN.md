@@ -1,11 +1,11 @@
 ---
-title: mcMMO-Fabric Design Decisions
+title: bcMMO Design Decisions
 date: 2026-12-21
 author: Cameron Badger
 tags: [minecraft, fabric, mcmmo, balance, documentation]
 ---
 
-# mcMMO-Fabric — Design Decisions
+# bcMMO — Design Decisions
 
 > **Partly superseded.** Sections 2 and 3 below describe the root curve and the fast
 > levelling pace, both of which were replaced during design. The curve is now linear to

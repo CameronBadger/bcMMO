@@ -1,5 +1,5 @@
 ---
-title: mcMMO-Fabric Skill Design
+title: bcMMO Skill Design
 date: 2026-12-23
 author: Cameron Badger
 tags: [minecraft, fabric, mcmmo, skills, perks, balance]
@@ -94,7 +94,6 @@ and this mod is server-side only.
 ### Woodcutting
 - **Timber Haul** — felled logs land in your pack, no dropped items to chase
 - **Forester** — a felled tree replants itself from its own saplings
-- **Leaf Blower** (mcMMO) — instant leaf breaking, unchanged
 - **Tree Feller** (active, mcMMO) — block budget scales with level instead of a flat setting
 - **Rhythm** — breaking a log grants a short Haste buff, four ranks: Haste I to IV
 
@@ -197,8 +196,6 @@ improve. Its identity: gear you make yourself beats gear you trade for.
 - **Template Saver** — asymptotic chance to keep a smithing template on use
 - **Mending Efficiency** — each experience orb Mending consumes restores more durability
 - **Reforge** — reroll one enchantment's level at a price (details below)
-- **Disenchant** — pull one chosen enchantment onto a book, leaving the rest of the item
-- **Understanding the Art** (mcMMO Smelting) — more vanilla experience from smelting
 
 Repair Mastery, Super Repair, Arcane Forging, Scrap Collector, Fuel Efficiency and Second
 Smelt all dropped. Arcane Forging is worse than useless: even at rank 8, level 1000, it
@@ -257,8 +254,10 @@ It never exceeds an enchantment's natural maximum, and never destroys the enchan
 worst outcome is a lost level and the experience spent. The point is the sink: it consumes
 the one currency that is still scarce, and guarantees nothing.
 
-**Disenchant** is its mirror, also costing experience levels. The grindstone cannot do this,
-because it strips everything and returns nothing.
+**Disenchant** was its mirror and was built, then taken out again on 1 January 2027 at the
+server owner's request, along with Understanding the Art. The machinery for both is still in the
+code and does nothing, because both read their figures from this file and a perk the file does not
+name never fires. Putting either back is a data change, not a code change.
 
 ### Experience for Smithing
 

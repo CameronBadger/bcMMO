@@ -19,7 +19,7 @@ def skillSourceDir = providers.gradleProperty('skillDataDir')
 tasks.named('processResources') {
     from(skillSourceDir) {
         include '*.json'
-        into 'mcmmo_fabric/skills'
+        into 'bcmmo/skills'
     }
 
     def modVersion = project.version

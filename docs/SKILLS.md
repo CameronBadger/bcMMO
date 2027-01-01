@@ -21,7 +21,7 @@ every perk that fires, which is the quickest way to see whether something is wor
 | **Mining** | breaking stone and ore with a pickaxe | 90,000 | level 1 |
 | **Excavation** | digging with a shovel | 67,500 | level 1 |
 | **Woodcutting** | felling logs with an axe | 40,000 | level 50 |
-| **Herbalism** | harvesting crops and plants | 30,880 | level 1 |
+| **Herbalism** | harvesting crops and plants | 25,000 | level 1 |
 | **Fishing** | reeling in a catch | 32,000 | level 1 |
 | **Smithing** | crafting, smelting and anvil work | 2,800 | level 1 |
 | **Alchemy** | brewing | 4,800 | level 1 |
@@ -159,9 +159,8 @@ you are doing. Where that rate comes from: measured, then doubled.
 | Level | Unlock | At that level, then at 1000 |
 |---|---|---|
 | **50** | Tree Feller *(active ability)* | 3 to 22 sec, 300 sec cooldown |
-| **100** | Forester | 100 % chance |
 | **100** | Rhythm | 1 to 4 levels |
-| **150** | Leaf Blower | *announced, not built* |
+| **200** | Forester | 100 % chance |
 | **300** | Timber Haul | on, from here up |
 
 **Tree Feller** (level 50) - Fells a connected tree in one swing. The axe takes durability damage in proportion to the blocks felled.
@@ -170,11 +169,9 @@ you are doing. Where that rate comes from: measured, then doubled.
 
 **Rhythm** (level 100) - Breaking a log grants a short Haste buff, refreshed on each log. A log is hardness 2.0, so instant breaking needs a mining speed of 60. An Efficiency V diamond axe reaches 34 and netherite 35; Haste III takes those to 54 and 56, and only Haste IV reaches 61 and 63. Haste IV cannot be obtained in vanilla.
 
-**Forester** (level 100) - Flat once unlocked, which is why it carries one rank and no ceiling: the rank is the ceiling. A tree taken by Tree Feller plants itself again where it stood, from a sapling in your own pack. It costs the sapling, so nothing is made out of nothing; what it saves is the walk back and the aim. Nothing is planted if the ground will not hold it or if you are out of saplings.
+**Forester** (level 200) - Flat once unlocked, which is why it carries one rank and no ceiling: the rank is the ceiling. A tree taken by Tree Feller plants itself again where it stood, from a sapling in your own pack. It costs the sapling, so nothing is made out of nothing; what it saves is the walk back and the aim. Nothing is planted if the ground will not hold it or if you are out of saplings.
 
 **Timber Haul** (level 300) - What a felled tree dropped goes into your pack instead of lying around the stump. Nothing extra is produced and nothing is lost: anything that will not fit stays on the ground, because a full inventory is not a reason to delete a log. It also takes dozens of item entities off the server a few ticks after a big tree comes down, which on a server with tree farms is not a small thing.
-
-**Leaf Blower** (level 150) - **announced and not built.** Leaves and other non-wood tree parts break instantly while holding an axe. No experience is granted for them. Copied unchanged from mcMMO.
 
 ---
 
@@ -182,7 +179,7 @@ you are doing. Where that rate comes from: measured, then doubled.
 
 > Harvesting crops and plants. The one gathering skill that keeps its double drops, because several plants genuinely cannot be farmed.
 
-**Raising it.** 30,880 experience a level, which is about 2.5 levels an hour when this is what
+**Raising it.** 25,000 experience a level, which is about 3.1 levels an hour when this is what
 you are doing. Where that rate comes from: measured, then doubled.
 
 | XP a block | What |
@@ -293,12 +290,10 @@ you are doing. Where that rate comes from: assumed.
 | Level | Unlock | At that level, then at 1000 |
 |---|---|---|
 | **1** | Mending Efficiency | 0.1 to 100 % |
-| **1** | Template Saver | 0.33 to 76.92 % chance |
-| **100** | Forging: Unbreaking | on, from here up |
-| **200** | Disenchant | 5 to 2 levels per rank of the enchantment |
-| **400** | Forging: Efficiency | on, from here up |
-| **400** | Reforge | 24 to 60 % chance |
-| **600** | Understanding the Art | 1.8 to 3 extra XP an item |
+| **150** | Template Saver | 33.33 to 76.92 % chance |
+| **300** | Forging: Unbreaking | on, from here up |
+| **450** | Reforge | 27 to 60 % chance |
+| **600** | Forging: Efficiency | on, from here up |
 | **800** | Forging: Protection | on, from here up |
 | **1000** | Forging Mastery | 50 % chance |
 
@@ -306,23 +301,17 @@ you are doing. Where that rate comes from: assumed.
 
 > Never passes 300 %, whatever your level. Four times the durability per orb makes experience effectively free for repair, which removes the only economy this server has left.
 
-**Template Saver** (level 1) - Chance to keep a smithing template when it is consumed. The asymptotic curve is correct here and nowhere else in this mod: a probability genuinely cannot pass 100%, so approaching it forever is the right shape. Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%.
+**Template Saver** (level 150) - Chance to keep a smithing template when it is consumed. The asymptotic curve is correct here and nowhere else in this mod: a probability genuinely cannot pass 100%, so approaching it forever is the right shape. Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%.
 
 > Never passes 100 % chance, whatever your level. A chance cannot exceed certainty.
 
-**Forging: Unbreaking** (level 100) - One extra level of the enchantment on anything you craft that can wear out, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. Unbreaking I on a fresh tool is small, and an anvil can still take it the rest of the way. What it buys is a reason to craft at all. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
+**Forging: Unbreaking** (level 300) - One extra level of the enchantment on anything you craft that can wear out, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. Unbreaking I on a fresh tool is small, and an anvil can still take it the rest of the way. What it buys is a reason to craft at all. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
 
-**Disenchant** (level 200) - At an anvil: the enchanted piece in the left slot, a plain book in the right, and the enchantment's own name typed into the rename box. Take the result and that one enchantment comes off the piece and arrives in your pack as an enchanted book, at the level it was. Everything else on the piece stays exactly where it was, which is the whole difference between this and a grindstone: the grindstone strips the lot and hands back nothing but experience. The figure here is the price in experience levels for each level of the enchantment being pulled, and it falls as the skill grows, which is what the level buys. It descends through its ranks rather than climbing, so it carries no hard stop: a ceiling takes the lower of the two and would pin the price to the ceiling instead.
-
-**Reforge** (level 400) - At an anvil: the enchanted piece in the left slot, an amethyst shard in the right, and the enchantment's own name typed into the rename box. The anvil then quotes a price in experience levels, three times the level being attempted, so Efficiency IV to V costs fifteen. Take the result and that one enchantment rises by one, holds, or falls by one. Nothing else on the piece is touched, it never passes the enchantment's natural maximum, and it never destroys it outright. The number here is the chance it rises; the chance it falls runs from 40 per cent down to 5 across the same range, and the two figures are fall_chance_at_zero and fall_chance_at_1000 rather than a curve, because a curve in this file only ever climbs. It unlocks at 400 rather than at 0, which is a change made on 31 December 2026 when it was finally built: below level 421 the chance of falling is higher than the chance of rising, so an earlier unlock would have been a button that costs experience to make your gear worse. 400 is where the gamble becomes roughly even, and it improves from there. The outcome is rolled when the result is taken, not when it is previewed, so retyping the name is not a way to re-roll it.
+**Reforge** (level 450) - At an anvil: the enchanted piece in the left slot, an amethyst shard in the right, and the enchantment's own name typed into the rename box. The anvil then quotes a price in experience levels, three times the level being attempted, so Efficiency IV to V costs fifteen. Take the result and that one enchantment rises by one, holds, or falls by one. Nothing else on the piece is touched, it never passes the enchantment's natural maximum, and it never destroys it outright. The number here is the chance it rises; the chance it falls runs from 40 per cent down to 5 across the same range, and the two figures are fall_chance_at_zero and fall_chance_at_1000 rather than a curve, because a curve in this file only ever climbs. It unlocks at 400 rather than at 0, which is a change made on 31 December 2026 when it was finally built: below level 421 the chance of falling is higher than the chance of rising, so an earlier unlock would have been a button that costs experience to make your gear worse. 400 is where the gamble becomes roughly even, and it improves from there. The outcome is rolled when the result is taken, not when it is previewed, so retyping the name is not a way to re-roll it.
 
 > Never passes 85 % chance, whatever your level. Reforge must stay a gamble. Near-certain success turns it into a button that maxes every enchantment given enough time.
 
-**Forging: Efficiency** (level 400) - One extra level of the enchantment on a crafted pickaxe, axe, shovel or hoe, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. This is the one with teeth. Breaking stone in a single tick needs a mining speed of 45. A diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there; at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
-
-**Understanding the Art** (level 600) - Extra vanilla experience for every item taken out of a furnace, on top of what the furnace already owed. mcMMO's Smelting sub-skill in one line, kept because experience really is scarce on this server and smelting is the one chore nobody minds doing.
-
-> Never passes 6 extra XP an item, whatever your level. A furnace array is a patient thing. Past six points an item it out-earns a mob farm, and experience is meant to be scarce here.
+**Forging: Efficiency** (level 600) - One extra level of the enchantment on a crafted pickaxe, axe, shovel or hoe, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. This is the one with teeth. Breaking stone in a single tick needs a mining speed of 45. A diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there; at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
 
 **Forging: Protection** (level 800) - One extra level of the enchantment on crafted armour, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. The last of the three and the most expensive, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.
 

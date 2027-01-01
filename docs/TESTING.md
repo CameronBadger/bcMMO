@@ -385,7 +385,7 @@ into the game's own methods rather than a published event. There are eleven in a
 has moved the game will refuse to load rather than quietly doing nothing.
 
 > If the game will not start after this update, the log names the mixin that failed. Removing
-> `mcmmo-fabric-0.1.0.jar` from the mods folder restores the previous state; no world data is
+> `bcmmo-0.1.0.jar` from the mods folder restores the previous state; no world data is
 > touched by any of this.
 
 | Mixin | Perk | Riskiest part |

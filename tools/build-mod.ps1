@@ -16,7 +16,7 @@
 [CmdletBinding()]
 param(
     [string[]] $Task = @('build'),
-    [string]   $StageDir = (Join-Path $env:USERPROFILE 'mcmmo-fabric-build')
+    [string]   $StageDir = (Join-Path $env:USERPROFILE 'bcmmo-build')
 )
 
 $ErrorActionPreference = 'Stop'

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "mcmmo_fabric",
+  "id": "bcmmo",
   "version": "${version}",
-  "name": "mcMMO Fabric",
-  "description": "Server-side skills and perks, rebuilt for Fabric from a single set of JSON definitions shared with the balance workbench.",
+  "name": "bcMMO",
+  "description": "Bolo's mcMMO: server-side skills and perks for Fabric, read from a single set of JSON definitions shared with the balance workbench.",
   "authors": [
     "Cameron Badger"
   ],
@@ -11,7 +11,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.badger.mcmmo.McmmoFabric"
+      "dev.badger.bcmmo.BcmmoFabric"
     ]
   },
   "depends": {
@@ -21,6 +21,6 @@
     "fabric-api": "*"
   },
   "mixins": [
-    "mcmmo.mixins.json"
+    "bcmmo.mixins.json"
   ]
 }

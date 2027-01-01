@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "dev.badger.bcmmo.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "AnvilMenuAccessor",
+    "AnvilMenuMixin",
+    "BlockDropsMixin",
+    "BlockItemMixin",
+    "BrewingStandBlockEntityMixin",
+    "EntityMixin",
+    "ExperienceOrbMixin",
+    "FarmlandBlockMixin",
+    "FishingHookMixin",
+    "FurnaceResultSlotMixin",
+    "ItemCombinerMenuAccessor",
+    "ResultSlotMixin",
+    "SmithingMenuMixin",
+    "TargetingConditionsMixin",
+    "ThrownSplashPotionMixin"
+  ],
+  "client": [],
+  "server": []
+}

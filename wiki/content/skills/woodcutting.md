@@ -60,11 +60,11 @@ Breaking a log grants a short Haste buff, refreshed on each log. 0, so instant b
 
 A tree taken by Tree Feller plants itself again where it stood, from a sapling in your own pack. It costs the sapling, so nothing is made out of nothing; what it saves is the walk back and the aim. Nothing is planted if the ground will not hold it or if you are out of saplings.
 
-**Unlocks at level 100.**
+**Unlocks at level 200.**
 
 | Level | Strength |
 |---:|---|
-| 100 | 100% chance — Always, once it is unlocked. A sapling either goes back in or it does not. |
+| 200 | 100% chance — Always, once it is unlocked. A sapling either goes back in or it does not. |
 
 ### Timber Haul
 

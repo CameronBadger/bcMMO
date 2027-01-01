@@ -215,7 +215,6 @@ Twenty are left, in the order they are worth doing.
 | Timber Haul | Woodcutting 300 | collect what a felled tree dropped into the pack |
 | Green Thumb I-IV | Herbalism 100-1000 | replant a harvested crop, consuming a seed, more reliably with level; four ranks collapse into one perk with four steps |
 | Row Harvest | Herbalism 400 | a block sweep across the connected run of mature crops, which `BlockSweep` already does for ore and logs |
-| Understanding the Art | Smithing 600 | extra vanilla experience when a furnace result is taken; the injection point already exists |
 | Ice Fishing | Fishing 50 | melt a three-by-three hole where the bobber lands |
 
 **Medium: a new interaction or some state to keep**
@@ -232,8 +231,6 @@ Twenty are left, in the order they are worth doing.
 
 | Milestone | Skill | What it needs |
 |---|---|---|
-| Disenchant | Smithing 200 | choose one enchantment on an item, pay in experience levels, receive it on a book. The same family of work as the unbuilt Reforge perk, and the two should be built together |
-| Leaf Blower | Woodcutting 150 | instant leaf breaking. **This one may not be possible.** Breaking speed is decided by the client, and a server-side mod can only change it by granting Haste, which would make everything else instant too. The alternative is to remove the leaf block server-side on the first tick of breaking, which works but leaves the client animating a block that is already gone |
 ---
 
 ## 6. Where the milestone queue stands, 31 December 2026
@@ -243,12 +240,13 @@ Mining left this list on 31 December 2026, which emptied mining's milestones; Sh
 Hunter left it the same day, which emptied fishing's and with it the queue. How all four work is
 written up in sections 9 and 10.
 
-| Set aside, with the reason in the data | Why |
-|---|---|
-| Leaf Blower (Woodcutting 150) | instant breaking is the client's decision, and the only server-side route is a Haste level that would make deepslate instant too |
+Leaf Blower was the last name on this list, set aside rather than built because instant breaking
+is the client's decision and the only server-side route is a Haste level that would make deepslate
+instant too. **It was deleted outright on 1 January 2027** at the server owner's request, so it is
+no longer announced anywhere and no longer anybody's open question.
 
-Disenchant was on this list and is not any more: it became a perk and was built with Reforge on 31
-December 2026, which is what that entry always said should happen.
+Disenchant was on this list, became a perk and was built with Reforge on 31 December 2026, and was
+then taken out again on 1 January 2027, along with Understanding the Art. See section 12.
 
 | Dropped outright | Why |
 |---|---|
@@ -285,6 +283,10 @@ rather than typed from memory.
 ---
 
 ## 8. How Reforge and Disenchant work at an anvil (2026-12-31)
+
+> **Disenchant was taken out of the data on 1 January 2027 and no longer happens.** What is
+> written below about it is still accurate about the code, which is intact and idle. See
+> section 12.
 
 **The problem.** Both perks were specified as "choose one enchantment from a list". A mod that runs
 only on the server cannot put a list on the screen, so for five days this was the reason neither
@@ -516,3 +518,52 @@ early and loud rather than late and quiet.
 chunk's marks without creating them - confirmed by disassembling the attachment API, whose plain
 read returns nothing rather than falling back to the initializer. A chunk nobody has built in is
 therefore never written to merely because somebody mined in it.
+
+---
+
+## 12. Renamed to bcMMO, and four skills rebalanced (2027-01-01)
+
+All at the server owner's request, on one day. **None of it has been seen in game.**
+
+### What changed in the data
+
+| Skill | Change |
+|---|---|
+| Woodcutting | Leaf Blower deleted outright; Forester moved from 100 to 200, off Rhythm's level |
+| Herbalism | a level costs 25,000 rather than 30,880 |
+| Smithing | Disenchant and Understanding the Art removed; the seven that remain respread |
+
+Smithing's ladder is now 1, 150, 300, 450, 600, 800, 1000. Template Saver gained an unlock at 150,
+which it never had: before this it was worth a useless two per cent from level one. Reforge moved
+from 400 to 450, which also suits it, because below about level 421 a reforge is more likely to
+fall than to rise.
+
+**Removing a perk took no code change**, and that is the point of the skill files. Both removed
+perks read their figures from the data and both were written to do nothing when the data does not
+name them, so the machinery is intact and idle. Putting either back is a data change.
+
+**Herbalism now levels about a quarter faster than the other eleven**: roughly 3.1 levels an hour
+against 2.5, and level 1000 at about 324 hours rather than 400. This is a deliberate exception to
+the one-pace rule rather than a drift, and it is written in the file beside the figure.
+
+The pacing checker now raises one warning, which is not a fault: Green Thumb reaches its ceiling
+after 324 hours rather than 400. That ceiling is one hundred per cent, reached at level 1000 by
+design; the faster levelling simply brings level 1000 forward.
+
+### What the rename did and did not touch
+
+The mod, the jar, the package, the entrypoint class, the mixin config and every document are now
+bcMMO. Bare *mcMMO* was left alone everywhere, because throughout this repository it means the
+original Bukkit plugin this one is modelled on, not this project.
+
+**One thing was deliberately not renamed: the namespace every saved value is filed under.** It
+still reads `mcmmo_fabric`, and it has to. That string is written into player files and chunk data
+for four things - levels, the Tailings spoil list, the placed-block marks and the progress display.
+Renaming it would not rename anybody's saved levels; it would hide them, and every player would log
+in at zero. A cosmetic rename is not worth a wipe. It is commented at each of the four places it is
+written, and the constant that holds it is now called `DATA_NAMESPACE` rather than being confused
+with the mod id, which did change.
+
+**The old jar had to be removed from the mods folders by hand.** It carries a different mod id, so
+leaving both in place would load this mod twice and register the same saved data twice. The build
+script does not install anything, so this is a manual step either way.

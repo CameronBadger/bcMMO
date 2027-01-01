@@ -4,7 +4,8 @@
   "display_name": "Herbalism",
   "description": "Harvesting crops and plants. The one gathering skill that keeps its double drops, because several plants genuinely cannot be farmed.",
   "xp": {
-    "base": 30880,
+    "base": 25000,
+    "_base_comment": "Lowered from 30,880 on 1 January 2027 at the server owner's request. The earning rate is unchanged, so herbalism now levels about a quarter faster than the other eleven: roughly 3.1 levels an hour against 2.5, and level 1000 at about 320 hours rather than 400. This is a deliberate exception to the one-pace rule, not a drift.",
     "growth": 0,
     "estimated_xp_per_hour": 77200,
     "intended_hours_to_knee": 400,

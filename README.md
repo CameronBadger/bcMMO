@@ -1,11 +1,11 @@
 ---
-title: mcMMO-Fabric
+title: bcMMO
 date: 2026-12-21
 author: Cameron Badger
 tags: [minecraft, fabric, mcmmo, skills, server-side]
 ---
 
-# mcMMO-Fabric
+# bcMMO
 
 A server-side skill-levelling mod for Fabric, in the spirit of mcMMO. Private server use.
 
@@ -33,7 +33,7 @@ A server-side skill-levelling mod for Fabric, in the spirit of mcMMO. Private se
 | `tools/build-pitch.mjs` | Rebuilds that document from the data files, so no figure in it can drift |
 | `tools/build-mod.ps1` | Builds the mod: stages it off the share, compiles, copies the jar back |
 | `mod/` | The Fabric mod itself: a Gradle project that reads the same skill files |
-| `mod/src/main/java/dev/badger/mcmmo/data/` | The skill model and the curve maths, with no Minecraft code in it |
+| `mod/src/main/java/dev/badger/bcmmo/data/` | The skill model and the curve maths, with no Minecraft code in it |
 | `mod/src/test/java/.../CurveCheck.java` | Runs that maths on any JDK and prints it for comparison |
 
 ## Running the balance workbench
@@ -77,10 +77,10 @@ and rewrites `data/measured/observed.json`, which the workbench draws as its
 node tools/build-pitch.mjs
 ```
 
-Then print `docs/pitch/mcmmo-fabric-pitch.html` to PDF with a headless browser:
+Then print `docs/pitch/bcmmo-pitch.html` to PDF with a headless browser:
 
 ```
-chrome --headless --no-pdf-header-footer --print-to-pdf=docs/pitch/mcmmo-fabric-pitch.pdf http://localhost:8099/docs/pitch/mcmmo-fabric-pitch.html
+chrome --headless --no-pdf-header-footer --print-to-pdf=docs/pitch/bcmmo-pitch.pdf http://localhost:8099/docs/pitch/bcmmo-pitch.html
 ```
 
 ## Building the mod
@@ -137,7 +137,7 @@ item's registered name rather than by testing for a `SwordItem`.
 
 ### Checking the maths without Minecraft
 
-Nothing in `dev.badger.mcmmo.data` touches a Minecraft class, so the curve and level maths
+Nothing in `dev.badger.bcmmo.data` touches a Minecraft class, so the curve and level maths
 can be compiled and run on any recent JDK with only Gson on the classpath. `CurveCheck`
 prints the same figures the pacing sweep prints, so the two can be compared line by line.
 Every perk value it produces has been checked against `tools/check-pacing.mjs` and agrees
@@ -171,36 +171,40 @@ that it compiled:
 | The game starting with the mixins in | confirmed 2026-12-27, after one crash and its fix |
 | Sounds and particles for every perk, ability, level and unlock | mostly confirmed heard; three were raised on 2026-12-31, see `docs/ISSUES.md` |
 | Greater Impact, Stone Fist, Prospector, Spoils, the three Forging perks | built 2026-12-31, not yet seen in game |
-| Green Thumb, Row Harvest, Forester, Timber Haul, Ice Fishing, Understanding the Art | built 2026-12-31, not yet seen in game |
+| Green Thumb, Row Harvest, Forester, Timber Haul, Ice Fishing | built 2026-12-31, not yet seen in game |
 | Archaeology and Treasure Hunter, on one shared treasure table | built 2026-12-31, not yet seen in game |
 | Forging Mastery, and taking a spawner with Silk Touch II | built 2026-12-31, not yet seen in game |
 | Longer Fuse, which absorbed the five Concoctions milestones | built 2026-12-31, not yet seen in game |
-| Reforge and Disenchant, both at an anvil | built 2026-12-31, not yet seen in game |
+| Reforge, at an anvil | built 2026-12-31, not yet seen in game |
 | Tailings, and the `/skills tailings` list behind it | built 2026-12-31, not yet seen in game |
 | Blast Mining, lighting TNT at range | built 2026-12-31, not yet seen in game |
 | Shake and Magic Hunter, the last two in fishing | built 2026-12-31, not yet seen in game |
 | Placed blocks recorded for real, and saved with the chunk | rebuilt 2027-01-01, not yet seen in game |
+| Renamed to bcMMO, and four skills rebalanced | 2027-01-01, not yet seen in game |
 
 **All twelve skills can now earn experience from play.** Acrobatics, Alchemy, Fishing and Smithing
 could not earn a point until 2026-12-27; each now earns on the figures its own data already carried.
 
-**Every one of the forty-seven perks, and all six active abilities, now happen in the game.** The
-day of 2026-12-31 accounts for twenty-three of them. The announced-but-empty milestones were worked
-through in five passes, and the four perks that had never been built at all came down to none.
-Only one announced name anywhere in the mod has nothing behind it, and it is the one that was set
-aside on purpose.
+**Every one of the forty-five perks, and all six active abilities, now happen in the game, and
+nothing in the mod announces anything it does not do.** The day of 2026-12-31 accounts for
+twenty-three of them; the announced-but-empty milestones were worked through in five passes, and
+the four perks that had never been built came down to none. Two perks were then taken back out on
+1 January 2027 - Disenchant and Understanding the Art - and Leaf Blower, the last set-aside name,
+was deleted rather than left announced.
 
-**Reforge and Disenchant both happen at an anvil, and neither needed a new screen.** A server-side
+**Reforge happens at an anvil, and needed no new screen.** Disenchant worked the same way and was
+taken out again on 1 January 2027; its code is intact and idle, because a perk the data does not
+name never fires. A server-side
 mod cannot add one, but an anvil already has two input slots, a text box and a price, which turns
 out to be enough: the piece goes in the left slot, a reagent in the right, and the enchantment's
-own name is typed into the box that would otherwise rename it. A plain book disenchants and an
-amethyst shard reforges. Both combinations do nothing at all in a vanilla anvil, so no ordinary
-anvil work is disturbed, and the price goes into the anvil's own cost field, which means the
+own name is typed into the box that would otherwise rename it. An amethyst shard reforges; a plain book used to
+disenchant and now does nothing. That combination does nothing at all in a vanilla anvil either, so
+no ordinary anvil work is disturbed, and the price goes into the anvil's own cost field, which means the
 anvil's own code takes the levels when the result is collected.
 
-**No milestone is a name with nothing behind it any more**, down from twenty-six. The single
-exception is Leaf Blower, which is recorded in the data as deliberately set aside, with the reason
-written beside it.
+**No milestone is a name with nothing behind it any more**, down from twenty-six and with no
+exceptions. Leaf Blower was the last one standing, set aside rather than built, and on 1 January
+2027 it was deleted outright rather than left on the page.
 
 **Tailings and Blast Mining were the last two in mining, and both are now perks.** Tailings lets a
 player name up to five block types as spoil, after which mining one yields nothing at all; the list
@@ -222,8 +226,9 @@ well, so a fifth of finds becoming books also means a fifth fewer rolls on the r
 **Two things were dropped rather than built, because the game already does them or cannot.** Safe
 Landing promised that a mace slam cancels the slammer's own fall damage, and the game has done
 exactly that since the mace shipped - read out of the 26.4 jar rather than assumed. Leaf Blower
-needs instant block-breaking, which is decided by the client; a server can only reach it by
-granting a Haste level that would make deepslate instant too.
+needed instant block-breaking, which is decided by the client; a server can only reach it by
+granting a Haste level that would make deepslate instant too, so it was set aside and then deleted
+outright on 1 January 2027.
 
 **Two mcMMO ideas were replaced rather than copied.** The five Concoctions ranks wanted brewing
 ingredients the game does not accept, which would have meant rewriting what a brewing stand will

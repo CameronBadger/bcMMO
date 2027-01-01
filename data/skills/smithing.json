@@ -69,6 +69,8 @@
         "reason": "A chance cannot exceed certainty."
       },
       "yardstick": "collectibles_per_hour",
+      "unlocked_at": 150,
+      "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000. Before this it had no unlock at all, which meant a useless two per cent from level one.",
       "notes": "Chance to keep a smithing template when it is consumed. The asymptotic curve is correct here and nowhere else in this mod: a probability genuinely cannot pass 100%, so approaching it forever is the right shape. Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%."
     },
     {
@@ -92,7 +94,8 @@
       },
       "yardstick": "collectibles_per_hour",
       "notes": "At an anvil: the enchanted piece in the left slot, an amethyst shard in the right, and the enchantment's own name typed into the rename box. The anvil then quotes a price in experience levels, three times the level being attempted, so Efficiency IV to V costs fifteen. Take the result and that one enchantment rises by one, holds, or falls by one. Nothing else on the piece is touched, it never passes the enchantment's natural maximum, and it never destroys it outright. The number here is the chance it rises; the chance it falls runs from 40 per cent down to 5 across the same range, and the two figures are fall_chance_at_zero and fall_chance_at_1000 rather than a curve, because a curve in this file only ever climbs. It unlocks at 400 rather than at 0, which is a change made on 31 December 2026 when it was finally built: below level 421 the chance of falling is higher than the chance of rising, so an earlier unlock would have been a button that costs experience to make your gear worse. 400 is where the gamble becomes roughly even, and it improves from there. The outcome is rolled when the result is taken, not when it is previewed, so retyping the name is not a way to re-roll it.",
-      "unlocked_at": 400,
+      "unlocked_at": 450,
+      "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000. Moving it later also suits the perk: below about level 421 a reforge is more likely to fall than to rise.",
       "reagent": "minecraft:amethyst_shard",
       "levels_per_target_level": 3,
       "fall_chance_at_zero": 40,
@@ -108,7 +111,8 @@
       "enchantment_levels": 1,
       "yardstick": "effective_health",
       "notes": "One extra level of the enchantment on anything you craft that can wear out, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. Unbreaking I on a fresh tool is small, and an anvil can still take it the rest of the way. What it buys is a reason to craft at all. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
-      "unlocked_at": 100
+      "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000.",
+      "unlocked_at": 300
     },
     {
       "id": "forging_efficiency",
@@ -120,7 +124,8 @@
       "enchantment_levels": 1,
       "yardstick": "effective_health",
       "notes": "One extra level of the enchantment on a crafted pickaxe, axe, shovel or hoe, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. This is the one with teeth. Breaking stone in a single tick needs a mining speed of 45. A diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there; at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
-      "unlocked_at": 400
+      "_unlocked_at_comment": "Respread on 1 January 2027, when Disenchant and Understanding the Art were taken out and the seven that remain were spaced evenly from 1 to 1000: 1, 150, 300, 450, 600, 800, 1000.",
+      "unlocked_at": 600
     },
     {
       "id": "forging_protection",
@@ -133,28 +138,6 @@
       "yardstick": "effective_health",
       "notes": "One extra level of the enchantment on crafted armour, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. The last of the three and the most expensive, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.",
       "unlocked_at": 800
-    },
-    {
-      "id": "understanding_the_art",
-      "name": "Understanding the Art",
-      "origin": "mcmmo",
-      "shape": "scalar",
-      "unit": "experience_points_per_item",
-      "curve": {
-        "shape": "linear_then_tail",
-        "knee": {
-          "level": 1000,
-          "value": 3
-        },
-        "tail_per_1000_levels": 0.5
-      },
-      "hard_stop": {
-        "value": 6,
-        "reason": "A furnace array is a patient thing. Past six points an item it out-earns a mob farm, and experience is meant to be scarce here."
-      },
-      "yardstick": "minutes_saved_per_hour",
-      "notes": "Extra vanilla experience for every item taken out of a furnace, on top of what the furnace already owed. mcMMO's Smelting sub-skill in one line, kept because experience really is scarce on this server and smelting is the one chore nobody minds doing.",
-      "unlocked_at": 600
     },
     {
       "id": "forging_mastery",
@@ -180,39 +163,7 @@
       "yardstick": "minutes_saved_per_hour",
       "notes": "The last thing smithing has to offer. Half of crafted digging tools leave the grid with one of two things the game will not otherwise give: Silk Touch II, or Fortune V. Which one is a coin toss, and the game treats the two as mutually exclusive anyway, so a tool is one or the other for life. Fortune V averages 3.14 drops an ore against Fortune III's 2.20, which is 43 per cent more and comfortably short of double; those figures come from the game's own ore_drops formula, where the multiplier is a uniform roll from one to the level plus one with the bottom two outcomes both counting as one. Silk Touch II is the more interesting of the two: at that level a tool can take a monster spawner out of the ground, and the spawner it drops keeps its own spawn data, so it still spawns whatever it spawned before. That threshold is spawner_silk_touch_level here rather than buried in the code, because it is exactly the kind of number a server owner will want to change.",
       "unlocked_at": 1000
-    },
-    {
-      "id": "disenchant",
-      "name": "Disenchant",
-      "origin": "new",
-      "shape": "scalar",
-      "unit": "experience_levels_per_enchantment_level",
-      "ranks": [
-        {
-          "level": 200,
-          "value": 5,
-          "note": "Five levels a rank at unlock, so pulling Efficiency IV costs twenty."
-        },
-        {
-          "level": 400,
-          "value": 4
-        },
-        {
-          "level": 700,
-          "value": 3
-        },
-        {
-          "level": 1000,
-          "value": 2,
-          "note": "Two levels a rank, so the same book costs eight."
-        }
-      ],
-      "reagent": "minecraft:book",
-      "yardstick": "collectibles_per_hour",
-      "notes": "At an anvil: the enchanted piece in the left slot, a plain book in the right, and the enchantment's own name typed into the rename box. Take the result and that one enchantment comes off the piece and arrives in your pack as an enchanted book, at the level it was. Everything else on the piece stays exactly where it was, which is the whole difference between this and a grindstone: the grindstone strips the lot and hands back nothing but experience. The figure here is the price in experience levels for each level of the enchantment being pulled, and it falls as the skill grows, which is what the level buys. It descends through its ranks rather than climbing, so it carries no hard stop: a ceiling takes the lower of the two and would pin the price to the ceiling instead.",
-      "unlocked_at": 200
-    }
-  ],
+    }  ],
   "active_ability": null,
   "milestones": [],
   "implementation_notes": [

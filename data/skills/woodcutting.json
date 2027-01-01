@@ -93,7 +93,8 @@
       },
       "yardstick": "minutes_saved_per_hour",
       "notes": "Flat once unlocked, which is why it carries one rank and no ceiling: the rank is the ceiling. A tree taken by Tree Feller plants itself again where it stood, from a sapling in your own pack. It costs the sapling, so nothing is made out of nothing; what it saves is the walk back and the aim. Nothing is planted if the ground will not hold it or if you are out of saplings.",
-      "unlocked_at": 100
+      "unlocked_at": 200,
+      "_unlocked_at_comment": "Moved up from 100 on 1 January 2027, because it shared that level with Rhythm and two unlocks landing at once reads as one unlock. The ladder is now 50, 100, 200, 300."
     },
     {
       "id": "timber_haul",
@@ -143,13 +144,5 @@
     "arm_seconds": 4,
     "tool": "_axe"
   },
-  "milestones": [
-    {
-      "level": 150,
-      "id": "leaf_blower",
-      "name": "Leaf Blower",
-      "effect": "Leaves and other non-wood tree parts break instantly while holding an axe. No experience is granted for them. Copied unchanged from mcMMO.",
-      "_shelved": "Set aside on 31 December 2026 as probably impossible for a server-side mod. Breaking speed is decided by the client from the tool it holds and the effects it has; a server can only change it by granting Haste, and the amplifier that would make leaves instant would make deepslate instant too. The remaining route is to delete the leaf block server-side on the first tick of breaking, which works but leaves the client animating a block that is already gone."
-    }
-  ]
+  "milestones": []
 }
