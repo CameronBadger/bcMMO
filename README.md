@@ -27,6 +27,7 @@ A server-side skill-levelling mod for Fabric, in the spirit of mcMMO. Private se
 | `data/measured/raw/` | Vanilla statistics copied from the two servers |
 | `data/measured/observed.json` | What those statistics work out to, per player, per skill |
 | `docs/SKILL-DESIGN.md` | **The current reference**: every skill, perk and limit |
+| `docs/SKILLS.md` | **The player's page**: what each skill unlocks, generated from the data |
 | `docs/DESIGN.md` | The earlier curve and format notes, partly superseded |
 | `docs/pitch/` | The pitch document: the whole design in one PDF, and the page it is built from |
 | `tools/build-pitch.mjs` | Rebuilds that document from the data files, so no figure in it can drift |
@@ -276,14 +277,19 @@ meant to be rewarded here. Levels already banked fall wherever a cost rose: expe
 stored as a total and the level is derived from it, so nothing was lost but a level buys less.
 Section 11 of `docs/SKILL-DESIGN.md` has the arithmetic and the reasoning.
 
-Woodcutting and herbalism now count blocks the player placed, because a tree farm and a
-replanted crop are how this server is meant to be played; mining and excavation still
-refuse them, because a cobblestone generator is not a farm. That refusal finally works
-properly as of 1 January 2027: a placed block is recorded by the game's own placement code
-rather than guessed at, the record is saved with the chunk instead of forgotten on restart,
-and it unloads with the chunk instead of sitting in memory for the life of the server.
-Common logs were deliberately left without a fade, so a tree farm is currently the fastest
-woodcutting in the game.
+**All four block skills now count blocks the player placed**, in every case. Woodcutting
+and herbalism were always meant to, because a tree farm and a replanted crop are how this
+server is meant to be played; mining and excavation were switched over on 31 December 2026
+at the server owner's request, since the distinction was not worth the bookkeeping and their
+pacing is held by their experience cost instead. Common logs were deliberately left without
+a fade, so a tree farm is currently the fastest woodcutting in the game.
+
+The machinery for refusing a placed block is still there, and as of 1 January 2027 it finally
+works properly: the mark comes from the game's own placement code rather than a guess, is
+saved with the chunk rather than forgotten on restart, and unloads with the chunk rather than
+sitting in memory for the life of the server. **Nothing currently switches it on.** Turning
+`natural_blocks_only` back on for a skill is a one-word change in that skill's file, and the
+machinery under it is now worth trusting.
 
 Progress between milestones used to be invisible, which in Mining means 250 silent levels
 between Tailings and Stone Fist. A line above the hotbar now shows the skill, its level and

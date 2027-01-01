@@ -471,9 +471,12 @@ calling it a relic would be a lie and calling it common would be worse.
 
 ## 11. Fixed: placed blocks were guessed at, forgotten and leaked (2027-01-01)
 
-Mining and excavation refuse to pay for a block the player put there, because a cobblestone
-generator and a bucket of dirt are not farms. That refusal was the weakest thing in the mod, and
-for three separate reasons.
+**Read this first: no skill currently refuses a placed block.** All four block skills were
+switched over on 31 December 2026 at the server owner's request, so the rule this section is about
+is switched off everywhere. What follows fixed the machinery behind it, which was wrong in three
+separate ways and is now worth trusting if it is ever switched back on - a one-word change in a
+skill's file. It was worth doing anyway, because the first of the three faults was giving players
+silently wrong answers wherever the flag had been on.
 
 **Reported:** as a known limit in the code itself from the first build, and as the last open item
 in section 9 of `docs/SKILL-DESIGN.md`. **Fixed:** 1 January 2027. **Not yet seen working in game.**

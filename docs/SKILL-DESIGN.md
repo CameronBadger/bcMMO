@@ -455,8 +455,10 @@ finished, so both are upper bounds too.
   question.** There is still no "a block was placed" event in Fabric, so the mark is now written
   from inside the game's own placement code, which already knows whether a block went in; it is
   stored on the chunk it belongs to, which saves and loads with that chunk. **Natural blocks
-  only** now means what this document always said it meant. It is still only asked of two skills
-  rather than four: see section 11. Not yet seen working in game.
+  only** would now mean what this document always said it meant - but no skill asks for it any
+  more, all four having been switched over on 31 December 2026, so the machinery is correct and
+  idle. Turning it back on for a skill is a one-word change in that skill's file. Not yet seen
+  working in game.
 
 ## 10. Showing progress
 

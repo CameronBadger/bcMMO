@@ -9,7 +9,7 @@
     "estimated_xp_per_hour": 100000,
     "intended_hours_to_knee": 400,
     "natural_blocks_only": false,
-    "_natural_blocks_only_comment": "A planted sapling is a grown tree, not a placed log, and a tree farm is how this server is meant to be played. Placed logs therefore count. Mining and excavation keep the restriction, because a cobblestone generator and a bucket of dirt are not farms.",
+    "_natural_blocks_only_comment": "A planted sapling is a grown tree, not a placed log, and a tree farm is how this server is meant to be played. Placed logs therefore count. Mining and excavation kept the restriction at first, for the same reason, and then dropped it too on 31 December 2026 at the server owner's request; no skill refuses a placed block today.",
     "sources": {
       "_comment": "A log is a log, so they all pay the same. Two adjustments, both about how hard the wood is to get rather than what it is: a species that grows as a large tree from one planting yields far more logs per sapling, so it pays slightly less, and mangrove pays slightly more because it is the awkward one to farm by hand. Crimson and warped stems stay well below everything for the same reason taken further - a bone-mealed huge fungus is the most bulk-farmable wood in the game.",
       "minecraft:oak_log": 90,
