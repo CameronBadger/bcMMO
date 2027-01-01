@@ -33,7 +33,7 @@ These exist in mcMMO too, and work differently here. Where the data says what ch
 
 ### Archaeology
 
-*Excavation.* The chance that a dug block turns up something from the shared treasure table. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.
+*Excavation.* The chance that a dug block turns up something from the shared treasure table, the same one fishing draws from. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.
 
 ### Disarm
 

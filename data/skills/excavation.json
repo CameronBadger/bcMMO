@@ -64,7 +64,8 @@
         }
       ],
       "yardstick": "collectibles_per_hour",
-      "notes": "The chance that a dug block turns up something from the shared treasure table in data/skills/_treasure.json. mcMMO's eight ranks gated which tier of its table was reachable; this does not, because the tiers here carry weights instead, and a weight says the same thing more honestly. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.",
+      "_notes_comment": "The table itself is data/skills/_treasure.json, shared with fishing. That used to be named in the note below and was rendered to players on the public wiki verbatim, which is nobody's business but ours; prose a player reads does not carry a repository path.",
+      "notes": "The chance that a dug block turns up something from the shared treasure table, the same one fishing draws from. mcMMO's eight ranks gated which tier of its table was reachable; this does not, because the tiers here carry weights instead, and a weight says the same thing more honestly. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.",
       "overflow": "clamp",
       "hard_stop": {
         "value": 2,
