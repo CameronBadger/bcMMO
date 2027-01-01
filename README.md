@@ -303,7 +303,7 @@ after. One skill holds that line at a time, so breaking stone into dirt into gra
 make it flicker between three skills; the others earn in full while they wait their turn.
 Section 10 of `docs/SKILL-DESIGN.md` has the timings and the reasoning.
 
-Pacing is calibrated against about 1,750 hours of recorded play across two servers.
+Pacing is calibrated against about 2,000 hours of recorded play across two servers.
 Hours mean **total time played**: every skill reaches level 1000 at four hundred hours
 for a player whose main activity it is, and anything they do less of levels proportionally
 slower. Eight of the twelve rates are derived from the statistics; the other four are

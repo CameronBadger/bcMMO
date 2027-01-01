@@ -3,7 +3,7 @@
   "worlds": {
     "perpetual": [
       {
-        "player": "Player 6",
+        "player": "Sir_Squidy",
         "hours": 152,
         "xp_per_hour": {
           "mining": 24235,
@@ -333,7 +333,7 @@
         }
       },
       {
-        "player": "Player 7",
+        "player": "CookieLong",
         "hours": 21.4,
         "xp_per_hour": {
           "mining": 33819,
