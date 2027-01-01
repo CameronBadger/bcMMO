@@ -495,9 +495,16 @@ function buildPacingPage(skills) {
   let out = '---\ntitle: How long things take\ntags:\n  - reference\n---\n\n';
 
   out += `Every skill is paced to the same clock. ${standard.length} of the ${rows.length} `;
-  out += 'reach level 1000 at about **400 hours** of doing that skill as your main activity. ';
-  out += 'A level costs the same whatever level you are, so your number is a straight measure of '
-       + 'time spent, not of luck.\n\n';
+  out += 'reach level 1000 at about **400 hours of play**. A level costs the same whatever level '
+       + 'you are, so your number is a straight measure of time spent, not of luck.\n\n';
+
+  out += '> [!warning] "Hours" means total time played\n';
+  out += '> Not hours spent on that skill. The server records how long you have played and what '
+       + 'you did; it cannot record how you split your time. So 400 hours means a player whose '
+       + '**main activity** is that skill, across all their play — including the walking, '
+       + 'building, dying and standing about that real play is mostly made of.\n>\n';
+  out += '> Mine half as much and you level half as fast. That is intended, not a rounding error.'
+       + '\n\n';
 
   if (odd.length) {
     out += '> [!tip] The exceptions\n';
@@ -512,10 +519,26 @@ function buildPacingPage(skills) {
   out += '| Skill | One level costs | A typical hour earns | Hours to level 1000 |\n';
   out += '|---|---|---|---:|\n';
   for (const r of rows) {
-    out += `| [[skills/${r.id}\\|${r.name}]] | ${num(r.cost)} XP | ${num(r.rate)} XP `;
-    out += `| ${r.hours ? 'about ' + num(Math.round(r.hours)) : '\u2014'} |\n`;
+    out += `| [[skills/${r.id}\\|${r.name}]] | ${num(r.cost)} XP | ${num(r.rate)} XP`;
+    out += r.assumed ? ' \u2020' : '';
+    out += ` | ${r.hours ? 'about ' + num(Math.round(r.hours)) : '\u2014'} |\n`;
   }
   out += '\n';
+  if (assumed.length) {
+    out += `\u2020 Estimated, not measured — ${assumed.map(r => r.name).join(', ')}. `;
+    out += 'The next section says what each estimate rests on.\n\n';
+  }
+  // A rate that was never measured is an hour of *doing that thing*, not an hour
+  // of play, so its row is not the same unit as the rest. Saying so beats quietly
+  // printing two different kinds of hour in one column.
+  const oddUnit = odd.filter(r => r.assumed);
+  for (const r of oddUnit) {
+    out += `> [!warning] ${r.name}’s hours are not the same hours\n`;
+    out += `> Every other figure above is hours of total play. ${r.name}’s rate was never `
+         + `measured; it assumes somebody actually doing it. So its ${num(Math.round(r.hours))} `
+         + `hours means ${num(Math.round(r.hours))} hours of ${r.name.toLowerCase()}, which is a `
+         + 'harder ask than it looks beside the others.\n\n';
+  }
 
   out += '## Where these rates come from\n\n';
   out += `${rows.length - assumed.length} of the ${rows.length} rates are worked out from recorded play. `;
