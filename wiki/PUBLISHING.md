@@ -394,5 +394,9 @@ Deliberately staged so nothing is public until it has been seen working.
 - [x] `baseUrl` is `cameronbadger.github.io/bcMMO`, and the site was built and
       browsed at that subpath before committing.
 - [ ] `git config core.hooksPath .githooks` has been run in this clone.
-- [ ] The workflow has been run by hand once and passed.
+      The hook itself is still only a draft in this document.
+- [x] The workflow has run on a real push. Every build step passed on GitHub's
+      own runners: the drift check, `npm ci`, `quartz plugin install`, the
+      pinned clone, the assembly, the build, the CNAME removal and the upload.
 - [ ] `https://cameronbadger.github.io/bcMMO/skills/mining` returns 200.
+- [ ] The sidebar and the search both work from that page.
