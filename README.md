@@ -309,3 +309,36 @@ for a player whose main activity it is, and anything they do less of levels prop
 slower. Eight of the twelve rates are derived from the statistics; the other four are
 stated assumptions, marked `rate_basis: assumed` in their files. See section 7 of
 `docs/SKILL-DESIGN.md`.
+
+## Licence
+
+bcMMO is released under the **GNU General Public License, version 3** — the full text is in
+[`LICENSE`](LICENSE), byte-identical to the copy mcMMO itself ships.
+
+Copyright (C) 2026-2027 Cameron Badger.
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+version 3 of the GNU General Public License as published by the Free Software Foundation.
+It is distributed in the hope that it
+will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+more details. You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+
+### What this is, and is not
+
+**No mcMMO source code is in this repository.** mcMMO is a Bukkit/Spigot plugin; nothing in
+its codebase would compile against Fabric, and none of it was copied. Every line here was
+written from scratch against Mojang's own names for Minecraft 26.4.
+
+What *is* taken from mcMMO is its design: the skill list, the perk names, many of the
+percentages and the level thresholds they trigger at, read from mcMMO's published
+documentation. Game mechanics and numeric values are not themselves copyrightable, so GPL-3.0
+here is a **deliberate choice to match the project this one is modelled on**, not an
+obligation inherited from copied code. It is the honest licence for work that owes its shape
+to somebody else's, and it keeps the door open to sharing the source with anyone who plays on
+the server.
+
+mcMMO itself is copyright its own authors and is available under GPL-3.0 at
+<https://github.com/mcMMO-Dev/mcMMO>. This project is not affiliated with or endorsed by the
+mcMMO developers.

@@ -23,7 +23,7 @@ for a private server among friends.
 
 | Decision | Choice | Reason |
 |---|---|---|
-| Licence | Fork the original, keep GPL-3.0 | Internal use only; share-alike obligations are satisfied by handing friends the source if it is ever distributed |
+| Licence | GPL-3.0, matching mcMMO | No mcMMO code is used, so this is a choice rather than an obligation; it is the honest licence for a design borrowed wholesale, and share-alike costs nothing when the source is handed to friends anyway |
 | Install side | Server only | Vanilla clients can join; no launcher changes for anyone |
 | Configuration | Plain JSON, one file per skill | Single source of truth for both the mod and the balance tool |
 | Level cap | None | Levels rise forever |
