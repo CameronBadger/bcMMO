@@ -399,13 +399,26 @@ dots on the pacing curve.
 
 | Player | Hours | Mining | Excav. | Axes | Swords | Wood | Smith | Herb |
 |---|---|---|---|---|---|---|---|---|
-| Player 10, Survival 1 | 1,480 | 2,682 | 1,017 | 1,956 | 1,647 | 322 | 237 | 70 |
-| Player 6, Perpetual | 152 | 217 | 71 | 180 | 199 | 34 | 72 | 22 |
-| Player 10, Perpetual | 92 | 234 | 52 | 76 | 56 | 22 | 11 | 11 |
+| Player 10, Survival 1 | 1,480 | 507 | 239 | 1,956 | 1,647 | 152 | 237 | 43 |
+| Player 6, Perpetual | 152 | 41 | 17 | 180 | 199 | 17 | 72 | 14 |
+| Player 10, Perpetual | 92 | 44 | 12 | 76 | 56 | 10 | 19 | 7 |
 
-This is the shape the design wanted and never had: the veteran is deep into the tail in
-four skills and still has visible room in seven, while a hundred and fifty hours leaves a
-player in the low hundreds everywhere. Nobody is maxed, and nobody is stuck at zero.
+The names are gone and the numbers are not: real accounts were replaced with stable
+labels on 1 January 2027, before this repository was published, and every statistic
+behind these rows is untouched. A player in both worlds keeps one number in both, which
+is why Player 10 appears twice.
+
+This is the shape the design wanted and never had. Fourteen hundred hours of real play
+passes level 1000 in exactly two skills, the two this player actually fought with, and
+leaves visible room in the other ten. A hundred and fifty hours leaves a player in the low
+hundreds where they concentrated and the tens everywhere else. Nobody is maxed and nobody
+is stuck at zero.
+
+These figures are recomputed by `node tools/measure-rates.mjs` every time the skill files
+change, and the rows above were last refreshed on 1 January 2027. They moved a long way
+when mining, excavation and woodcutting were retuned on 31 December: the veteran's mining
+read 2,682 under the old values and reads 507 under the doubled cost, which is the
+rebalance doing exactly what it was asked to do.
 
 
 Three further things the measurement showed, all of which matter more than the rates:

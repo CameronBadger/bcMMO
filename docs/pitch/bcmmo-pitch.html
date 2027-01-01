@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>bcMMO — design and pacing</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm; }
+  :root{ --ink:#191919; --ink2:#5a5a5a; --ink3:#8a8a8a; --rule:#e3e3e3; --rule2:#cfcfcf;
+         --s1:#257de0; --s2:#f47230; --s3:#00b894; --paper:#ffffff; }
+  *{ box-sizing:border-box }
+  body{ font:10.5pt/1.55 "Segoe UI",system-ui,sans-serif; color:var(--ink); margin:0; background:var(--paper);
+        -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  h1,h2,h3{ line-height:1.2; margin:0 }
+  h2{ font-size:17pt; font-weight:650; margin:0 0 3mm; padding-bottom:2mm; border-bottom:1.5pt solid var(--ink) }
+  h3{ font-size:12.5pt; font-weight:650; margin:0 0 1.5mm }
+  p{ margin:0 0 3mm } ul,ol{ margin:0 0 3mm; padding-left:5mm } li{ margin:0 0 1.5mm }
+  .page{ page-break-before:always }
+  .page:first-of-type{ page-break-before:auto }
+  figure{ margin:0 0 4mm; page-break-inside:avoid }
+  table{ page-break-inside:auto } tr{ page-break-inside:avoid }
+  thead{ display:table-header-group }
+  section.block{ margin:0 0 6mm }
+  .lede{ color:var(--ink2) }
+  .sub{ color:var(--ink3); font-size:8.5pt }
+  .cap{ color:var(--ink3); font-size:8.5pt; margin-top:2mm }
+  .r{ text-align:right } .mid{ text-anchor:middle } .end{ text-anchor:end } .nowrap{ white-space:nowrap }
+  table{ width:100%; border-collapse:collapse; font-size:9pt; margin:0 0 3mm }
+  th,td{ text-align:left; padding:1.6mm 2mm; border-bottom:0.5pt solid var(--rule); vertical-align:top }
+  th{ color:var(--ink2); font-weight:650; border-bottom:1pt solid var(--rule2) }
+  tr.note td{ border-bottom:0.5pt solid var(--rule); color:var(--ink2); font-size:8.5pt; padding-top:0 }
+  .tag{ font-size:7.5pt; padding:0.4mm 1.4mm; border-radius:2pt; border:0.5pt solid var(--rule2); color:var(--ink2); white-space:nowrap }
+  .tag.measured{ border-color:var(--s3); color:#007a60 }
+  .tag.assumed{ border-color:var(--s2); color:#a04a15 }
+  .tag.new{ border-color:var(--s1); color:#1b5fa8 }
+  .legend{ display:flex; flex-wrap:wrap; gap:2mm 6mm; font-size:8.5pt; color:var(--ink2); margin:0 0 1mm }
+  .legend i, i.dot{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:1.5mm }
+  svg .grid{ stroke:var(--rule); stroke-width:0.6 }
+  svg .ref{ stroke:var(--ink2); stroke-width:0.9 }
+  svg .tick{ fill:var(--ink2); font:8pt "Segoe UI",sans-serif }
+  svg .axtitle{ fill:var(--ink3); font:8pt "Segoe UI",sans-serif }
+  .cover{ height:245mm; display:flex; flex-direction:column; justify-content:center }
+  .cover h1{ font-size:34pt; font-weight:700; letter-spacing:-0.5pt }
+  .cover .tagline{ font-size:14pt; color:var(--ink2); margin:3mm 0 10mm; font-weight:400 }
+  .cover dl{ display:grid; grid-template-columns:34mm 1fr; gap:1.5mm 4mm; font-size:10pt; margin:0 }
+  .cover dt{ color:var(--ink3) } .cover dd{ margin:0 }
+  .rule{ height:2.5pt; background:var(--ink); width:40mm; margin:0 0 8mm }
+  .callout{ border-left:2pt solid var(--s2); padding:0 0 0 4mm; margin:0 0 4mm; color:var(--ink2) }
+  .callout b{ color:var(--ink) }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:0 8mm }
+  .skill{ page-break-inside:avoid; margin:0 0 7mm }
+  .ability{ font-size:9pt; color:var(--ink2); margin:0 0 2.5mm }
+  .ability.none{ color:var(--ink3) }
+  .h4{ font-size:9pt; font-weight:650; margin:1mm 0 1mm }
+  ul.miles{ font-size:9pt; color:var(--ink2) }
+  ul.miles b{ color:var(--ink); font-weight:600 }
+  .toc{ font-size:10pt } .toc li{ margin:0 0 2mm } .toc b{ font-weight:600 }
+  code{ font:9pt ui-monospace,Consolas,monospace; background:#f3f3f3; padding:0.3mm 1mm; border-radius:2pt }
+</style></head>
+<body>
+<!-- cover -->
+<div class="page"><div class="cover">
+  <div class="rule"></div>
+  <h1>bcMMO</h1>
+  <p class="tagline">A skill-levelling mod for a server that ran out of things to want.</p>
+  <dl>
+    <dt>Game</dt><dd>Minecraft 26.4, Fabric</dd>
+    <dt>Install side</dt><dd>Server only — vanilla clients join unchanged</dd>
+    <dt>Skills</dt><dd>Twelve</dd>
+    <dt>Level cap</dt><dd>None</dd>
+    <dt>Pacing</dt><dd>Calibrated against 1,724 hours of recorded play on this server</dd>
+    <dt>Status</dt><dd>Design and data complete. No code written yet.</dd>
+    <dt>Date</dt><dd>2027-01-01</dd>
+  </dl>
+</div></div>
+
+<!-- contents -->
+<div class="page">
+  <h2>What is in this document</h2>
+  <ol class="toc">
+    <li><b>What mcMMO is</b> — and what this port keeps of it.</li>
+    <li><b>The server this is for</b> — why the usual rewards are worthless here.</li>
+    <li><b>The three rules</b> — the test every perk had to pass.</li>
+    <li><b>The curve</b> — how a level turns into a benefit, with no cap.</li>
+    <li><b>Method</b> — the circular reasoning this project started with, and how it was broken.</li>
+    <li><b>The data</b> — what the game records, which worlds were read, which players counted.</li>
+    <li><b>Guess against measurement</b> — every skill, side by side.</li>
+    <li><b>Where real players land</b> — the test that decides whether the pacing is right.</li>
+    <li><b>The twelve skills</b> — what each one is, what it gives, and where each number came from.</li>
+    <li><b>Treasure, limits and what is still unknown.</b></li>
+  </ol>
+  <h3 style="margin-top:8mm">The short version</h3>
+  <p>mcMMO is a much-loved levelling mod whose rewards are mostly <i>more materials</i> and <i>more damage</i>. On a server with established farms and full enchanted gear, both are worthless. This port keeps mcMMO's structure and pacing, and replaces its rewards with deleted chores, abilities vanilla does not have, and collectibles.</p>
+  <p>The pacing is not guessed. Minecraft already records every block broken, every mob killed and every hour played, for every player. Those records were read off the server and turned into real levelling rates, which corrected the design in ways nobody predicted: melee combat was four times too expensive, and mining — the one skill that had been guessed correctly — was right by luck rather than judgement.</p>
+</div>
+
+<!-- what mcmmo is -->
+<div class="page">
+  <h2>1 &nbsp; What mcMMO is</h2>
+  <p>mcMMO is a Minecraft server mod, first released in 2011 and still running on thousands of servers. It adds role-playing-game levelling to ordinary play: mining stone raises a Mining skill, swinging a sword raises a Swords skill, and each level makes that activity slightly better. Nothing about the game's controls changes; the rewards simply accumulate.</p>
+  <p>It is popular because it answers a real problem. Minecraft's own progression ends: once you have full enchanted armour and a farm for everything, the game stops giving you reasons to do things. mcMMO makes the doing itself count.</p>
+  <h3>What it actually gives you</h3>
+  <p>Three kinds of thing, in roughly this proportion:</p>
+  <table>
+    <thead><tr><th>Kind</th><th>Examples</th><th>Worth having here?</th></tr></thead>
+    <tbody>
+      <tr><td><b>More materials</b></td><td>Double and triple drops, extra ore from blasting, bonus yields</td><td>No — this server has more materials than it can use</td></tr>
+      <tr><td><b>More damage</b></td><td>Flat bonus damage, critical strikes, bleed effects</td><td>Rarely — endgame gear already kills everything quickly</td></tr>
+      <tr><td><b>New verbs</b></td><td>Fell a whole tree in one swing, replant crops automatically, detonate explosives remotely</td><td>Yes — these delete chores, and chores are what is left</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>The port in one sentence.</b> Keep mcMMO's skills, its pacing and its feel; keep the third category; replace the first two.</div>
+  <h3>What a port has to rebuild</h3>
+  <p>mcMMO is written for Bukkit, a different server platform. None of its code runs on Fabric, so this is a rewrite rather than a conversion: its event hooks, its commands and its player data all need new implementations. Everything player-facing is server-side, so anyone can join with an unmodified game.</p>
+</div>
+
+<!-- the server -->
+<div class="page">
+  <h2>2 &nbsp; The server this is for</h2>
+  <p>This is a private, long-running server among friends, and the design only makes sense in that light.</p>
+  <ul>
+    <li><b>Post-scarcity.</b> Farms exist for almost everything. Diamonds, iron, food and building blocks are effectively unlimited.</li>
+    <li><b>Endgame geared.</b> Players already have full enchanted netherite. Extra damage changes nothing about how a fight goes.</li>
+    <li><b>Long-lived.</b> One recorded world has 1,480 hours on a single player. Pacing measured in hundreds of hours is appropriate, not punishing.</li>
+    <li><b>Small and known.</b> There is no economy to protect and no strangers to balance against. Player-versus-player perks are irrelevant.</li>
+  </ul>
+  <h3>What is still scarce</h3>
+  <p>Three things, and they are the only honest currencies left:</p>
+  <table>
+    <thead><tr><th>Scarce</th><th>Why</th><th>What the mod does with it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Time and attention</b></td><td>Everything can be had; getting it still takes hours of tedium</td><td>Perks delete chores — whole trees in one swing, crops that replant, logs that go straight to the pack</td></tr>
+      <tr><td><b>Experience levels</b></td><td>The one resource no farm fully trivialises, and the one enchanting spends</td><td>Mending made more efficient, smelting made worth doing, enchantment rerolls priced in levels</td></tr>
+      <tr><td><b>Things you cannot farm</b></td><td>Pottery sherds, armour trims, mob heads, rare plants</td><td>The treasure table is rewritten around exactly these</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>The test every idea had to pass.</b> Would a player who already has everything still want this? If the answer is "it gives me more stuff", the answer is no.</div>
+</div>
+
+<!-- rules -->
+<div class="page">
+  <h2>3 &nbsp; The three rules</h2>
+  <section class="block">
+    <h3>Rule one — no duplication</h3>
+    <p>A perk is rejected if an enchantment, a potion or another weapon already does it. This is stricter than it sounds: it applies to <i>how a thing is obtained</i>, not only to what it does.</p>
+    <p>This rule killed a lot of otherwise appealing ideas: an arrow-saving perk (Infinity already), a glowing-target perk (spectral arrows already), a multi-shot perk (Multishot already), a self-repair perk (Mending already), and an entire Diving skill whose every idea turned out to be Respiration, Depth Strider or Conduit Power.</p>
+  </section>
+  <section class="block">
+    <h3>Rule two — hard stops are correctness, not balance</h3>
+    <p>Because nothing is capped, some perks need a limit anyway. A limit is allowed only where exceeding it makes the game misbehave — the server stalling, the world failing to load fast enough, a probability passing certainty — and every one carries a written reason in the data files. A limit that exists because a number "feels too strong" is not allowed.</p>
+  </section>
+  <section class="block">
+    <h3>Rule three — never a chance when materials are free</h3>
+    <p>A percentage chance of a good outcome is meaningless when a player can craft a thousand attempts. Where the reward is a crafted object, the bonus is guaranteed at a level instead of rolled. Where the reward is a saved consumable, a chance is correct — and then it must approach certainty without ever reaching it, because a probability genuinely cannot exceed one hundred percent.</p>
+    <p>Exactly one perk in the mod uses that approaching curve, and the rest are straight lines, which is how it should be: one shape, one reason.</p>
+  </section>
+</div>
+
+<!-- curve -->
+<div class="page">
+  <h2>4 &nbsp; The curve</h2>
+  <p>The brief was no cap of any kind. Ceilings were rejected, and so were curves that flatten towards a ceiling, because a curve you can never pass is still a cap.</p>
+  <p>The answer is a straight line to level 1000, matching mcMMO exactly, and then a slow tail that never ends:</p>
+  <table>
+    <thead><tr><th>Range</th><th>Behaviour</th></tr></thead>
+    <tbody>
+      <tr><td><b>Level 0 to 1000</b></td><td>A straight climb to the perk's full value, identical to mcMMO</td></tr>
+      <tr><td><b>Level 1000 and up</b></td><td>A slow tail, forever, at a few percent per thousand levels</td></tr>
+    </tbody>
+  </table>
+  <p>The tail rate was chosen to match mcMMO's own endgame rather than invented. At level ten thousand, mcMMO's stacked bonuses give about 1.50 extra drops; one perk on this curve gives about 1.45. The feel at the far end is the same; the difference is that here the number keeps moving.</p>
+  <div class="callout"><b>Why level 1000 is the knee and not the end.</b> Everything meaningful is delivered by level 1000. The tail exists so that a player with four thousand hours still sees a number change, not so that they become four times stronger.</div>
+  <h3>Hard stops in practice</h3>
+  <p>Twenty-three perks carry a hard stop. Almost none of them are ever reached: most sit between five thousand and twenty thousand hours of focused play. That is the correct outcome, because they are guardrails against the game breaking rather than balance levers.</p>
+</div>
+
+<!-- method -->
+<div class="page">
+  <h2>5 &nbsp; Method: breaking the circle</h2>
+  <p>This project spent its first phase producing confident numbers that meant nothing, and it is worth being plain about why.</p>
+  <h3>The circularity</h3>
+  <p>Each skill stored an assumed experience-per-hour and an intended time to reach level 1000. The cost of a level was then set to whatever made those two agree. Asking the tuning tool how long level 1000 took therefore returned the figure that had been typed in. The detailed experience tables — stone is worth 15, a diamond ore 2,400 — played no part in any answer.</p>
+  <div class="callout"><b>Nothing was being measured.</b> The only real input was the assumed hourly rate, which was a guess at how fast somebody breaks blocks. Cross-checking it against plausible play suggested every figure was too slow, but there was no way to know by how much.</div>
+  <h3>What broke it</h3>
+  <p>Minecraft already keeps, for every player in every world, a complete tally: every block broken by type, every mob killed by type, total damage dealt, total time played, and how often each workstation was used. It is written to a file per player and nobody has to opt in.</p>
+  <p>That turns the open question into arithmetic. Blocks broken, valued with the mod's own experience tables and divided by hours played, is a real levelling rate for a real person.</p>
+  <h3>The decision this forced</h3>
+  <p>The measurement exposed a definition problem underneath the numbers. An hourly rate can mean two different things, and the project had been using both at once:</p>
+  <ul>
+    <li><b>Per hour of doing that one thing</b> — what "experience per hour of mining" naturally means.</li>
+    <li><b>Per hour of being logged in</b> — what the pacing model was actually treating it as.</li>
+  </ul>
+  <p>Nobody plays one skill exclusively, so these differ by a factor of five to two hundred depending on the skill. <b>The choice made was total hours played:</b> every skill reaches level 1000 at four hundred hours of play for someone whose main activity it is, and anything a player does less of levels proportionally slower. That is both honest and self-balancing — breadth costs depth, without a single rule being written to enforce it.</p>
+</div>
+
+<!-- data -->
+<div class="page">
+  <h2>6 &nbsp; The data</h2>
+  <p>Two live worlds were read from the server. Twenty-eight player records exist across them; most are visitors with minutes of play.</p>
+  <table>
+    <thead><tr><th>Player</th><th class="r">Hours played</th><th class="r">Blocks broken</th><th class="r">Damage dealt</th><th>Used</th></tr></thead>
+    <tbody><tr><td>Player 6 <span class="sub">perpetual</span></td><td class="r">152</td>
+                  <td class="r">92,315</td><td class="r">70,617</td>
+                  <td><span class="tag measured">counted</span></td></tr><tr><td>Player 12 <span class="sub">perpetual</span></td><td class="r">150</td>
+                  <td class="r">3</td><td class="r">132</td>
+                  <td><span class="sub">too little activity</span></td></tr><tr><td>Player 10 <span class="sub">perpetual</span></td><td class="r">92</td>
+                  <td class="r">70,057</td><td class="r">26,054</td>
+                  <td><span class="tag measured">counted</span></td></tr><tr><td>Player 3 <span class="sub">perpetual</span></td><td class="r">25</td>
+                  <td class="r">5,651</td><td class="r">4,087</td>
+                  <td><span class="sub">too little activity</span></td></tr><tr><td>Player 11 <span class="sub">perpetual</span></td><td class="r">22</td>
+                  <td class="r">10,205</td><td class="r">3,558</td>
+                  <td><span class="sub">too little activity</span></td></tr><tr><td>Player 7 <span class="sub">perpetual</span></td><td class="r">21</td>
+                  <td class="r">12,765</td><td class="r">14,748</td>
+                  <td><span class="sub">too little activity</span></td></tr><tr><td>Player 8 <span class="sub">perpetual</span></td><td class="r">21</td>
+                  <td class="r">12,293</td><td class="r">5,179</td>
+                  <td><span class="sub">too little activity</span></td></tr><tr><td>Player 10 <span class="sub">survival1</span></td><td class="r">1,480</td>
+                  <td class="r">1,585,034</td><td class="r">653,198</td>
+                  <td><span class="tag measured">counted</span></td></tr><tr><td>Player 5 <span class="sub">survival1</span></td><td class="r">25</td>
+                  <td class="r">2</td><td class="r">1</td>
+                  <td><span class="sub">too little activity</span></td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Damage is counted in damage points, where one point is half a heart.</p>
+  <h3>What had to be handled carefully</h3>
+  <ul>
+    <li><b>Farms dominate the kill counts.</b> One player records 2.8 million mob kills but only 653,000 points of damage dealt, because raid and mob farms killed the rest. Experience must come from damage the player actually dealt, or a farm levels every combat skill overnight.</li>
+    <li><b>Weapon use is ambiguous.</b> The game counts chopping wood as using an axe, so the split between Swords and Axes is an estimate: Axes reads high and Swords low by the same amount.</li>
+    <li><b>Workstations record openings, not completions.</b> Alchemy and Smithing can only be read as upper bounds from how often a brewing stand or anvil was used.</li>
+    <li><b>Falling is not recorded usefully.</b> Distance fallen is kept; damage taken from falling is not. Acrobatics cannot be measured from these files at all.</li>
+  </ul>
+  <h3>Reproducing it</h3>
+  <p>The raw records are stored with the project, and <code>node tools/measure-rates.mjs</code> rebuilds every figure in this document from them.</p>
+</div>
+
+<!-- comparison -->
+<div class="page">
+  <h2>7 &nbsp; Guess against measurement</h2>
+  <p>Each dot is one recorded player. The line marks the rate a player focused on that skill is assumed to earn. A dot far to the left is not an error — it is a skill that player did not concentrate on, and the distance is exactly how much slower it levels for them.</p>
+  <figure><div class="legend"><span><i style="background:#257de0"></i>Player 10 · survival1 — 1,480 hours</span><span><i style="background:#f47230"></i>Player 6 · perpetual — 152 hours</span><span><i style="background:#00b894"></i>Player 10 · perpetual — 92 hours</span></div><svg viewBox="0 0 680 354" width="100%" role="img" aria-label="Measured rate ÷ the rate a focused player earns (logarithmic)"><line x1="170.9" x2="170.9" y1="20" y2="306" class="grid"/><text x="170.9" y="322" class="tick mid">0.01×</text><line x1="366.8" x2="366.8" y1="20" y2="306" class="grid"/><text x="366.8" y="322" class="tick mid">0.1×</text><line x1="562.6" x2="562.6" y1="20" y2="306" class="grid"/><text x="562.6" y="322" class="tick mid">1×</text><line x1="562.6" x2="562.6" y1="20" y2="306" class="ref"/><text x="562.6" y="14" class="tick mid">focused rate</text><text x="102" y="37" class="tick end">Mining</text><circle cx="393.4" cy="33" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="373.1" cy="33" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="422.6" cy="33" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="63" class="tick end">Woodcutting</text><circle cx="291.3" cy="59" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="296.5" cy="59" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="299.0" cy="59" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="89" class="tick end">Excavation</text><circle cx="329.5" cy="85" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="296.6" cy="85" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="312.5" cy="85" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="115" class="tick end">Herbalism</text><circle cx="166.7" cy="111" r="4" fill="none" stroke="#257de0" stroke-width="1.6"/><circle cx="261.0" cy="111" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="242.5" cy="111" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="141" class="tick end">Fishing</text><circle cx="112.0" cy="137" r="4" fill="none" stroke="#257de0" stroke-width="1.6"/><circle cx="112.0" cy="137" r="4" fill="none" stroke="#f47230" stroke-width="1.6"/><text x="102" y="167" class="tick end">Swords</text><circle cx="493.7" cy="163" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="507.7" cy="163" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="443.4" cy="163" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="193" class="tick end">Axes</text><circle cx="508.4" cy="189" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="499.0" cy="189" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="468.9" cy="189" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="219" class="tick end">Archery</text><circle cx="242.1" cy="215" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="165.8" cy="215" r="4" fill="none" stroke="#f47230" stroke-width="1.6"/><circle cx="189.9" cy="215" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="245" class="tick end">Maces</text><text x="102" y="271" class="tick end">Alchemy</text><circle cx="168.1" cy="267" r="4" fill="none" stroke="#257de0" stroke-width="1.6"/><circle cx="333.6" cy="267" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="257.2" cy="267" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="297" class="tick end">Smithing</text><circle cx="328.8" cy="293" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="421.3" cy="293" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="352.9" cy="293" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="384" y="344" class="axtitle mid">Measured rate ÷ the rate a focused player earns (logarithmic)</text></svg>
+  <figcaption class="cap">A hollow dot sits below one hundredth of the focused rate, where its exact position carries no meaning. Acrobatics is absent because it cannot be measured.</figcaption></figure>
+</div>
+
+<div class="page">
+  <h3>The rates in full</h3>
+  <p class="lede">Every figure is experience per hour of total play. The bracketed number is the share of a focused player's rate that this player actually achieved.</p>
+  
+<table>
+<thead><tr><th>Skill</th><th class="r">Focused</th><th class="r">Player 10<br><span class="sub">survival1, 1,480 h</span></th><th class="r">Player 6<br><span class="sub">perpetual, 152 h</span></th><th class="r">Player 10<br><span class="sub">perpetual, 92 h</span></th></tr></thead>
+<tbody><tr><td>Mining</td><td class="r">225,000</td><td class="r">30,795 <span class="sub">(0.14×)</span></td><td class="r">24,235 <span class="sub">(0.11×)</span></td><td class="r">43,365 <span class="sub">(0.19×)</span></td></tr><tr><td>Woodcutting</td><td class="r">100,000</td><td class="r">4,119 <span class="sub">(0.04×)</span></td><td class="r">4,379 <span class="sub">(0.04×)</span></td><td class="r">4,509 <span class="sub">(0.05×)</span></td></tr><tr><td>Excavation</td><td class="r">168,750</td><td class="r">10,887 <span class="sub">(0.06×)</span></td><td class="r">7,391 <span class="sub">(0.04×)</span></td><td class="r">8,915 <span class="sub">(0.05×)</span></td></tr><tr><td>Herbalism</td><td class="r">77,200</td><td class="r">734 <span class="sub">(0.01×)</span></td><td class="r">2,225 <span class="sub">(0.03×)</span></td><td class="r">1,791 <span class="sub">(0.02×)</span></td></tr><tr><td>Fishing</td><td class="r">80,000</td><td class="r">5 <span class="sub">(0.00×)</span></td><td class="r">58 <span class="sub">(0.00×)</span></td><td class="r">—</td></tr><tr><td>Swords</td><td class="r">5,800</td><td class="r">2,581 <span class="sub">(0.45×)</span></td><td class="r">3,043 <span class="sub">(0.52×)</span></td><td class="r">1,428 <span class="sub">(0.25×)</span></td></tr><tr><td>Axes</td><td class="r">5,800</td><td class="r">3,066 <span class="sub">(0.53×)</span></td><td class="r">2,746 <span class="sub">(0.47×)</span></td><td class="r">1,927 <span class="sub">(0.33×)</span></td></tr><tr><td>Archery</td><td class="r">6,800</td><td class="r">157 <span class="sub">(0.02×)</span></td><td class="r">64 <span class="sub">(0.01×)</span></td><td class="r">85 <span class="sub">(0.01×)</span></td></tr><tr><td>Maces</td><td class="r">4,900</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr><tr><td>Alchemy</td><td class="r">12,000</td><td class="r">116 <span class="sub">(0.01×)</span></td><td class="r">813 <span class="sub">(0.07×)</span></td><td class="r">331 <span class="sub">(0.03×)</span></td></tr><tr><td>Smithing</td><td class="r">7,000</td><td class="r">448 <span class="sub">(0.06×)</span></td><td class="r">1,330 <span class="sub">(0.19×)</span></td><td class="r">595 <span class="sub">(0.09×)</span></td></tr></tbody></table>
+  <p class="cap">Acrobatics is omitted: the game does not record fall damage taken, only distance fallen.</p>
+</div>
+
+<!-- what changed -->
+<div class="page">
+  <h2>8 &nbsp; What the measurement changed</h2>
+  <p>Eight of the twelve rates are now derived from the recordings. The four that are not are marked as assumptions in the data files, so a guess can never be mistaken for a finding.</p>
+  
+<table>
+<thead><tr><th>Skill</th><th>Basis</th><th class="r">Earned per hour<br>when focused</th><th class="r">Cost per level</th><th class="r">Hours to 1000</th></tr></thead>
+<tbody><tr><td>Mining</td><td><span class="tag measured, then corrected in play">measured, then corrected in play</span></td>
+  <td class="r">225,000</td><td class="r">90,000</td><td class="r">400</td></tr><tr><td>Woodcutting</td><td><span class="tag measured, then doubled">measured, then doubled</span></td>
+  <td class="r">100,000</td><td class="r">40,000</td><td class="r">400</td></tr><tr><td>Excavation</td><td><span class="tag measured, then set against mining">measured, then set against mining</span></td>
+  <td class="r">168,750</td><td class="r">67,500</td><td class="r">400</td></tr><tr><td>Herbalism</td><td><span class="tag measured, then doubled">measured, then doubled</span></td>
+  <td class="r">77,200</td><td class="r">25,000</td><td class="r">400</td></tr><tr><td>Fishing</td><td><span class="tag assumed">assumed</span></td>
+  <td class="r">80,000</td><td class="r">32,000</td><td class="r">400</td></tr><tr><td>Swords</td><td><span class="tag measured">measured</span></td>
+  <td class="r">5,800</td><td class="r">2,320</td><td class="r">400</td></tr><tr><td>Axes</td><td><span class="tag measured">measured</span></td>
+  <td class="r">5,800</td><td class="r">2,320</td><td class="r">400</td></tr><tr><td>Archery</td><td><span class="tag measured">measured</span></td>
+  <td class="r">6,800</td><td class="r">2,720</td><td class="r">400</td></tr><tr><td>Maces</td><td><span class="tag measured">measured</span></td>
+  <td class="r">4,900</td><td class="r">1,960</td><td class="r">400</td></tr><tr><td>Acrobatics</td><td><span class="tag assumed">assumed</span></td>
+  <td class="r">6,000</td><td class="r">2,400</td><td class="r">400</td></tr><tr><td>Alchemy</td><td><span class="tag assumed">assumed</span></td>
+  <td class="r">12,000</td><td class="r">4,800</td><td class="r">400</td></tr><tr><td>Smithing</td><td><span class="tag assumed">assumed</span></td>
+  <td class="r">7,000</td><td class="r">2,800</td><td class="r">400</td></tr></tbody></table>
+  <h3>The surprises</h3>
+  <ul>
+    <li><b>Melee was four times too expensive.</b> A real fighter deals about 465 damage points an hour of total play; the old rate implied over sixteen hundred. Swords and Axes had their cost per level cut from 10,000 to 2,320.</li>
+    <li><b>Mining was right by luck.</b> Its guessed rate landed within three percent of the measurement — but only because the player it was measured against mined almost continuously, which made their mining time and their total time nearly the same thing.</li>
+    <li><b>Woodcutting was far too generous.</b> It had been given the highest rate of any skill on the assumption that logs come fast; recorded play shows roughly fifty logs an hour, against seven hundred blocks of stone.</li>
+    <li><b>Fishing has no data at all.</b> Ten fish in fourteen hundred hours. Its rate is a pure assumption and is now the most expensive in the mod; it is deliberately left that way, since the perks are meant to create the demand that does not yet exist.</li>
+  </ul>
+</div>
+
+<!-- landing -->
+<div class="page">
+  <h2>9 &nbsp; Where real players land</h2>
+  <p>This is the test that matters. Taking each recorded player's own measured rates and the new costs, these are the levels they would actually hold today.</p>
+  <figure><div class="legend"><span><i style="background:#257de0"></i>Player 10 · survival1 — 1,480 hours</span><span><i style="background:#f47230"></i>Player 6 · perpetual — 152 hours</span><span><i style="background:#00b894"></i>Player 10 · perpetual — 92 hours</span></div><svg viewBox="0 0 680 354" width="100%" role="img" aria-label="Level each recorded player would have reached (logarithmic)"><line x1="112.0" x2="112.0" y1="20" y2="306" class="grid"/><text x="112.0" y="322" class="tick mid">1</text><line x1="259.1" x2="259.1" y1="20" y2="306" class="grid"/><text x="259.1" y="322" class="tick mid">10</text><line x1="406.1" x2="406.1" y1="20" y2="306" class="grid"/><text x="406.1" y="322" class="tick mid">100</text><line x1="553.2" x2="553.2" y1="20" y2="306" class="grid"/><text x="553.2" y="322" class="tick mid">1,000</text><line x1="553.2" x2="553.2" y1="20" y2="306" class="ref"/><text x="553.2" y="14" class="tick mid">knee</text><text x="102" y="37" class="tick end">Mining</text><circle cx="509.8" cy="33" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="349.1" cy="33" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="353.9" cy="33" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="63" class="tick end">Woodcutting</text><circle cx="433.1" cy="59" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="291.6" cy="59" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="261.1" cy="59" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="89" class="tick end">Excavation</text><circle cx="461.7" cy="85" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="291.6" cy="85" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="271.2" cy="85" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="115" class="tick end">Herbalism</text><circle cx="352.9" cy="111" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="278.4" cy="111" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="232.2" cy="111" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="141" class="tick end">Fishing</text><text x="102" y="167" class="tick end">Swords</text><circle cx="585.1" cy="163" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="450.2" cy="163" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="369.5" cy="163" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="193" class="tick end">Axes</text><circle cx="596.1" cy="189" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="443.6" cy="189" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="388.7" cy="189" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="219" class="tick end">Archery</text><circle cx="396.1" cy="215" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="193.4" cy="215" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="179.2" cy="215" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="245" class="tick end">Maces</text><text x="102" y="271" class="tick end">Alchemy</text><circle cx="340.5" cy="267" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="319.5" cy="267" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="229.7" cy="267" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="102" y="297" class="tick end">Smithing</text><circle cx="461.2" cy="293" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.6"/><circle cx="385.3" cy="293" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.6"/><circle cx="301.6" cy="293" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1.6"/><text x="384" y="344" class="axtitle mid">Level each recorded player would have reached (logarithmic)</text></svg></figure>
+  
+<table>
+<thead><tr><th>Player</th><th class="r">Hours</th><th class="r">Mini</th><th class="r">Wood</th><th class="r">Exca</th><th class="r">Herb</th><th class="r">Fish</th><th class="r">Swor</th><th class="r">Axes</th><th class="r">Arch</th><th class="r">Mace</th><th class="r">Alch</th><th class="r">Smit</th></tr></thead>
+<tbody><tr><td><i class="dot" style="background:#257de0"></i>Player 10 · survival1</td><td class="r">1,480</td><td class="r">507</td><td class="r">152</td><td class="r">239</td><td class="r">43</td><td class="r">—</td><td class="r">1,647</td><td class="r">1,956</td><td class="r">85</td><td class="r">—</td><td class="r">36</td><td class="r">237</td></tr><tr><td><i class="dot" style="background:#f47230"></i>Player 6 · perpetual</td><td class="r">152</td><td class="r">41</td><td class="r">17</td><td class="r">17</td><td class="r">14</td><td class="r">—</td><td class="r">199</td><td class="r">180</td><td class="r">4</td><td class="r">—</td><td class="r">26</td><td class="r">72</td></tr><tr><td><i class="dot" style="background:#00b894"></i>Player 10 · perpetual</td><td class="r">92</td><td class="r">44</td><td class="r">10</td><td class="r">12</td><td class="r">7</td><td class="r">—</td><td class="r">56</td><td class="r">76</td><td class="r">3</td><td class="r">—</td><td class="r">6</td><td class="r">19</td></tr>
+</tbody></table>
+<p class="cap">Columns, in order: Mining, Woodcutting, Excavation, Herbalism, Fishing, Swords, Axes, Archery, Maces, Alchemy, Smithing.</p>
+  <div class="callout"><b>This is the shape the design wanted and never had.</b> The veteran is past the knee in four skills, visibly short in several more, and barely started in the ones they ignore. A hundred and fifty hours leaves a player in the low hundreds everywhere — early, but with several unlocks already in hand. Nobody is maxed and nobody is stuck at zero.</div>
+  <h3>Early game</h3>
+  <p>A separate check sweeps every skill for a different failure: a skill where nothing happens for the first sixty hours. On slow pacing the percentages are tiny at first, so the opening hours have to be carried by things unlocking rather than numbers growing. Three skills originally failed this and were fixed by giving their perks unlock levels, so every skill now has an event inside its first forty hours.</p>
+</div>
+
+<!-- skills -->
+<div class="page">
+  <h2>10 &nbsp; The twelve skills</h2>
+  <p>Each entry gives what the skill is, what it grants at level 1000, where each perk came from, and where its levelling rate came from. <span class="tag measured">measured</span> means the rate is derived from the recordings; <span class="tag assumed">assumed</span> means nobody on this server does enough of it to measure.</p>
+  
+<section class="skill">
+  <h3>Mining</h3>
+  <p class="lede">Breaking stone and ore with a pickaxe. Rebuilt around saving time and removing chores rather than producing more ore, which this server does not need.</p>
+  <p class="ability"><b>Active ability — Super Breaker.</b> Haste IX while it lasts, enough to break deepslate instantly with an Efficiency V pickaxe. mcMMO's triple drops are removed: this server does not need the ore.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Vein Miner</b></td>
+            <td class="r nowrap">64 blocks</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">One swing takes the whole connected vein. The number is how many blocks it may take.</td></tr><tr><td><b>Stone Fist</b> <span class="sub">from level 400</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">A stone-tier block broken bare-handed drops what it would have dropped for a stone pickaxe. Nothing about the speed changes, and that is the point: the perk saves a tool swap and a tool's durability while shaping a build, it does not mine anything faster. Blocks needing iron or better are excluded, so it is never a way past a tool requirement.</td></tr><tr><td><b>Prospector</b> <span class="sub">from level 50</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Breaking plain stone says in words what ore lies within reach: which kinds and how much of each, never where. It is not x-ray, it marks nothing and it highlights nothing, so a vein still has to be found by digging; it only says whether digging here is worth the time. No vanilla mechanic tells a player this, which is why it duplicates nothing. It reports at most once every five seconds, so a long dig is not a wall of text.</td></tr><tr><td><b>Tailings</b> <span class="sub">from level 150</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Name up to five block types as spoil and mining one yields nothing at all: no item on the floor, nothing in the pack, and no experience orb from the block itself. The skill still pays, so voiding cobblestone levels Mining exactly as keeping it would. It is off until switched on, and adding a type asks for the same command twice, because the list destroys and a destroyed block cannot be fetched back. Nothing in the game does this: a hopper into lava needs building and still has to be walked to, and a bundle only delays the problem. Edited with /skills tailings.</td></tr><tr><td><b>Blast Mining</b> <span class="sub">from level 600</span></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo_modified">mcMMO, changed</span></td></tr>
+            <tr class="note"><td colspan="3">Crouch and right-click with a pickaxe while looking at a block of TNT and it lights, at up to a hundred blocks, through clear line of sight. mcMMO's eight ranks of extra ore are dropped outright: this server does not need the ore, it needs to not walk back down the tunnel. The damage reduction is deliberately narrow, and applies only to TNT this player lit themselves, because Blast Protection already covers explosions in general and a perk that duplicated it would be worth nothing. Nothing vanilla lights TNT at range: a lever needs redstone run to it and a bow needs a clear arc and a fire arrow.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 225,000 experience an hour when focused (measured, then corrected in play), 90,000 a level, level 1000 at 400 hours.
+  Two measurements, and this figure reconciles them. Over 1,480 recorded hours a focused miner broke 725 of these blocks per hour of total play, at 42.5 xp a block, which gave 42,500. In play on this server, with a beacon, mining paid about 680,000 an hour: sixteen times as much, because every payout is per block and a beacon raises blocks per second. The rate here is that beacon rate taken at a third of total play, which is what a player gets when mining is their main activity but not their only one. Base follows at 0.4 times the rate, so level 1000 still arrives at four hundred total hours, and one level costs about eight minutes of solid beacon mining.</p>
+</section>
+<section class="skill">
+  <h3>Woodcutting</h3>
+  <p class="lede">Felling trees with an axe. The only skill whose ability breaks hundreds of blocks at once, so its limits matter more than its bonuses.</p>
+  <p class="ability"><b>Active ability — Tree Feller.</b> Fells a connected tree in one swing. The axe takes durability damage in proportion to the blocks felled.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Rhythm</b></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Breaking a log grants a short Haste buff, refreshed on each log. A log is hardness 2.0, so instant breaking needs a mining speed of 60. An Efficiency V diamond axe reaches 34 and netherite 35; Haste III takes those to 54 and 56, and only Haste IV reaches 61 and 63. Haste IV cannot be obtained in vanilla.</td></tr><tr><td><b>Forester</b> <span class="sub">from level 200</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Flat once unlocked, which is why it carries one rank and no ceiling: the rank is the ceiling. A tree taken by Tree Feller plants itself again where it stood, from a sapling in your own pack. It costs the sapling, so nothing is made out of nothing; what it saves is the walk back and the aim. Nothing is planted if the ground will not hold it or if you are out of saplings.</td></tr><tr><td><b>Timber Haul</b> <span class="sub">from level 300</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">What a felled tree dropped goes into your pack instead of lying around the stump. Nothing extra is produced and nothing is lost: anything that will not fit stays on the ground, because a full inventory is not a reason to delete a log. It also takes dozens of item entities off the server a few ticks after a big tree comes down, which on a server with tree farms is not a small thing.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 100,000 experience an hour when focused (measured, then doubled), 40,000 a level, level 1000 at 400 hours.
+  Exactly double the measured figure, which was 20,000. Only a little, deliberately: farms are meant to be rewarded and a planted sapling now counts. This is the skill with no brake at all, since no log fades, so it is the one to watch. Base stays at 0.4 times the rate.</p>
+</section>
+<section class="skill">
+  <h3>Excavation</h3>
+  <p class="lede">Digging with a shovel. Nothing was added to mcMMO here. The whole value of the skill is the treasure table, which is rewritten from junk into collectibles.</p>
+  <p class="ability"><b>Active ability — Giga Drill Breaker.</b> A temporary Efficiency +5 on the shovel, near-instant digging, and three treasure rolls per block instead of one.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Archaeology</b></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo_modified">mcMMO, changed</span></td></tr>
+            <tr class="note"><td colspan="3">The chance that a dug block turns up something from the shared treasure table in data/skills/_treasure.json. mcMMO's eight ranks gated which tier of its table was reachable; this does not, because the tiers here carry weights instead, and a weight says the same thing more honestly. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 168,750 experience an hour when focused (measured, then set against mining), 67,500 a level, level 1000 at 400 hours.
+  Three quarters of mining. Excavation is pure volume: there is no equivalent of an iron or diamond seam to lift a session, so a digger who breaks the same number of blocks as a miner earns less by chance and more by effort, and the cheaper level is what pays that back. Raised from 15,840 after mining was corrected; the old figure came from 1,480 recorded hours of play by players who were not standing in a beacon. Base stays at 0.4 times the rate, so level 1000 still arrives at four hundred total hours.</p>
+</section>
+<section class="skill">
+  <h3>Herbalism</h3>
+  <p class="lede">Harvesting crops and plants. The one gathering skill that keeps its double drops, because several plants genuinely cannot be farmed.</p>
+  <p class="ability"><b>Active ability — Green Terra.</b> Triple drops while active, and interacting with dirt or dirt path converts it to grass. Kept for its terraforming value.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Double Drops</b></td>
+            <td class="r nowrap">100%</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Copied from mcMMO. Kept despite the no-yield rule because flowers, rare plants and decorative growth cannot be farmed. Past 100% the overflow cascades into triples.</td></tr><tr><td><b>Farmer's Diet</b></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Extra hunger points restored when eating. mcMMO's five ranks, unchanged.</td></tr><tr><td><b>Green Thumb</b> <span class="sub">from level 100</span></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">A crop harvested at full growth plants itself again, taking one seed out of your pack to do it. mcMMO's four ranks are kept as the four steps of one chance, because four names for one mechanic is four unlock messages for the same thing. It only ever replants what was already there, so a wheat field stays a wheat field.</td></tr><tr><td><b>Row Harvest</b> <span class="sub">from level 400</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Breaking one fully grown crop takes the whole connected run of the same crop with it, and Green Thumb replants every one of them on the way through. This is the perk that turns a farm into a single swing instead of a hundred, which is the whole reason herbalism is on this server. Only fully grown crops are taken, so a mixed-age bed is never flattened.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 77,200 experience an hour when focused (measured, then doubled), 25,000 a level, level 1000 at 400 hours.
+  Exactly double the measured figure, which was 15,440. Only a little, deliberately: the farmable staples already hold themselves in check by fading - wheat halves by level 200, sugar cane by 150, bamboo and short grass by 50 - and farms are meant to be rewarded on this server now that a sown crop counts. Well short of mining, which is the intent. Base stays at 0.4 times the rate.</p>
+</section>
+<section class="skill">
+  <h3>Fishing</h3>
+  <p class="lede">Fishing was only ever about novelty rather than materials, so mcMMO's set survives almost untouched. Master Angler is the one cut: it is the Lure enchantment.</p>
+  <p class="ability none">No active ability.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Treasure Hunter</b></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">The chance that a catch brings something from the shared treasure table up with it, on top of whatever the game's own fishing table already gave. It is a far higher chance than Archaeology's because a cast takes fifteen seconds and a shovel swing takes a quarter of one; the two work out to a relic about every four or five hours either way, which is the point of sharing one table.</td></tr><tr><td><b>Ice Fishing</b> <span class="sub">from level 50</span></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">The bobber melts a hole in ice where it lands, so a frozen lake can be fished without digging it open first. Copied from mcMMO unchanged. It melts to water rather than to air, so the hole is fishable the moment it appears, and in a cold biome it freezes over again on its own.</td></tr><tr><td><b>Shake</b> <span class="sub">from level 150</span></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Hook a mob and whatever it is holding comes loose. Axes already take a weapon out of a mob's hand, so this is deliberately the other way of doing it rather than a better one: Axes is a chance, in melee, on the main hand alone, while this is certain, at the length of a cast, and reaches the off hand too. The cost is already charged by the game, which takes five points off the rod for hooking a mob against one for a fish, so nothing extra is taken here. Mobs only, never players.</td></tr><tr><td><b>Magic Hunter</b> <span class="sub">from level 200</span></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">A share of what Treasure Hunter finds comes up as a randomly enchanted book instead of an item from the table. Instead, not as well: the rate of finds is Treasure Hunter's and this only changes what they turn out to be, so a fifth of finds becoming books also means a fifth fewer rolls on the relic tier. That is the trade, and it is meant to be felt.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 80,000 experience an hour when focused (assumed), 32,000 a level, level 1000 at 400 hours.
+  Ten fish in 1,480 recorded hours, so there is nothing to measure. A hundred catches an hour is assumed for someone actually fishing.</p>
+</section>
+<section class="skill">
+  <h3>Swords</h3>
+  <p class="lede">Melee with a sword. Almost everything mcMMO offers here is extra damage, which is worthless against endgame gear, so this skill is rebuilt around sustain, speed of killing, and collectibles.</p>
+  <p class="ability"><b>Active ability — Serrated Strikes.</b> Every hit deals 25% of its damage to all enemies within 2.5 blocks of the target. The number of extra targets is set by the sword's material, from 1 for wood to 4 for diamond.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Lifesteal</b></td>
+            <td class="r nowrap">15%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">A share of the damage you deal comes back as health.</td></tr><tr><td><b>Finisher</b> <span class="sub">from level 400</span></td>
+            <td class="r nowrap">20%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">A mob below this share of its maximum health dies in one hit.</td></tr><tr><td><b>Sever</b> <span class="sub">from level 200</span></td>
+            <td class="r nowrap">25%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Chance for a mob to drop its head. The five excluded mobs already drop heads to a charged creeper, so boosting them would duplicate an existing route. Built against the More Mob Heads datapack, which covers 84 mobs: on a sword kill the mod rolls this chance itself and then asks that datapack's own table for the head, so the texture, the name, the note-block sound and the per-variant versions all come from the pack rather than being copied here. No loot table is modified. Without the datapack installed the perk quietly does nothing.</td></tr><tr><td><b>Momentum</b> <span class="sub">from level 150</span></td>
+            <td class="r nowrap">4 HP</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Bonus damage at a full streak of five unbroken hits, built up a fifth at a time. Taking any damage resets it to nothing.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 5,800 experience an hour when focused (measured), 2,320 a level, level 1000 at 400 hours.
+  A fighter dealt 465 damage points per hour of total play. All of it counts when one weapon is used, rather than the half a split player earns.</p>
+</section>
+<section class="skill">
+  <h3>Axes</h3>
+  <p class="lede">Melee with an axe. mcMMO's flat damage perks are dropped; what survives is the two that feel good, plus Unarmed's Disarm rehoused here, since vanilla axes already disable shields.</p>
+  <p class="ability"><b>Active ability — Skull Splitter.</b> Each hit cleaves nearby enemies, plus a knockback shockwave that mcMMO does not have.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Critical Strikes</b></td>
+            <td class="r nowrap">45%</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">mcMMO's own number was 0% at level 0 to 37.5% at level 1000. Raised to 45% after play, because a critical is the main thing an axe does and three hits in eight read as too few. Crits feel good even when the damage itself is unnecessary, which is the whole reason this is kept on a post-scarcity server.</td></tr><tr><td><b>Disarm</b></td>
+            <td class="r nowrap">30%</td><td><span class="tag mcmmo_modified">mcMMO, changed</span></td></tr>
+            <tr class="note"><td colspan="3">Moved here from Unarmed, and retargeted at MOBS, not players: taking a bow off a skeleton or a crossbow off a pillager neutralises a ranged enemy. Vanilla axes already disable shields, so this is the axe's existing job.</td></tr><tr><td><b>Greater Impact</b> <span class="sub">from level 250</span></td>
+            <td class="r nowrap">—</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Flat in mcMMO and flat here, which is why it carries a single rank and no ceiling: the rank is the ceiling. The launch is the fun part, and a chance that climbed with level would turn every axe blow into a punt. A quarter of axe blows against an unarmoured target hit for two points more and throw it into the air. Any armour at all cancels it, which is mcMMO's own rule and the reason it never becomes a way to keep a geared player permanently airborne.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 5,800 experience an hour when focused (measured), 2,320 a level, level 1000 at 400 hours.
+  The same damage rate as Swords, because the two weapons are interchangeable in practice.</p>
+</section>
+<section class="skill">
+  <h3>Archery</h3>
+  <p class="lede">Shooting a bow. The thinnest skill in the mod, because almost every idea for it already exists as an enchantment or as a crossbow. What is left is the three things vanilla genuinely cannot do.</p>
+  <p class="ability none">No active ability.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Arrow Retrieval</b></td>
+            <td class="r nowrap">100%</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Recover arrows from the mobs you kill. mcMMO's own, unchanged.</td></tr><tr><td><b>Recall</b> <span class="sub">from level 300</span></td>
+            <td class="r nowrap">80%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">A fired arrow returns to you after it lands, wherever it landed. This is NOT Infinity: it recovers the arrow rather than never spending it, and it works on tipped and spectral arrows, which Infinity refuses.</td></tr><tr><td><b>Spoils</b> <span class="sub">from level 50</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">What an arrow kill drops arrives in the shooter's pack instead of on the ground where the mob was standing. Nothing is added and nothing is multiplied: the same drops, in a different place. Archery is the only weapon that kills at a distance, so it is the only weapon whose kills are a walk away, and this is what pays for the walk. It unlocks at 50 because archery otherwise offers a player nothing at all for its first hundred hours.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 6,800 experience an hour when focused (measured), 2,720 a level, level 1000 at 400 hours.
+  The same damage rate, at archery’s higher value per point. Nobody on the server uses a bow, so this is what an archer would earn, not what anyone did.</p>
+</section>
+<section class="skill">
+  <h3>Maces</h3>
+  <p class="lede">The mace rewards falling onto things. mcMMO's flat damage and PvP perks are dropped; what is added leans into the slam, which is the weapon's actual identity.</p>
+  <p class="ability none">No active ability.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Crush</b></td>
+            <td class="r nowrap">12%</td><td><span class="tag mcmmo_modified">mcMMO, changed</span></td></tr>
+            <tr class="note"><td colspan="3">mcMMO uses a flat damage bonus across four ranks. Changed to a small percentage, as requested, so it stays proportionate to a weapon whose damage already scales with fall distance.</td></tr><tr><td><b>Cripple</b> <span class="sub">from level 100</span></td>
+            <td class="r nowrap">40%</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Chance of Slowness on hit, scaled by attack charge. mcMMO's own. Control beats damage on this server.</td></tr><tr><td><b>Ground Pound</b> <span class="sub">from level 300</span></td>
+            <td class="r nowrap">6 blocks</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">The radius of the slam's shockwave. Vanilla's wind burst is fixed; this grows.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 4,900 experience an hour when focused (measured), 1,960 a level, level 1000 at 400 hours.
+  The same damage rate, at the mace’s lower value per point.</p>
+</section>
+<section class="skill">
+  <h3>Acrobatics</h3>
+  <p class="lede">Surviving falls, slipping punches and moving quietly. Copied from mcMMO almost unchanged, because mobility was never about scarcity. The only skill with no active ability.</p>
+  <p class="ability none">No active ability.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Roll</b></td>
+            <td class="r nowrap">100%</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Copied exactly from mcMMO. This is NOT fall immunity: a normal Roll negates at most 7 HP of fall damage. Sneaking while falling makes it a Graceful Roll, which doubles both the chance and the cap, to 14 HP. Anything above that still hurts, which is why no tail is needed.</td></tr><tr><td><b>Dodge</b></td>
+            <td class="r nowrap">50%</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Halves the incoming hit rather than avoiding it. It never procs when the halved damage would still be lethal. It also needs a second to recover between dodges, so a player surrounded by mobs cannot dodge every blow at once: being surrounded has to stay dangerous.</td></tr><tr><td><b>Silent Step</b> <span class="sub">from level 100</span></td>
+            <td class="r nowrap">60%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Reduces HEARING only: sculk sensors, vibrations and mobs reacting to footfalls. The Warden is excluded deliberately, so the deep dark stays frightening.</td></tr><tr><td><b>Soft Boots</b> <span class="sub">from level 250</span></td>
+            <td class="r nowrap">40%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Reduces SIGHT only: the radius at which a mob spots you and starts pathing over. Also stops you trampling crops, which may already be a Feather Falling behaviour and needs checking in game.</td></tr><tr><td><b>Trailblazer</b> <span class="sub">from level 400</span></td>
+            <td class="r nowrap">80%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Movement speed on dirt path blocks, lingering a few seconds after leaving the path so junctions do not stutter. The game grants speed in whole steps of a fifth, so this lands on Speed II where it unlocks, Speed III about two thirds of the way, and Speed IV at level 1000. Speed II is the most a potion gives, so only the top rank is something vanilla cannot already do, which is the point. Gives paths a reason to exist, which no vanilla mechanic does. Not Soul Speed: different block, different world.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 6,000 experience an hour when focused (assumed), 2,400 a level, level 1000 at 400 hours.
+  The game records distance fallen but not damage taken from it, so this cannot be measured. Ten health points of fall damage an hour in normal play is assumed.</p>
+</section>
+<section class="skill">
+  <h3>Alchemy</h3>
+  <p class="lede">Brewing. One of only three skills that survives this server almost unchanged, because potions were never about materials. Batch Brewing was cut as a yield perk in disguise.</p>
+  <p class="ability none">No active ability.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Catalysis</b></td>
+            <td class="r nowrap">300%</td><td><span class="tag mcmmo">mcMMO's own</span></td></tr>
+            <tr class="note"><td colspan="3">Brewing speed, from normal at level 0 to four times as fast at level 1000. Written as the percentage ADDED, so 300% is mcMMO's 4.0x.</td></tr><tr><td><b>Longer Fuse</b> <span class="sub">from level 100</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Every potion you brew lasts longer than the game would allow, by this much. Redstone already extends a potion; this is headroom above that cap, and it is applied to the bottle as it leaves the stand rather than to whoever drinks it, so a potion brewed by a master is still long when somebody else drinks it. This absorbed the five Concoctions milestones, whose own idea was ingredients the game does not accept: that would have meant rewriting what a brewing stand will take, while this reaches the same place by the same route the crafting perks use. One mechanic with five steps beats five names for one mechanic.</td></tr><tr><td><b>Stable Mixture</b></td>
+            <td class="r nowrap">100%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">How much of the normal falloff is removed from a splash potion at range. At 100% a splash potion is full strength anywhere in its radius. Nothing in vanilla does this.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 12,000 experience an hour when focused (assumed), 4,800 a level, level 1000 at 400 hours.
+  Recorded brewing-stand use is too casual to calibrate on. Forty effect potions an hour is assumed for a focused brewer.</p>
+</section>
+<section class="skill">
+  <h3>Smithing</h3>
+  <p class="lede">Repair and Smithing merged into one skill. Its job: everything you make, mend and improve. Its identity: gear you make yourself beats gear you trade for.</p>
+  <p class="ability none">No active ability.</p>
+  <table class="perks"><thead><tr><th>Perk</th><th class="r">At level 1000</th><th>Origin</th></tr></thead><tbody><tr><td><b>Mending Efficiency</b></td>
+            <td class="r nowrap">100%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Each experience orb that Mending consumes restores more durability. This matters precisely because vanilla experience is the one thing still scarce here.</td></tr><tr><td><b>Template Saver</b> <span class="sub">from level 150</span></td>
+            <td class="r nowrap">approaches 100%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">Chance to keep a smithing template when it is consumed. The asymptotic curve is correct here and nowhere else in this mod: a probability genuinely cannot pass 100%, so approaching it forever is the right shape. Level 300 gives 50%, level 900 gives 75%, level 2700 gives 90%.</td></tr><tr><td><b>Reforge</b> <span class="sub">from level 450</span></td>
+            <td class="r nowrap">60%</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">At an anvil: the enchanted piece in the left slot, an amethyst shard in the right, and the enchantment's own name typed into the rename box. The anvil then quotes a price in experience levels, three times the level being attempted, so Efficiency IV to V costs fifteen. Take the result and that one enchantment rises by one, holds, or falls by one. Nothing else on the piece is touched, it never passes the enchantment's natural maximum, and it never destroys it outright. The number here is the chance it rises; the chance it falls runs from 40 per cent down to 5 across the same range, and the two figures are fall_chance_at_zero and fall_chance_at_1000 rather than a curve, because a curve in this file only ever climbs. It unlocks at 400 rather than at 0, which is a change made on 31 December 2026 when it was finally built: below level 421 the chance of falling is higher than the chance of rising, so an earlier unlock would have been a button that costs experience to make your gear worse. 400 is where the gamble becomes roughly even, and it improves from there. The outcome is rolled when the result is taken, not when it is previewed, so retyping the name is not a way to re-roll it.</td></tr><tr><td><b>Forging: Unbreaking</b> <span class="sub">from level 300</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">One extra level of the enchantment on anything you craft that can wear out, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. Unbreaking I on a fresh tool is small, and an anvil can still take it the rest of the way. What it buys is a reason to craft at all. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.</td></tr><tr><td><b>Forging: Efficiency</b> <span class="sub">from level 600</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">One extra level of the enchantment on a crafted pickaxe, axe, shovel or hoe, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. This is the one with teeth. Breaking stone in a single tick needs a mining speed of 45. A diamond pickaxe at Efficiency V reaches 34 and netherite 35, so neither gets there; at Efficiency VI diamond reaches exactly 45 and netherite 46. A crafted pickaxe can therefore instant-break stone and a traded one never can. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.</td></tr><tr><td><b>Forging: Protection</b> <span class="sub">from level 800</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">One extra level of the enchantment on crafted armour, granted the moment it leaves the crafting grid and past the level the game would otherwise allow. The last of the three and the most expensive, because armour is the slot a player is least willing to replace. Trading and looting are untouched, which is the whole point: this is what crafting buys that a villager cannot sell.</td></tr><tr><td><b>Forging Mastery</b> <span class="sub">from level 1000</span></td>
+            <td class="r nowrap">—</td><td><span class="tag new">new</span></td></tr>
+            <tr class="note"><td colspan="3">The last thing smithing has to offer. Half of crafted digging tools leave the grid with one of two things the game will not otherwise give: Silk Touch II, or Fortune V. Which one is a coin toss, and the game treats the two as mutually exclusive anyway, so a tool is one or the other for life. Fortune V averages 3.14 drops an ore against Fortune III's 2.20, which is 43 per cent more and comfortably short of double; those figures come from the game's own ore_drops formula, where the multiplier is a uniform roll from one to the level plus one with the bottom two outcomes both counting as one. Silk Touch II is the more interesting of the two: at that level a tool can take a monster spawner out of the ground, and the spawner it drops keeps its own spawn data, so it still spawns whatever it spawned before. That threshold is spawner_silk_touch_level here rather than buried in the code, because it is exactly the kind of number a server owner will want to change.</td></tr></tbody></table>
+  
+  <p class="cap">Levelling: 7,000 experience an hour when focused (assumed), 2,800 a level, level 1000 at 400 hours.
+  Recorded anvil use runs at three operations an hour. Ten an hour is assumed for a player deliberately smithing.</p>
+</section>
+</div>
+
+<!-- treasure + limits -->
+<div class="page">
+  <h2>11 &nbsp; Treasure, limits and open questions</h2>
+  <section class="block">
+    <h3>The treasure table</h3>
+    <p>Excavation's whole value is its treasure, and mcMMO's default table is junk: sticks, feathers, bones, string. It is replaced with the two things on this server that genuinely cannot be farmed.</p>
+    <table>
+      <thead><tr><th>Tier</th><th>Contents</th><th class="r">Odds each</th></tr></thead>
+      <tbody>
+        <tr><td>Collectible</td><td>The 22 pottery sherds</td><td class="r">~0.05%</td></tr>
+        <tr><td>Trophy</td><td>The 16 armour trim templates</td><td class="r">~0.01%</td></tr>
+        <tr><td>Trophy</td><td>Flow and Guster sherds, Bolt trim</td><td class="r">rarer still</td></tr>
+      </tbody>
+    </table>
+    <p>Source blocks match origin — sherds from sand and gravel, trims from soil suiting their biome — so the skill converges on vanilla's own archaeology. A trim is a one-time unlock, because finding one allows infinite duplication with diamonds.</p>
+  </section>
+  <section class="block">
+    <h3>What is honestly not known</h3>
+    <ul>
+      <li><b>Four of twelve rates are guesses.</b> Fishing, Alchemy, Smithing and Acrobatics have no usable recordings behind them.</li>
+      <li><b>The sample is three players in two worlds.</b> All three play quite differently, but it is still three people.</li>
+      <li><b>One instant-break calculation sits exactly on the line.</b> A crafted diamond pickaxe reaches a mining speed of exactly 45 against stone's requirement of 45, and needs testing in game rather than on paper.</li>
+      <li><b>Two mechanics need checking against this version:</b> whether crop trampling is already prevented by Feather Falling, and which attribute actually governs how far away a mob notices a player.</li>
+    </ul>
+  </section>
+  <section class="block">
+    <h3>Status</h3>
+    <p>The design and the data are complete and internally consistent: twelve skill files, a schema that validates them, a tuning tool that reads them, two checking tools, and this document, all generated from the same source. <b>No mod code has been written.</b> Nothing in here has yet run inside Minecraft.</p>
+  </section>
+</div>
+
+</body></html>
