@@ -54,7 +54,7 @@ At an anvil: the enchanted piece in the left slot, an amethyst shard in the righ
 
 | Level | Strength |
 |---:|---|
-| 400 | 24% chance |
+| 450 | 27% chance |
 | 500 | 30% chance |
 | 1,000 | 60% chance |
 | 2,000 | 61% chance |
@@ -98,3 +98,7 @@ The last thing smithing has to offer. Half of crafted digging tools leave the gr
 
 > [!warning] Hard ceiling
 > It never goes above 50% chance, however high the level.
+
+## How levelling works
+
+Every level of Smithing costs the same 2,800 XP, so your level is a straight measure of the hours you have put in. There is no soft cap and no reset.

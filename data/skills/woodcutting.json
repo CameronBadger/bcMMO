@@ -73,7 +73,7 @@
       "unit": "percent_chance",
       "ranks": [
         {
-          "level": 100,
+          "level": 200,
           "value": 100,
           "note": "Always, once it is unlocked. A sapling either goes back in or it does not."
         }

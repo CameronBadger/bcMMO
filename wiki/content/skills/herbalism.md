@@ -129,4 +129,4 @@ Triple drops while active, and interacting with dirt or dirt path converts it to
 
 ## How levelling works
 
-Every level of Herbalism costs the same 30,880 XP, so your level is a straight measure of the hours you have put in. There is no soft cap and no reset.
+Every level of Herbalism costs the same 25,000 XP, so your level is a straight measure of the hours you have put in. There is no soft cap and no reset.

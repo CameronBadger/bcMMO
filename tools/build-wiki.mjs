@@ -208,7 +208,9 @@ function buildPage(s) {
   out += `| One level costs | ${num(levelCost(xp, 1))} XP |\n`;
   out += `| A typical hour earns | ${num(xp.estimated_xp_per_hour)} XP, about ${(xp.estimated_xp_per_hour / levelCost(xp, 1)).toFixed(1)} levels |\n`;
   out += `| One level is worth | about ${Math.round(minutesPerLevel(xp, 1))} minutes of play |\n`;
-  out += `| Level 1000 takes | about ${num(xp.intended_hours_to_knee)} hours |\n`;
+  // Computed, not the intended_hours_to_knee figure: that is the design target, and a skill
+  // whose cost has been retuned no longer matches it. Herbalism is the first such skill.
+  out += `| Level 1000 takes | about ${num(Math.round(1000 * levelCost(xp, 1) / xp.estimated_xp_per_hour))} hours |\n`;
   out += `| Perks | ${(s.perks || []).length}${s.active_ability ? ', plus one active ability' : ''} |\n\n`;
 
   const sorted = Object.entries(xp.sources || {}).sort((a, b) => b[1] - a[1]);
