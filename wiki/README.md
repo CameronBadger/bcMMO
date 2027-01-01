@@ -21,6 +21,13 @@ see `docs/ISSUES.md`. Only the project's name changed.
     content/differences.md   Generated from the `origin` each perk and ability
                        carries. Counts and lists what is new, taken from mcMMO
                        and changed.
+    content/experience.md    Generated. The evidence behind the figures; its
+                       hours and record counts are counted out of
+                       data/measured/observed.json rather than restated.
+    content/experience-rates.svg  The chart, emitted here by the mod side. It
+                       must live in content/, not static/ - the publish
+                       workflow copies only named files out of static/, so
+                       anything else there looks right and 404s on the site.
     content/skills/    One page per skill. Generated. Never edit by hand.
     quartz.config.yaml Site settings, palette and fonts.
     styles/custom.scss The "Signpost" skin: plank header, grass rules, panels.

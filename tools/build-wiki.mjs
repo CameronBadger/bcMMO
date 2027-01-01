@@ -25,6 +25,7 @@ import url from 'node:url';
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const SKILLS_DIR = path.join(ROOT, 'data', 'skills');
 const CONTENT_DIR = path.join(ROOT, 'wiki', 'content');
+const OBSERVED = path.join(ROOT, 'data', 'measured', 'observed.json');
 const OUT_DIR = path.join(CONTENT_DIR, 'skills');
 
 if (!fs.existsSync(SKILLS_DIR)) {
@@ -560,6 +561,90 @@ function buildPacingPage(skills) {
   return out;
 }
 
+/** Where the figures come from, and how far to trust them. Generated, and the
+ *  evidence figures are counted out of data/measured/observed.json rather than
+ *  restated: a hand-written "about 1,750 hours" sat wrong in this repository for
+ *  some time precisely because somebody typed it once. */
+function buildExperiencePage(skills) {
+  const obs = JSON.parse(fs.readFileSync(OBSERVED, 'utf8'));
+  const servers = Object.keys(obs.worlds || {});
+  const records = servers.flatMap(w => obs.worlds[w]);
+  const hours = records.reduce((t, r) => t + (r.hours || 0), 0);
+  const longest = records.reduce((m, r) => Math.max(m, r.hours || 0), 0);
+
+  const assumed = skills.filter(s => (s.xp.rate_basis || '').startsWith('assumed'));
+  const measured = skills.length - assumed.length;
+
+  let out = '---\ntitle: Where the numbers come from\ntags:\n  - reference\n---\n\n';
+
+  out += 'Nothing on this wiki is invented, and nothing is a simulation. This page is the '
+       + 'working behind every figure, so that it is not lost.\n\n';
+
+  out += '## Two numbers decide a skill\n\n';
+  out += 'Both live in the skill\u2019s own file, and the mod reads the same file the wiki does.\n\n';
+  out += '- **What one level costs**, in XP. Every level costs the same; there is no curve.\n';
+  out += '- **What an hour earns**, in XP.\n\n';
+  out += 'Hours to level 1000 is the first divided into the second, a thousand times over. It is '
+       + '**worked out, never stored**, so a skill whose cost is retuned cannot go on advertising '
+       + 'its old pace. See [[pacing|How long things take]] for the table.\n\n';
+
+  out += '> [!warning] "Hours" means total time played\n';
+  out += '> Not hours spent on that skill. The server knows how long you played and what you did, '
+       + 'not how you split the time. A rate is what a player earns when that skill is their '
+       + '**main activity**, across all their play.\n\n';
+
+  out += '## The evidence\n\n';
+  out += `**${num(Math.round(hours))} hours of recorded play, across ${records.length} player `
+       + `records on ${servers.length === 2 ? 'two' : num(servers.length)} servers.** These are `
+       + 'the game\u2019s own statistics, copied off the servers. Not a simulation, not a guess.\n\n';
+  out += `The largest single record is about ${num(Math.round(longest))} hours, so the figures are `
+       + 'weighted heavily towards long-running play rather than a handful of short sessions.\n\n';
+  out += `Of the ${skills.length} skills, **${measured} rates are worked out from those statistics `
+       + `and ${assumed.length} are stated assumptions**. An assumption is marked as one in the `
+       + 'data and flagged on the pacing page, because a figure nobody measured should not be '
+       + 'dressed up as one somebody did.\n\n';
+
+  out += '## How real play compares to the assumption\n\n';
+  out += '![Each skill\u2019s measured rate divided by the rate a focused player is assumed to earn]'
+       + '(experience-rates.svg)\n\n';
+  out += 'A dot on the dashed line is a player earning exactly the design rate. Left of it, '
+       + 'somebody who did less of that activity than the design assumes; right of it, more. '
+       + 'Hollow dots are pinned at the left edge and mean "barely touched it" rather than zero. '
+       + 'The scale is logarithmic, so each step is a multiple rather than an addition.\n\n';
+  out += '**Most dots sit left of the line, and that is the point rather than a problem.** The '
+       + 'design rate describes somebody whose main activity a skill is, and most recorded play is '
+       + 'somebody doing something else. Where a dot sits near or past the line, that player '
+       + 'really did specialise.\n\n';
+
+  const odd = skills.filter(s => {
+    const h = hoursTo1000(s.xp);
+    return h && Math.round(h) !== 400;
+  });
+  if (odd.length) {
+    out += '## The two deliberate exceptions\n\n';
+    out += 'Everything else lands on four hundred hours. These do not, by decision:\n\n';
+    for (const s of odd) {
+      out += `- **${s.display_name}**, which works out at about `
+           + `${num(Math.round(hoursTo1000(s.xp)))} hours. `;
+      out += stripRationale(stripPaths(s.xp._base_comment || '')) || 'Set deliberately off the standard pace.';
+      out += '\n';
+    }
+    out += '\n';
+  }
+
+  out += '## What the figures do not cover\n\n';
+  out += '- **Nothing here accounts for a farm.** A tree farm or a mob grinder beats every rate on '
+       + 'this wiki. Woodcutting has no fading source at all, so a tree farm is the fastest '
+       + 'woodcutting in the game. That is accepted rather than balanced against.\n';
+  out += '- **Acrobatics is absent from the chart.** The game records distance fallen but not the '
+       + 'damage taken from it, so there is nothing to measure and a dot would imply a precision '
+       + 'that does not exist.\n';
+  out += '- **Where a figure could not be measured, it says so** rather than being modelled and '
+       + 'presented as evidence.\n';
+
+  return out;
+}
+
 const ORIGIN_LABEL = {
   mcmmo: 'Taken from mcMMO',
   mcmmo_modified: 'Changed from mcMMO',
@@ -623,8 +708,14 @@ function buildDifferencesPage(skills) {
 
   if (taken.length) {
     out += '## Taken from mcMMO\n\n';
-    out += 'Kept because they already worked. Numbers may still have been retuned; each skill '
-         + 'page has the figures that actually run.\n\n';
+    out += 'Kept because they already worked.\n\n';
+    out += '> [!warning] This is a weaker claim than it looks\n';
+    out += '> It means **nothing in the perk’s own note contradicts it** — not that anybody '
+         + 'checked it against mcMMO. This project holds no copy of mcMMO’s figures, so there '
+         + 'is nothing to compare against; the only record of a change is whoever wrote the note '
+         + 'saying so. A perk could have been retuned without its note mentioning it.\n>\n';
+    out += '> Each skill page has the figures that actually run here, which is the part that is '
+         + 'certain.\n\n';
     out += '| Skill | Perk or ability |\n|---|---|\n';
     for (const e of taken) out += `| [[skills/${e.id}\\|${e.skill}]] | ${e.name}${e.ability ? ' *(ability)*' : ''} |\n`;
     out += '\n';
@@ -815,6 +906,7 @@ for (const id of wanted) {
 const WHOLE = picked.length ? [] : [
   ['pacing.md', () => buildPacingPage(allSkills(everySkill))],
   ['differences.md', () => buildDifferencesPage(allSkills(everySkill))],
+  ['experience.md', () => buildExperiencePage(allSkills(everySkill))],
 ];
 
 if (!checking) {

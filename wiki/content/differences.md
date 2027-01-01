@@ -53,7 +53,12 @@ These exist in mcMMO too, and work differently here. Where the data says what ch
 
 ## Taken from mcMMO
 
-Kept because they already worked. Numbers may still have been retuned; each skill page has the figures that actually run.
+Kept because they already worked.
+
+> [!warning] This is a weaker claim than it looks
+> It means **nothing in the perk’s own note contradicts it** — not that anybody checked it against mcMMO. This project holds no copy of mcMMO’s figures, so there is nothing to compare against; the only record of a change is whoever wrote the note saying so. A perk could have been retuned without its note mentioning it.
+>
+> Each skill page has the figures that actually run here, which is the part that is certain.
 
 | Skill | Perk or ability |
 |---|---|

@@ -31,6 +31,7 @@ is the same number the server runs on.
 - [[commands|Commands]] — everything `/skills` can do, and who may do it
 - [[pacing|How long things take]] — what a level costs in hours, skill by skill
 - [[differences|How this differs from mcMMO]] — what is borrowed, changed and new
+- [[experience|Where the numbers come from]] — the evidence behind every figure
 
 ## Start here
 
