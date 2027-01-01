@@ -24,7 +24,8 @@ import url from 'node:url';
 // with nothing to say about why.
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const SKILLS_DIR = path.join(ROOT, 'data', 'skills');
-const OUT_DIR = path.join(ROOT, 'wiki', 'content', 'skills');
+const CONTENT_DIR = path.join(ROOT, 'wiki', 'content');
+const OUT_DIR = path.join(CONTENT_DIR, 'skills');
 
 if (!fs.existsSync(SKILLS_DIR)) {
   console.error('No skill data at ' + SKILLS_DIR);
@@ -145,6 +146,19 @@ const RATIONALE = [
   'this server', 'mcmmo', 'vanilla', 'duplicat', 'nothing in the game', 'on purpose',
   'deliberately', 'the point', 'server owner', 'which is why', 'worth nothing',
 ];
+/** Player-facing prose should never name a file in this repository. The notes are
+ *  written by whoever is balancing the mod, so a path occasionally gets in:
+ *  excavation's note said "the shared treasure table in data/skills/_treasure.json",
+ *  and that sentence was live on the public site. Drop the path, keep the words.
+ *  A path that slips past this is caught by --check, which refuses to publish one. */
+function stripPaths(text) {
+  if (!text) return text;
+  return text
+    .replace(/\s+in\s+[\w./_-]*\/[\w._-]+\.(?:json|mjs|md)\b/gi, '')
+    .replace(/\s*\(?\b[\w./_-]*\/[\w._-]+\.(?:json|mjs)\)?/gi, '')
+    .replace(/\s+([.,;:])/g, '$1');
+}
+
 function stripRationale(notes) {
   if (!notes) return '';
 
@@ -158,10 +172,10 @@ function stripRationale(notes) {
   // final sentence with no closing punctuation; a split cannot lose text.
   const sentences = guarded.split(/(?<=[.!?])(?=\s|$)/);
   const kept = sentences.filter(s => !RATIONALE.some(m => s.toLowerCase().includes(m)));
-  return (kept.length ? kept : sentences.slice(0, 1))
+  return stripPaths((kept.length ? kept : sentences.slice(0, 1))
     .join('')
     .split(GUARD).join('.')
-    .trim();
+    .trim());
 }
 
 /* ------------------------------------------------------------------ maths */
@@ -433,6 +447,188 @@ function buildPage(s) {
   return out;
 }
 
+/* --------------------------------------------------------------- whole-wiki pages */
+
+/** Every skill's definition, in reading order, loaded once. */
+function allSkills(ids) {
+  return ids.map(id => JSON.parse(fs.readFileSync(path.join(SKILLS_DIR, id + '.json'), 'utf8')));
+}
+
+function perksOf(s) {
+  const p = s.perks || [];
+  return Array.isArray(p) ? p : Object.values(p);
+}
+
+/** Hours of play to reach level 1000, from the cost and the rate the data states. */
+function hoursTo1000(xp) {
+  const cost = levelCost(xp, 1), rate = xp.estimated_xp_per_hour;
+  if (!cost || !rate) return null;
+  return (cost * 1000) / rate;
+}
+
+/** "measured, then doubled" -> "Measured, then doubled". The data already words
+ *  these readably; they are not translated, only capitalised, so that a new
+ *  basis written in the data appears here without the generator being touched. */
+function basisPhrase(basis) {
+  if (!basis) return 'Not stated';
+  return basis.charAt(0).toUpperCase() + basis.slice(1);
+}
+
+/** How long a level takes, and why the number is what it is. Generated, because
+ *  every figure on it is already in the skill data and a hand-written version
+ *  would be wrong the first time a rate moved. */
+function buildPacingPage(skills) {
+  const rows = skills.map(s => ({
+    name: s.display_name,
+    id: s.skill,
+    cost: levelCost(s.xp, 1),
+    rate: s.xp.estimated_xp_per_hour,
+    basis: s.xp.rate_basis,
+    hours: hoursTo1000(s.xp),
+    assumed: (s.xp.rate_basis || '').startsWith('assumed'),
+  }));
+
+  const standard = rows.filter(r => r.hours && Math.round(r.hours) === 400);
+  const odd = rows.filter(r => r.hours && Math.round(r.hours) !== 400);
+  const assumed = rows.filter(r => r.assumed);
+
+  let out = '---\ntitle: How long things take\ntags:\n  - reference\n---\n\n';
+
+  out += `Every skill is paced to the same clock. ${standard.length} of the ${rows.length} `;
+  out += 'reach level 1000 at about **400 hours** of doing that skill as your main activity. ';
+  out += 'A level costs the same whatever level you are, so your number is a straight measure of '
+       + 'time spent, not of luck.\n\n';
+
+  if (odd.length) {
+    out += '> [!tip] The exceptions\n';
+    for (const r of odd) {
+      out += `> **${r.name}** is deliberately different: about ${num(Math.round(r.hours))} hours to 1000, `;
+      out += `not 400.\n`;
+    }
+    out += '>\n> Both were set that way on purpose, not by accident.\n\n';
+  }
+
+  out += '## Every skill, side by side\n\n';
+  out += '| Skill | One level costs | A typical hour earns | Hours to level 1000 |\n';
+  out += '|---|---|---|---:|\n';
+  for (const r of rows) {
+    out += `| [[skills/${r.id}\\|${r.name}]] | ${num(r.cost)} XP | ${num(r.rate)} XP `;
+    out += `| ${r.hours ? 'about ' + num(Math.round(r.hours)) : '\u2014'} |\n`;
+  }
+  out += '\n';
+
+  out += '## Where these rates come from\n\n';
+  out += `${rows.length - assumed.length} of the ${rows.length} rates are worked out from recorded play. `;
+  out += `${assumed.length === 1 ? 'The other is an estimate' : 'The other ' + assumed.length + ' are estimates'}`;
+  out += ', and the data says so rather than hiding it.\n\n';
+  out += '| Skill | Where the rate comes from |\n|---|---|\n';
+  for (const r of rows) {
+    out += `| ${r.name} | ${basisPhrase(r.basis)}${r.assumed ? ' \u2014 **not measured**' : ''} |\n`;
+  }
+  out += '\n';
+
+  out += '## What this means while you play\n\n';
+  out += '- **There is no soft cap and no reset.** Level 900 costs exactly what level 9 cost.\n';
+  out += '- **Cheap blocks fade.** Some sources are worth less as you climb, so a farm of the '
+       + 'easiest thing stops carrying a skill. Each skill page says which.\n';
+  out += '- **An estimated rate can move.** Where the table above says a rate was not measured, '
+       + 'it may be corrected once there is real play to measure.\n';
+
+  return out;
+}
+
+const ORIGIN_LABEL = {
+  mcmmo: 'Taken from mcMMO',
+  mcmmo_modified: 'Changed from mcMMO',
+  new: 'New in bcMMO',
+};
+
+/** How this mod differs from mcMMO, generated from the `origin` each perk and
+ *  ability carries. Hand-written prose would need maintaining by somebody who
+ *  remembered to; this cannot fall behind the data. */
+function buildDifferencesPage(skills) {
+  const entries = [];
+  for (const s of skills) {
+    for (const p of perksOf(s)) {
+      entries.push({ skill: s.display_name, id: s.skill, name: p.name || p.id,
+                     origin: p.origin, notes: p.notes, ability: false });
+    }
+    const a = s.active_ability;
+    // An ability has no `notes`; what it does is in `effect`, and that is where
+    // the difference from mcMMO is actually written.
+    if (a) entries.push({ skill: s.display_name, id: s.skill, name: a.name || a.id,
+                          origin: a.origin, notes: a.notes || a.effect, ability: true });
+  }
+
+  const by = o => entries.filter(e => e.origin === o);
+  const changed = by('mcmmo_modified'), taken = by('mcmmo'), fresh = by('new');
+  const unlabelled = entries.filter(e => !ORIGIN_LABEL[e.origin]);
+
+  let out = '---\ntitle: How this differs from mcMMO\ntags:\n  - reference\n---\n\n';
+
+  out += 'bcMMO borrowed mcMMO\u2019s idea, not its code. No mcMMO source is in this project; '
+       + 'it is a separate mod, and it is not affiliated with or endorsed by mcMMO\u2019s '
+       + 'developers.\n\n';
+
+  out += 'Every perk and ability records where it came from, so this page is counted from the '
+       + 'mod\u2019s own data rather than remembered.\n\n';
+
+  out += '| Where it came from | How many |\n|---|---:|\n';
+  out += `| ${ORIGIN_LABEL.new} | ${fresh.length} |\n`;
+  out += `| ${ORIGIN_LABEL.mcmmo} | ${taken.length} |\n`;
+  out += `| ${ORIGIN_LABEL.mcmmo_modified} | ${changed.length} |\n`;
+  out += `| **Total** | **${entries.length}** |\n\n`;
+
+  if (changed.length) {
+    out += '## Changed from mcMMO\n\n';
+    out += 'These exist in mcMMO too, and work differently here. Where the data says '
+         + 'what changed, it is quoted.\n\n';
+    const described = changed.filter(e => stripRationale(e.notes));
+    for (const e of described) {
+      out += `### ${e.name}\n\n`;
+      out += `*${e.skill}${e.ability ? ', active ability' : ''}.* `;
+      out += stripRationale(e.notes) + '\n\n';
+    }
+    const bare = changed.filter(e => !stripRationale(e.notes));
+    if (bare.length) {
+      out += '### Also changed\n\n';
+      out += 'Changed from mcMMO, with the detail on the skill page rather than here.\n\n';
+      for (const e of bare) out += `- [[skills/${e.id}\\|${e.name}]], in ${e.skill}\n`;
+      out += '\n';
+    }
+  }
+
+  if (taken.length) {
+    out += '## Taken from mcMMO\n\n';
+    out += 'Kept because they already worked. Numbers may still have been retuned; each skill '
+         + 'page has the figures that actually run.\n\n';
+    out += '| Skill | Perk or ability |\n|---|---|\n';
+    for (const e of taken) out += `| [[skills/${e.id}\\|${e.skill}]] | ${e.name}${e.ability ? ' *(ability)*' : ''} |\n`;
+    out += '\n';
+  }
+
+  if (fresh.length) {
+    out += '## New in bcMMO\n\n';
+    out += `${fresh.length} of the ${entries.length} have no mcMMO equivalent.\n\n`;
+    out += '| Skill | Perk or ability |\n|---|---|\n';
+    for (const e of fresh) out += `| [[skills/${e.id}\\|${e.skill}]] | ${e.name}${e.ability ? ' *(ability)*' : ''} |\n`;
+    out += '\n';
+  }
+
+  if (unlabelled.length) {
+    out += '> [!warning] Not yet labelled\n';
+    out += `> ${unlabelled.length} entries carry no origin and are missing from the counts above.\n\n`;
+  }
+
+  out += '## The bigger differences\n\n';
+  out += '- **It is built for Fabric**, not for Bukkit or Paper.\n';
+  out += '- **Every number is in a data file** that ships inside the mod, and this wiki is '
+       + 'generated from those same files.\n';
+  out += '- **One pace for every skill.** See [[pacing|How long things take]].\n';
+
+  return out;
+}
+
 /* ------------------------------------------------------------- the skill list */
 
 /** Every skill the mod actually ships, taken from the data folder rather than from a
@@ -533,6 +729,48 @@ function indexFaults(ids) {
   return faults;
 }
 
+/* ----------------------------------------------------------- the commands page */
+
+/** The commands page is written by hand, because it describes code rather than
+ *  data and there is nothing to generate it from. What can be checked is that it
+ *  lists the same commands as docs/COMMANDS.md, which is itself kept against the
+ *  source. So a command added to the mod reaches the wiki or the build fails. */
+function commandFaults() {
+  const src = path.join(ROOT, 'docs', 'COMMANDS.md');
+  const page = path.join(CONTENT_DIR, 'commands.md');
+  const faults = [];
+  if (!fs.existsSync(src)) return ['docs/COMMANDS.md is missing; the commands page cannot be checked'];
+  if (!fs.existsSync(page)) return ['wiki/content/commands.md is missing'];
+
+  // "/skills tailings add <block>" -> "skills tailings add", and
+  // "/skills display on\|off" -> both "skills display on" and "skills display off",
+  // so the two files may write a choice either way round without disagreeing.
+  function commands(text) {
+    const found = new Set();
+    for (const m of text.matchAll(/`\/skills([^`]*)`/g)) {
+      const body = m[1].replace(/<[^>]*>/g, ' ');           // drop <player>, <block>
+      const parts = body.split(/\s+/).filter(Boolean);
+      let paths = ['skills'];
+      for (const part of parts) {
+        const choices = part.replace(/\\/g, '').split('|').filter(Boolean);
+        if (!choices.length || !/^[a-z]+$/.test(choices[0])) break;
+        paths = paths.flatMap(base => choices.map(c => base + ' ' + c));
+      }
+      for (const pth of paths) found.add(pth);
+    }
+    return found;
+  }
+
+  const inSrc = commands(fs.readFileSync(src, 'utf8'));
+  const inPage = commands(fs.readFileSync(page, 'utf8'));
+  const missing = [...inSrc].filter(c => !inPage.has(c));
+  const extra = [...inPage].filter(c => !inSrc.has(c));
+
+  if (missing.length) faults.push('wiki/content/commands.md never mentions: /' + missing.join(', /'));
+  if (extra.length) faults.push('wiki/content/commands.md mentions commands docs/COMMANDS.md does not: /' + extra.join(', /'));
+  return faults;
+}
+
 /* ------------------------------------------------------------------ main */
 
 const args = process.argv.slice(2);
@@ -549,11 +787,23 @@ for (const id of wanted) {
   }
 }
 
+// The two whole-wiki pages are built from every skill at once, so they are only
+// written when no single skill was named on the command line.
+const WHOLE = picked.length ? [] : [
+  ['pacing.md', () => buildPacingPage(allSkills(everySkill))],
+  ['differences.md', () => buildDifferencesPage(allSkills(everySkill))],
+];
+
 if (!checking) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   for (const id of wanted) {
     const file = path.join(OUT_DIR, id + '.md');
     fs.writeFileSync(file, renderPage(id));
+    console.log('wrote ' + path.relative(ROOT, file));
+  }
+  for (const [name, build] of WHOLE) {
+    const file = path.join(CONTENT_DIR, name);
+    fs.writeFileSync(file, build());
     console.log('wrote ' + path.relative(ROOT, file));
   }
   process.exit(0);
@@ -577,8 +827,39 @@ for (const id of wanted) {
   }
 }
 
-// Only meaningful over the whole set, so skip it when one skill was named.
-if (!picked.length) faults.push(...indexFaults(everySkill));
+for (const [name, build] of WHOLE) {
+  const file = path.join(CONTENT_DIR, name);
+  const shown = path.relative(ROOT, file);
+  const fresh = build();
+  if (!fs.existsSync(file)) {
+    faults.push(shown + ' has not been generated yet');
+    continue;
+  }
+  const onDisk = fs.readFileSync(file, 'utf8');
+  if (normalise(onDisk) !== normalise(fresh)) {
+    faults.push(shown + ' is not what the data produces');
+    console.error(unifiedDiff(onDisk, fresh, shown));
+    console.error('');
+  }
+}
+
+// No page may name a file in this repository. stripPaths removes the ones it
+// recognises; this refuses to publish any it did not.
+for (const file of fs.readdirSync(CONTENT_DIR, { recursive: true })) {
+  const full = path.join(CONTENT_DIR, file);
+  if (!file.endsWith('.md') || !fs.statSync(full).isFile()) continue;
+  const hits = (fs.readFileSync(full, 'utf8').match(/[\w./_-]*\/[\w._-]+\.(?:json|mjs)\b/g) || [])
+    .filter(h => !h.startsWith('skills/'));
+  if (hits.length) {
+    faults.push(path.relative(ROOT, full) + ' names a file in the repository: ' + [...new Set(hits)].join(', '));
+  }
+}
+
+// Only meaningful over the whole set, so skip these when one skill was named.
+if (!picked.length) {
+  faults.push(...indexFaults(everySkill));
+  faults.push(...commandFaults());
+}
 
 if (faults.length) {
   console.error('The wiki does not match the mod data:');
@@ -589,4 +870,5 @@ if (faults.length) {
   process.exit(1);
 }
 
-console.log(wanted.length + ' pages match the data, and the front page agrees.');
+console.log(wanted.length + ' skill pages' + (WHOLE.length ? ', ' + WHOLE.length + ' generated reference pages' : '')
+  + ' and the hand-written pages all agree with the data.');

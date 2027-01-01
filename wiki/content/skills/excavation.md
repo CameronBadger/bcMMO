@@ -45,7 +45,7 @@ Digging with a shovel. The whole value of the skill is the treasure table, which
 
 ### Archaeology
 
-The chance that a dug block turns up something from the shared treasure table in data/skills/_treasure.json. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.
+The chance that a dug block turns up something from the shared treasure table. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.
 
 **Unlocks at level 1.**
 

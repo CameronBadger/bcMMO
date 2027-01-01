@@ -13,6 +13,14 @@ see `docs/ISSUES.md`. Only the project's name changed.
 
     content/index.md   The front page. Hand-written prose, but its skill count
                        and its list of skill names are checked; see below.
+    content/commands.md      Hand-written. Checked against docs/COMMANDS.md, so
+                       a command added to the mod reaches the wiki or the build
+                       fails.
+    content/pacing.md        Generated. Cost, rate and hours to level 1000 for
+                       every skill, plus where each rate came from.
+    content/differences.md   Generated from the `origin` each perk and ability
+                       carries. Counts and lists what is new, taken from mcMMO
+                       and changed.
     content/skills/    One page per skill. Generated. Never edit by hand.
     quartz.config.yaml Site settings, palette and fonts.
     styles/custom.scss The "Signpost" skin: plank header, grass rules, panels.
@@ -47,11 +55,18 @@ that caused them**. The publish workflow runs `--check` and refuses a build
 where the committed pages disagree with the committed data, so a balance change
 that skips this fails on push.
 
-`--check` fails for three reasons, each with its own message:
+`--check` fails for five reasons, each with its own message:
 
 - a page is not what the data produces, printed as a diff;
 - a skill has a data file but no page at all;
-- `content/index.md` has the wrong skill count or is missing a skill's link.
+- `content/index.md` has the wrong skill count or is missing a skill's link;
+- `content/commands.md` and `docs/COMMANDS.md` list different commands;
+- any page names a file in this repository.
+
+That last one exists because a balance note once said "the shared treasure
+table in `data/skills/_treasure.json`" and that sentence was live on the public
+site. `stripPaths` removes the paths it recognises; the check refuses to
+publish any it did not.
 
 ## Building the site
 

@@ -26,6 +26,12 @@ is the same number the server runs on.
 ### Crafting
 - [[skills/acrobatics|Acrobatics]] · [[skills/alchemy|Alchemy]] · [[skills/smithing|Smithing]]
 
+## Reference
+
+- [[commands|Commands]] — everything `/skills` can do, and who may do it
+- [[pacing|How long things take]] — what a level costs in hours, skill by skill
+- [[differences|How this differs from mcMMO]] — what is borrowed, changed and new
+
 ## Start here
 
 - **Check your levels:** type `/skills` in chat.
