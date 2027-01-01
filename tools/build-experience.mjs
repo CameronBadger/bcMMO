@@ -2,9 +2,15 @@
 //
 //   node tools/build-experience.mjs
 //
-// Writes docs/EXPERIENCE.md and docs/experience-rates.svg. Both are sources the player wiki is
-// rendered from, in the same way docs/COMMANDS.md is: generated here so no figure in them can
-// drift from the skill files, reworded for players over there.
+// Writes docs/EXPERIENCE.md and wiki/content/experience-rates.svg.
+//
+// The page is a source the wiki is rendered from, the same way docs/COMMANDS.md is: generated
+// here so no figure in it can drift, reworded for players over there. The chart is emitted
+// straight into wiki/content/ rather than docs/, because Quartz copies non-markdown files out
+// of content/ into the built site by itself, so it needs no copy step and cannot be forgotten.
+// It deliberately does NOT go in wiki/static/: the publish workflow copies only
+// wiki/static/tex/*.png across, so anything else under static/ is silently left behind and
+// would 404 on the live site while looking correct in the repository.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,7 +98,9 @@ const svg = dotPlot(rows,
   { x0: 0.005, x1: 3, floor: 0.01, refAt: 1, refLabel: 'the focused rate',
     xtitle: 'Measured rate \u00f7 the rate a focused player is assumed to earn (logarithmic)' });
 
-fs.writeFileSync(path.join(ROOT, 'docs', 'experience-rates.svg'), svg);
+const CHART = path.join(ROOT, 'wiki', 'content', 'experience-rates.svg');
+fs.mkdirSync(path.dirname(CHART), { recursive: true });
+fs.writeFileSync(CHART, svg);
 
 /* ---------- the page ---------- */
 
@@ -155,7 +163,10 @@ A dot on the dashed line is a player earning exactly the design rate. A dot to t
 who did less of that activity than the design assumes; to the right, more. Hollow dots are pinned at
 the left edge and mean "barely touched it" rather than zero.
 
-![Measured rates against the design assumption](experience-rates.svg)
+![Measured rates against the design assumption](../wiki/content/experience-rates.svg)
+
+<!-- The link above is correct from docs/. A wiki page in wiki/content/ references it as a
+     sibling instead: ![...](experience-rates.svg) -->
 
 Most dots sit left of the line, and that is the point rather than a problem: the design rate
 describes somebody whose main activity a skill is, and most recorded play is somebody doing
@@ -208,7 +219,7 @@ md += `
 `;
 
 fs.writeFileSync(path.join(ROOT, 'docs', 'EXPERIENCE.md'), md);
-console.log('wrote docs/EXPERIENCE.md and docs/experience-rates.svg');
+console.log('wrote docs/EXPERIENCE.md and wiki/content/experience-rates.svg');
 console.log('  %d hours across %d records; %d measured, %d assumed; %d off the 400-hour pace',
   Math.round(totalHours), totalRecords, measured.length, assumed.length, off.length);
 console.log('  samples plotted: %s', SAMPLES.map(s => s.label).join(', '));

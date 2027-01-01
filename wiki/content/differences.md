@@ -11,8 +11,8 @@ Every perk and ability records where it came from, so this page is counted from 
 | Where it came from | How many |
 |---|---:|
 | New in bcMMO | 26 |
-| Taken from mcMMO | 17 |
-| Changed from mcMMO | 7 |
+| Taken from mcMMO | 16 |
+| Changed from mcMMO | 8 |
 | **Total** | **50** |
 
 ## Changed from mcMMO
@@ -34,6 +34,10 @@ These exist in mcMMO too, and work differently here. Where the data says what ch
 ### Archaeology
 
 *Excavation.* The chance that a dug block turns up something from the shared treasure table, the same one fishing draws from. A relic is one find in two hundred at every level, which is about five hours of solid digging; what the level buys is how often you find anything at all.
+
+### Critical Strikes
+
+*Axes.* Raised to 45% after play, because a critical is the main thing an axe does and three hits in eight read as too few. Crits feel good even when the damage itself is unnecessary, which is the whole reason this is kept on a post-scarcity server.
 
 ### Disarm
 
@@ -63,7 +67,6 @@ Kept because they already worked. Numbers may still have been retuned; each skil
 | [[skills/fishing\|Fishing]] | Shake |
 | [[skills/fishing\|Fishing]] | Magic Hunter |
 | [[skills/swords\|Swords]] | Serrated Strikes *(ability)* |
-| [[skills/axes\|Axes]] | Critical Strikes |
 | [[skills/axes\|Axes]] | Greater Impact |
 | [[skills/archery\|Archery]] | Arrow Retrieval |
 | [[skills/maces\|Maces]] | Cripple |

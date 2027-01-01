@@ -53,7 +53,10 @@ A dot on the dashed line is a player earning exactly the design rate. A dot to t
 who did less of that activity than the design assumes; to the right, more. Hollow dots are pinned at
 the left edge and mean "barely touched it" rather than zero.
 
-![Measured rates against the design assumption](experience-rates.svg)
+![Measured rates against the design assumption](../wiki/content/experience-rates.svg)
+
+<!-- The link above is correct from docs/. A wiki page in wiki/content/ references it as a
+     sibling instead: ![...](experience-rates.svg) -->
 
 Most dots sit left of the line, and that is the point rather than a problem: the design rate
 describes somebody whose main activity a skill is, and most recorded play is somebody doing
