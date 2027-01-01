@@ -241,92 +241,40 @@ with a clone.
 
 None of these exist yet.
 
-### `.github/workflows/publish-wiki.yml`
+### `.github/workflows/publish-wiki.yml` — written
 
-```yaml
-name: Publish the wiki
+**The workflow is the file, not a copy in this document.** Read
+`.github/workflows/publish-wiki.yml`. An earlier draft of it lived here and in
+`HOSTING.md`, and keeping three copies in step is how a build gets published
+from the wrong one.
 
-on:
-  push:
-    branches: [main]
-    paths:
-      - 'data/skills/**'
-      - 'tools/build-wiki.mjs'
-      - 'wiki/**'
-      - '.github/workflows/publish-wiki.yml'
-  workflow_dispatch:
+What it does, in order: check that the committed pages match the data, generate
+them, clone Quartz at a pinned tag, copy the config, skin, tiles and content
+onto it, build, and upload.
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+Four things about it were settled by testing rather than by reading the docs:
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
+1. **`npm ci` works.** Quartz ships a `package-lock.json` at `v5.6.0`,
+   confirmed against the GitHub API, so the faster and stricter install is
+   safe.
+2. **`npx quartz plugin install` is kept even though it is a no-op here.** Run
+   against this config it prints "No Git or local plugins to install", because
+   every plugin named is already a dependency. It stays so that adding a
+   community plugin later does not silently fail to install.
+3. **The action versions must be one generation.** The first draft paired
+   `upload-pages-artifact@v3` with `deploy-pages@v5`, which is a mismatch.
+   All four are now on their current majors: checkout 7, setup-node 7,
+   upload-pages-artifact 5, deploy-pages 5.
+4. **Quartz's `CNAME` file has to be deleted.** Quartz writes `public/CNAME`
+   from `baseUrl`. With `baseUrl` set for this site it contains
+   `cameronbadger.github.io`, and on a project site served under `/bcMMO` that
+   file is a custom-domain claim that breaks the deployment. The workflow
+   removes it after the build. **If a real custom domain is adopted later,
+   that step is the one to revisit**, not `baseUrl` alone.
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      # Fails the build if the committed pages do not match the mod data,
-      # or if a skill exists with no page. Same code that generates them.
-      - name: The committed pages must match the data
-        run: node tools/build-wiki.mjs --check
-
-      - name: Generate the pages from the data in this commit
-        run: node tools/build-wiki.mjs
-
-      - name: Fetch Quartz
-        run: |
-          git clone --depth 1 --branch ${QUARTZ_REF} \
-            https://github.com/jackyzha0/quartz quartz-build
-        env:
-          QUARTZ_REF: v5.6.0
-
-      - name: Assemble
-        run: |
-          cd quartz-build
-          npm ci || npm install
-          cp ../wiki/quartz.config.yaml .
-          cp ../wiki/styles/custom.scss quartz/styles/custom.scss
-          mkdir -p quartz/static/tex
-          cp ../wiki/static/tex/*.png quartz/static/tex/
-          rm -rf content
-          cp -r ../wiki/content content
-
-      - name: Build
-        run: cd quartz-build && npx quartz build
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: quartz-build/public
-
-  deploy:
-    needs: build
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
-```
-
-Note the pinned Quartz reference. `HOSTING.md` flagged that cloning an
-unpinned main branch lets somebody else's change break a build that worked
-yesterday; `QUARTZ_REF` is the fix, and `v5.6.0` is the version the local
-preview was built and styled against. That tag was confirmed to exist: the
-GitHub API lists `v5.6.0` as the newest of Quartz's published tags and resolves
-the ref. Note that Quartz's own documented workflows track its `v5` branch
-rather than a tag, so pinning here is a deliberate departure — it trades
-automatic upstream fixes for builds that do not change under you.
+Not included, and deliberately: the caching steps Quartz's own recipe uses for
+npm, plugins and social images. With thirteen pages the build is fourteen
+seconds and caching is complexity for no gain. Worth adding if the wiki grows.
 
 ### `.githooks/pre-commit`
 
@@ -407,10 +355,9 @@ Deliberately staged so nothing is public until it has been seen working.
    uncommitted work. Nothing before this.
 2. **Fix the generator** — directory listing, `--check` mode, the `index.md`
    checks. Run it, confirm no drift, confirm a deliberately broken case fails.
-3. **Set `baseUrl`** in `wiki/quartz.config.yaml`. It still reads
-   `localhost:8080`, which feeds the sitemap, the feed and the preview tags, and
-   is emitted into a `CNAME` file. Until a custom domain is decided it should be
-   the default Pages address, `cameronbadger.github.io/bcMMO`.
+3. **Set `baseUrl`** — done. It is `cameronbadger.github.io/bcMMO`. The site
+   was built at that value and browsed at that subpath, with every internal
+   link, the stylesheet, the tiles and a deep skill page answering correctly.
 4. **Commit** the wiki, the generator changes, the hook, `CLAUDE.md` and the
    skill. One commit for the wiki, one for the publishing machinery.
 5. **Push.** The workflow is not yet active because Pages has not been turned
@@ -444,7 +391,8 @@ Deliberately staged so nothing is public until it has been seen working.
 - [x] `--check` exits non-zero after a deliberate one-character edit to a page.
 - [x] `--check` exits non-zero when a skill has no page.
 - [x] Quartz `v5.6.0` is confirmed to exist as a tag.
-- [ ] `baseUrl` is no longer `localhost:8080`.
+- [x] `baseUrl` is `cameronbadger.github.io/bcMMO`, and the site was built and
+      browsed at that subpath before committing.
 - [ ] `git config core.hooksPath .githooks` has been run in this clone.
 - [ ] The workflow has been run by hand once and passed.
 - [ ] `https://cameronbadger.github.io/bcMMO/skills/mining` returns 200.

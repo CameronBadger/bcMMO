@@ -68,6 +68,14 @@ these files:
     rm -rf content && cp -r ../content content
     npx quartz build --serve        # http://localhost:8080
 
+`baseUrl` in `quartz.config.yaml` is the published address,
+`cameronbadger.github.io/bcMMO`, not the preview one. It feeds the canonical
+links, the sitemap and the preview cards; `--serve` ignores it. Internal links
+are emitted relative, so the site works at that subpath unchanged.
+
+Quartz also writes `public/CNAME` from `baseUrl`. On this project site that
+file is wrong and the publish workflow deletes it; see `PUBLISHING.md`.
+
 Node 22.22 is the minimum; the publish workflow uses 24. The version is pinned
 on purpose, so an upstream change cannot break a build that worked yesterday;
 `PUBLISHING.md` explains the trade.

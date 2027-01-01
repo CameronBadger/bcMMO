@@ -1,0 +1,94 @@
+# Publishes wiki/ to GitHub Pages.
+#
+# Quartz is not vendored here: the wiki is a folder that gets copied onto a
+# fresh Quartz clone. So this workflow does the assembly the upstream recipe
+# assumes is already done, and regenerates the skill pages from the mod's own
+# data before building, so the published site cannot be older than the commit.
+name: Publish the wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/skills/**'
+      - 'tools/build-wiki.mjs'
+      - 'wiki/**'
+      - '.github/workflows/publish-wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Fails when the committed pages are not what the data produces, when a
+      # skill has a data file but no page, or when the front page's skill count
+      # or links disagree with data/skills/. Prints a diff of what it objected
+      # to. Same code that writes the pages, so the two cannot disagree.
+      - name: The committed pages must match the mod data
+        run: node tools/build-wiki.mjs --check
+
+      # Belt and braces: the check above has already passed, so this is a
+      # no-op, but it means the site is built from the data in this commit
+      # even if the check is ever relaxed.
+      - name: Generate the pages
+        run: node tools/build-wiki.mjs
+
+      # Pinned on purpose. Cloning the moving branch lets an upstream change
+      # break a build that worked yesterday. Raise this deliberately.
+      - name: Fetch Quartz
+        env:
+          QUARTZ_REF: v5.6.0
+        run: |
+          git clone --depth 1 --branch "$QUARTZ_REF" \
+            https://github.com/jackyzha0/quartz quartz-build
+
+      - name: Assemble the site
+        run: |
+          cd quartz-build
+          npm ci
+          npx quartz plugin install
+          cp ../wiki/quartz.config.yaml .
+          cp ../wiki/styles/custom.scss quartz/styles/custom.scss
+          mkdir -p quartz/static/tex
+          cp ../wiki/static/tex/*.png quartz/static/tex/
+          rm -rf content
+          cp -r ../wiki/content content
+
+      - name: Build
+        run: cd quartz-build && npx quartz build
+
+      # Quartz writes public/CNAME from baseUrl, which here would read
+      # "cameronbadger.github.io". On a project site served under /bcMMO that
+      # file is a custom-domain claim and breaks the deployment. Remove it
+      # unless and until a real custom domain is in use.
+      - name: Drop the CNAME Quartz writes from baseUrl
+        run: rm -f quartz-build/public/CNAME
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: quartz-build/public
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
