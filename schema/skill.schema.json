@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cairn.local/mcmmo-fabric/skill.schema.json",
-  "title": "mcMMO-Fabric skill definition",
+  "$id": "https://badger.dev/bcmmo/skill.schema.json",
+  "title": "bcMMO skill definition",
   "type": "object",
   "required": [
     "schema",
