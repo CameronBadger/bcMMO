@@ -66,6 +66,9 @@ jobs:
           cp ../wiki/styles/custom.scss quartz/styles/custom.scss
           mkdir -p quartz/static/tex
           cp ../wiki/static/tex/*.png quartz/static/tex/
+          # The site icon. Quartz ships its own at this path and builds the
+          # small favicon from it, so overwriting it is how the icon is set.
+          cp ../wiki/static/icon.png quartz/static/icon.png
           rm -rf content
           cp -r ../wiki/content content
 

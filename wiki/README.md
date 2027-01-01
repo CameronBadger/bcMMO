@@ -25,7 +25,14 @@ see `docs/ISSUES.md`. Only the project's name changed.
     quartz.config.yaml Site settings, palette and fonts.
     styles/custom.scss The "Signpost" skin: plank header, grass rules, panels.
     static/tex/        16x16 tiles drawn for this theme. Not game files.
+    static/icon.png    The site icon: the Bolo Bois mascot, drawn at 16x16 and
+                       scaled to 192 so the 48px favicon Quartz derives from it
+                       divides evenly. The publish workflow copies this over
+                       Quartz's own static/icon.png, which is how the icon is
+                       set; there is no configuration for it.
     tools/make_tiles.py  Redraws the tiles from scratch (needs Pillow).
+    tools/make_icon.py   Redraws the icon. `--all` also writes the rejected
+                       backgrounds (grass, oak, pale) for comparison.
     tools/stage_site.py  Rewrites links for a host that serves exact paths only.
                        Needed for the Claude artifact preview. NOT needed for
                        GitHub Pages, which appends .html itself, and the staged
