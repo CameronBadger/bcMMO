@@ -11,24 +11,27 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The three Forging perks, applied the moment a piece leaves the crafting grid.
+ * A crafted piece has actually been taken.
  *
- * <p>This is the output slot of every crafting grid, the small one in the inventory included, so
- * anything a player crafts anywhere passes through here exactly once. The furnace and the anvil
- * have output slots of their own and are untouched by this, which is correct: those are not
- * crafting, and the perks exist to reward crafting in particular.
+ * <p>This used to be where the Forging perks were applied, and that was wrong for shift-clicking:
+ * by the time this runs, a quick-move has already emptied the result stack into the inventory, so
+ * anything written to the stack here is written to a husk. See {@link CraftingMenuMixin}, which is
+ * where the marking moved to.
  *
- * <p>Injected at the head, where the stack handed in is the very stack the player is now holding,
- * so changing its enchantments changes the piece they walked away with. Nothing is cancelled and
- * nothing is replaced; one component on one stack is edited in place.
+ * <p>What is left here is everything that does not need to edit the item: the cue that says
+ * something was forged, and clearing Forging Mastery\'s remembered coin toss so the next craft
+ * rolls again. Neither cares that the stack is spent, which is why they can stay.
+ *
+ * <p>Still the output slot of every crafting grid, the small one in the inventory included, so a
+ * take anywhere passes through here exactly once.
  */
 @Mixin(ResultSlot.class)
 public abstract class ResultSlotMixin {
 
     @Inject(method = "onTake", at = @At("HEAD"))
-    private void bcmmo$crafted(Player player, ItemStack made, CallbackInfo callback) {
+    private void bcmmo$craftTaken(Player player, ItemStack made, CallbackInfo callback) {
         if (player instanceof ServerPlayer crafter) {
-            Injected.crafted(crafter, made);
+            Injected.craftTaken(crafter, made);
         }
     }
 }

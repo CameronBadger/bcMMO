@@ -7,10 +7,14 @@ import dev.badger.bcmmo.feedback.Feedback;
 import dev.badger.bcmmo.player.PlayerSkills;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Smithing's crafting perks: a piece leaves the grid already better than the game allows.
@@ -63,6 +67,15 @@ public final class ForgingPerks {
     private static final List<String> ARMOUR =
             List.of("_helmet", "_chestplate", "_leggings", "_boots");
 
+    /**
+     * The Mastery coin toss already made for a player, against the item it was made for.
+     *
+     * <p>Not saved anywhere and not meant to be: it exists only between a result appearing in a
+     * crafting grid and that result being taken, which is a matter of seconds. Keyed by player id
+     * rather than by player so a disconnect cannot hold a reference to them.
+     */
+    private final Map<UUID, Item> lastRoll = new HashMap<>();
+
     private final SkillRegistry registry;
 
     public ForgingPerks(SkillRegistry registry) {
@@ -93,15 +106,29 @@ public final class ForgingPerks {
         collect(marks, smithing, level, "forging_efficiency", digger);
         collect(marks, smithing, level, "forging_protection", endsWithAny(item, ARMOUR));
 
-        boolean any = !marks.isEmpty();
-        if (any) {
+        if (!marks.isEmpty()) {
             Forged.mark(made, marks);
-            PerkLog.note(crafter, "Forged the " + item + " for "
-                    + String.join(", ", marks) + ", one level each when enchanted");
         }
-        any |= mastery(crafter, smithing, level, made, digger);
+        mastery(crafter, smithing, level, made, digger);
+    }
 
-        if (any) {
+    /**
+     * The result has actually been taken, so say so and let the next craft roll again.
+     *
+     * <p>Split from the marking above because the two have to happen at different moments, and
+     * finding that out cost a real bug. Shift-clicking a crafting result moves the item into the
+     * inventory <em>first</em> and only then tells anybody it was crafted, handing the mod a stack
+     * that has already been emptied - so a mark applied at that point went onto a husk and the
+     * player walked away with an unmarked tool. Everything that edits the item therefore happens
+     * while it is still sitting in the result slot; everything that only announces or resets
+     * happens here, where an emptied stack does not matter.
+     */
+    public void craftTaken(ServerPlayer crafter, ItemStack taken) {
+        Item rolled = lastRoll.remove(crafter.getUUID());
+        if (taken.isEmpty()) {
+            return;
+        }
+        if (Forged.any(taken) || rolled != null) {
             Feedback.forged(crafter);
         }
     }
@@ -151,9 +178,27 @@ public final class ForgingPerks {
         if (perk == null || perk.isLocked(level)) {
             return false;
         }
+        // The roll is remembered until the result is taken, because this runs every time the grid
+        // rebuilds its result and a fresh roll each time would let a player re-roll Silk Touch II
+        // by taking one ingredient out and putting it back. Cleared in craftTaken, so the next
+        // craft is a new toss rather than a repeat of this one.
+        Item kind = made.getItem();
+        Item remembered = lastRoll.get(crafter.getUUID());
+        if (remembered != null && remembered != kind) {
+            lastRoll.remove(crafter.getUUID());
+            remembered = null;
+        }
+        if (Forged.mastered(made)) {
+            return true;
+        }
+        if (remembered != null) {
+            return false;
+        }
+
         double chance = Perks.value(crafter, smithing, "forging_mastery");
         if (Perks.times(chance, false, crafter.getRandom()) <= 0) {
             PerkLog.note(crafter, "Forging Mastery " + PerkLog.chance(chance) + " no");
+            lastRoll.put(crafter.getUUID(), kind);
             return false;
         }
 
@@ -166,6 +211,8 @@ public final class ForgingPerks {
 
         PerkLog.note(crafter, "Forging Mastery " + PerkLog.chance(chance) + " gave "
                 + which + " " + want);
+        Forged.setMastered(made);
+        lastRoll.put(crafter.getUUID(), kind);
         Feedback.mastered(crafter);
         return true;
     }

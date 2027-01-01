@@ -604,3 +604,32 @@ the mob spawner is on a list of block entities only an operator may set data on.
 `/skills set @s fishing 1` then catch fish and watch the readout. Each level now costs 8,000 rather
 than 32,000, so level 1000 is about a hundred hours of fishing rather than four hundred. Shake
 arrives around fifteen hours and Magic Hunter around twenty.
+
+## 8. Shift-click crafting, and the glint (1 January 2027)
+
+**Built and unverified.** The fix moved where a crafted piece is marked, which touches every
+crafting grid in the game, so it is worth a careful look.
+
+1. `/skills set @s smithing 800` - all three Forging perks, no Mastery.
+2. Put the ingredients for a diamond pickaxe in a crafting table and **shift-click the result**.
+   **Expect** the pickaxe in your inventory to carry `Forged: Efficiency +1` and
+   `Forged: Unbreaking +1`, exactly as it would from an ordinary click. This is the reported bug;
+   before the fix a shift-clicked pickaxe came out bare.
+3. **Craft one with an ordinary click too** and confirm it is unchanged. The fix moved the marking,
+   so the path that always worked is the one most at risk of being broken by it.
+4. **The duplicate-lore check.** Put ingredients in the grid and take one out and put it back
+   several times before taking the result. **Expect exactly one line per enchantment.** A list that
+   grows each time means marking is no longer safe to repeat.
+5. **The glint.** A freshly crafted forged piece should **shimmer with no enchantment on it**. That
+   is deliberate - it is how you can tell a forged tool from an ordinary one without hovering.
+6. **The re-roll check**, at `/skills set @s smithing 1000`. Put pickaxe ingredients in the grid and
+   jiggle one in and out ten times, watching the result slot. **Expect the Mastery outcome not to
+   change** - if it had Silk Touch II it keeps it, if it had nothing it stays bare. An outcome that
+   flickers means a player can re-roll it for free.
+7. **Then take it and craft another.** **Expect a fresh coin toss**, not a repeat of the last one.
+
+### What the glint cannot be
+
+The glint colour cannot be changed per item from a server - it is a client shader and texture, and a
+resource pack would change it for every enchanted item in the game. Do not spend time looking for a
+setting.

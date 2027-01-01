@@ -55,6 +55,7 @@ public final class Forged {
 
     private static final String GRANTS = "grants";
     private static final String USED = "used";
+    private static final String MASTERED = "mastered";
 
     private Forged() {
     }
@@ -69,7 +70,19 @@ public final class Forged {
         if (stack.isEmpty() || enchantmentIds.isEmpty()) {
             return;
         }
-        Set<String> wanted = new LinkedHashSet<>(enchantmentIds);
+        // Only what is not already marked. This runs every time a crafting grid rebuilds its
+        // result, which is on every slot change, so marking twice has to be harmless: without
+        // this the lore would gain a duplicate line on every keystroke in the grid.
+        Set<String> already = grants(stack);
+        Set<String> wanted = new LinkedHashSet<>();
+        for (String id : enchantmentIds) {
+            if (!already.contains(id)) {
+                wanted.add(id);
+            }
+        }
+        if (wanted.isEmpty()) {
+            return;
+        }
 
         CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
             CompoundTag mine = root.getCompoundOrEmpty(ROOT);
@@ -82,11 +95,48 @@ public final class Forged {
         });
 
         ItemLore lore = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+        Set<String> lines = new LinkedHashSet<>();
+        for (Component line : lore.lines()) {
+            lines.add(line.getString());
+        }
         for (String id : wanted) {
+            if (lines.contains(promise(id)) || lines.contains(spent(id))) {
+                continue;
+            }
             lore = lore.withLineAdded(
                     Component.literal(promise(id)).withStyle(ChatFormatting.AQUA));
         }
         stack.set(DataComponents.LORE, lore);
+
+        // A forged piece leaves the grid with no enchantment, so without this it looks exactly
+        // like an ordinary one at a glance - the lore is the only difference and a player has to
+        // hover to see it. The glint says "this is not an ordinary pickaxe" across the room.
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+    }
+
+    /**
+     * Whether Forging Mastery has already had its say on this result.
+     *
+     * <p>Needed for the same reason the grants list is checked before adding to it: marking runs
+     * every time a crafting grid rebuilds its result, and Mastery's enchantment must not be
+     * applied twice to the same piece.
+     */
+    public static boolean mastered(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null
+                && data.copyTag().getCompoundOrEmpty(ROOT).getBooleanOr(MASTERED, false);
+    }
+
+    /** Records that Mastery has had its say, whatever it decided. */
+    public static void setMastered(ItemStack stack) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
+            CompoundTag mine = root.getCompoundOrEmpty(ROOT);
+            mine.putBoolean(MASTERED, true);
+            root.put(ROOT, mine);
+        });
     }
 
     /** The enchantments this piece was forged for, by name. Empty for anything not forged. */

@@ -79,6 +79,13 @@ public final class Injected {
         }
     }
 
+    /** A crafted result has been taken out of the grid: announce it, and reset the coin toss. */
+    public static void craftTaken(ServerPlayer crafter, ItemStack taken) {
+        if (forging != null && crafter != null && taken != null) {
+            forging.craftTaken(crafter, taken);
+        }
+    }
+
     /** One bottle a brewing stand has just finished. */
     public static void brewed(ServerPlayer brewer, ItemStack bottle) {
         if (potions != null && brewer != null && bottle != null) {

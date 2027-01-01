@@ -11,6 +11,7 @@
     "BlockDropsMixin",
     "BlockItemMixin",
     "BrewingStandBlockEntityMixin",
+    "CraftingMenuMixin",
     "EnchantmentHelperMixin",
     "EntityMixin",
     "ExperienceOrbMixin",

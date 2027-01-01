@@ -661,3 +661,73 @@ a name the player gave the item is left alone.
 **Forging Mastery is deliberately unchanged** and still enchants on craft. Silk Touch II and
 Fortune V are whole levels past the maximum rather than one step up from whatever a player manages,
 so there is nothing to wait for.
+
+---
+
+## 14. Fixed: shift-clicking a crafted item skipped the forging mark (2027-01-01)
+
+**Reported.** "When crafting, if you hold shift to remove the item from the crafting grid it skips
+being" - the message was cut off, but the diagnosis had already landed on the same thing and the
+owner confirmed it: the item never gets its attributes, because it has moved to the inventory
+before they are applied.
+
+**The cause, read out of the game's own bytecode.** `InventoryMenu.quickMoveStack` does this, in
+this order:
+
+1. `moveItemStackTo(stack, 9, 45, true)` - the crafted item is distributed into the inventory, and
+   the source stack is drained as it goes.
+2. `slot.onQuickCraft(...)`.
+3. `slot.onTake(player, stack)` - with the stack from step 1, now empty or nearly so.
+
+The mod marked the piece in `onTake`, on the assumption that the stack handed over there is the one
+the player walks away with. **That is true of an ordinary click and false of a shift-click.** With a
+click the same object ends up in the player's hand; with a shift-click the object is a spent husk
+and the real items are already elsewhere. `Forged.mark` saw an empty stack, returned immediately,
+and the player got an unmarked tool.
+
+The mixin's own documentation asserted the false premise - "the stack handed in is the very stack
+the player is now holding" - which is the sort of comment that stops anybody looking.
+
+**Why it could not be fixed where it was.** There is no hook that runs once per craft before the
+move, because for a shift-click the move is the first thing that happens. Anything that edits the
+item has to already be on the item.
+
+**The fix.** Marking moved to `CraftingMenu.slotChangedCraftingGrid`, which is where a grid works
+out what its result should be. The small grid in the inventory and the crafting table both call it,
+so one injection covers every crafting grid in the game, and the mark is on the stack before
+anything can move it.
+
+**Two consequences, both handled.**
+
+- **It runs on every change to the grid**, not once per craft, so marking had to become safe to
+  repeat. It now skips an enchantment already granted and skips a lore line already present;
+  without that the lore gained a duplicate line on every keystroke.
+- **Forging Mastery's coin toss is not repeatable**, and rolling it on every grid change would let
+  a player re-roll Silk Touch II by taking an ingredient out and putting it back - the same free
+  re-roll the old anvil code was careful to avoid. The outcome is now remembered against the player
+  until the result is taken: jiggling the grid gets the same answer, and taking the result clears
+  it so the next craft is a fresh toss.
+
+**What stayed behind.** `ResultSlot.onTake` still fires the cue and clears the remembered roll.
+Neither needs to edit the item, which is why they can live with a spent stack.
+
+### Forged pieces now look different, and what that could not be
+
+The owner asked whether a forged piece could be given a different appearance, and specifically
+whether the enchantment glint could be a different colour.
+
+**The glint colour cannot be changed, and not for want of trying.** It is not an item property at
+all: it is a client-side shader, `glint.fsh` and `glint.vsh`, over a client-side texture,
+`enchanted_glint_item.png`, with the variant chosen by a client render enum. A resource pack can
+recolour it, but it would recolour it for every enchanted item in the game, and this is a
+server-side mod that must work with a vanilla client.
+
+**What can be done from the server, and now is.** A forged piece leaves the grid with no
+enchantment, so until now it looked exactly like an ordinary one and a player had to hover to see
+the lore. It now carries a forced glint, so it shimmers across the room before it has been enchanted
+at all. That is a plain item property which a vanilla client renders unaided.
+
+**One more option, not taken.** An item's rarity is also a plain property, and it decides the colour
+of the item's name in the tooltip: setting it would turn a forged pickaxe's name aqua or light
+purple. It is a one-line change and is left undone because it is a matter of taste rather than
+correctness, and a purple iron pickaxe may not be wanted.
