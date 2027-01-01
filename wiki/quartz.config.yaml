@@ -7,7 +7,7 @@ configuration:
   prefetch: viewport
   analytics: null
   locale: en-US
-  baseUrl: cameronbadger.github.io/bcMMO
+  baseUrl: bcmmo.minecraft.bolo-bois.com
   ignorePatterns:
     - private
     - templates

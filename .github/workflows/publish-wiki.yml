@@ -72,12 +72,21 @@ jobs:
       - name: Build
         run: cd quartz-build && npx quartz build
 
-      # Quartz writes public/CNAME from baseUrl, which here would read
-      # "cameronbadger.github.io". On a project site served under /bcMMO that
-      # file is a custom-domain claim and breaks the deployment. Remove it
-      # unless and until a real custom domain is in use.
-      - name: Drop the CNAME Quartz writes from baseUrl
-        run: rm -f quartz-build/public/CNAME
+      # Quartz writes public/CNAME from baseUrl. The site is served at the
+      # custom domain bcmmo.minecraft.bolo-bois.com, so that file is exactly
+      # what Pages needs and is kept. Fail loudly if it ever says something
+      # else: a wrong CNAME silently unsets the custom domain on deploy, and
+      # the site then answers only at the github.io address.
+      - name: The CNAME must match the custom domain
+        env:
+          EXPECTED: bcmmo.minecraft.bolo-bois.com
+        run: |
+          actual=$(cat quartz-build/public/CNAME 2>/dev/null || echo MISSING)
+          echo "CNAME: $actual"
+          if [ "$actual" != "$EXPECTED" ]; then
+            echo "Expected $EXPECTED. Check baseUrl in wiki/quartz.config.yaml." >&2
+            exit 1
+          fi
 
       - uses: actions/upload-pages-artifact@v5
         with:

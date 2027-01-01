@@ -265,12 +265,15 @@ Four things about it were settled by testing rather than by reading the docs:
    `upload-pages-artifact@v3` with `deploy-pages@v5`, which is a mismatch.
    All four are now on their current majors: checkout 7, setup-node 7,
    upload-pages-artifact 5, deploy-pages 5.
-4. **Quartz's `CNAME` file has to be deleted.** Quartz writes `public/CNAME`
-   from `baseUrl`. With `baseUrl` set for this site it contains
-   `cameronbadger.github.io`, and on a project site served under `/bcMMO` that
-   file is a custom-domain claim that breaks the deployment. The workflow
-   removes it after the build. **If a real custom domain is adopted later,
-   that step is the one to revisit**, not `baseUrl` alone.
+4. **Quartz's `CNAME` file is load-bearing.** Quartz writes `public/CNAME`
+   from `baseUrl`. The site is served at the custom domain
+   `bcmmo.minecraft.bolo-bois.com`, so that file is exactly what Pages needs
+   and it is kept. The workflow instead **fails the build if the CNAME is not
+   that name**, because a wrong one silently unsets the custom domain on
+   deploy and the site then answers only at the github.io address. This
+   reversed an earlier decision: before the custom domain existed the same
+   file was a false claim and was deleted. **`baseUrl` now decides the domain
+   the site answers on**, which is more power than that setting usually has.
 
 Not included, and deliberately: the caching steps Quartz's own recipe uses for
 npm, plugins and social images. With thirteen pages the build is fourteen
@@ -355,9 +358,11 @@ Deliberately staged so nothing is public until it has been seen working.
    uncommitted work. Nothing before this.
 2. **Fix the generator** — directory listing, `--check` mode, the `index.md`
    checks. Run it, confirm no drift, confirm a deliberately broken case fails.
-3. **Set `baseUrl`** — done. It is `cameronbadger.github.io/bcMMO`. The site
-   was built at that value and browsed at that subpath, with every internal
-   link, the stylesheet, the tiles and a deep skill page answering correctly.
+3. **Set `baseUrl`** — done, and then corrected. It is now
+   `bcmmo.minecraft.bolo-bois.com`, the custom domain chosen when Pages was
+   switched on. It was briefly `cameronbadger.github.io/bcMMO`, which made
+   every canonical link and every sitemap entry point at an address that
+   redirects away.
 4. **Commit** the wiki, the generator changes, the hook, `CLAUDE.md` and the
    skill. One commit for the wiki, one for the publishing machinery.
 5. **Push.** The workflow is not yet active because Pages has not been turned
@@ -366,15 +371,15 @@ Deliberately staged so nothing is public until it has been seen working.
    is a settings change on a public repository and is the user's to make.
 7. **Run the workflow by hand** (`workflow_dispatch`) and watch it pass.
 8. **Check the live default address**, specifically a page one level deep:
-   `https://cameronbadger.github.io/bcMMO/skills/mining` must return 200, and
-   the sidebar and search must work from it.
+   `https://bcmmo.minecraft.bolo-bois.com/skills/mining` must return 200,
+   and the sidebar and search must work from it.
 9. **Only then** decide the custom domain. That is a separate step and needs a
    DNS record at Porkbun plus a `baseUrl` change and a rebuild.
 
 ## Part 5 — What needs a decision
 
-- **The address.** Default `cameronbadger.github.io/bcMMO`, or
-  `wiki.bolo-bois.com` pointed at GitHub. The default costs nothing and works
+- **The address.** Settled: `bcmmo.minecraft.bolo-bois.com`, chosen when
+  Pages was switched on. The github.io default would also have worked
   immediately; the custom name is one DNS record and a rebuild, and can be done
   later without redoing anything.
 - **Who regenerates.** Whether the mod session regenerates and commits the
@@ -391,12 +396,12 @@ Deliberately staged so nothing is public until it has been seen working.
 - [x] `--check` exits non-zero after a deliberate one-character edit to a page.
 - [x] `--check` exits non-zero when a skill has no page.
 - [x] Quartz `v5.6.0` is confirmed to exist as a tag.
-- [x] `baseUrl` is `cameronbadger.github.io/bcMMO`, and the site was built and
-      browsed at that subpath before committing.
+- [x] `baseUrl` is `bcmmo.minecraft.bolo-bois.com`, matching the custom domain.
 - [ ] `git config core.hooksPath .githooks` has been run in this clone.
       The hook itself is still only a draft in this document.
 - [x] The workflow has run on a real push. Every build step passed on GitHub's
       own runners: the drift check, `npm ci`, `quartz plugin install`, the
       pinned clone, the assembly, the build, the CNAME removal and the upload.
-- [ ] `https://cameronbadger.github.io/bcMMO/skills/mining` returns 200.
+- [x] `https://bcmmo.minecraft.bolo-bois.com/skills/mining` returns 200, with a
+      Let's Encrypt certificate issued 2027-01-01.
 - [ ] The sidebar and the search both work from that page.

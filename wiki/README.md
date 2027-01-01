@@ -69,12 +69,15 @@ these files:
     npx quartz build --serve        # http://localhost:8080
 
 `baseUrl` in `quartz.config.yaml` is the published address,
-`cameronbadger.github.io/bcMMO`, not the preview one. It feeds the canonical
-links, the sitemap and the preview cards; `--serve` ignores it. Internal links
-are emitted relative, so the site works at that subpath unchanged.
+`bcmmo.minecraft.bolo-bois.com`, not the preview one. It feeds the canonical links,
+the sitemap and the preview cards; `--serve` ignores it. Internal links are
+emitted relative, so the site works at a subpath too if it ever moves to one.
 
-Quartz also writes `public/CNAME` from `baseUrl`. On this project site that
-file is wrong and the publish workflow deletes it; see `PUBLISHING.md`.
+Quartz also writes `public/CNAME` from `baseUrl`, and on this site that is
+exactly the file GitHub Pages needs to keep the custom domain. **Changing
+`baseUrl` therefore changes the domain the site answers on.** The publish
+workflow fails the build if the emitted CNAME is not the expected name,
+because a wrong one silently unsets the domain on deploy.
 
 Node 22.22 is the minimum; the publish workflow uses 24. The version is pinned
 on purpose, so an upstream change cannot break a build that worked yesterday;
