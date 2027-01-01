@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 398" width="100%" role="img" aria-label="Measured rate ÷ the rate a focused player is assumed to earn (logarithmic)"><style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 398" width="100%" role="img" aria-label="Measured rate ÷ the rate a focused player is assumed to earn (logarithmic)"><rect x="0" y="0" width="760" height="398" rx="6" fill="#ffffff" stroke="#e5e7eb"/><style>
     .grid{stroke:#d7dbe0;stroke-width:.6}
     .ref{stroke:#6b7280;stroke-width:1.1;stroke-dasharray:4 3}
     .tick{fill:#6b7280;font:11px system-ui,sans-serif}

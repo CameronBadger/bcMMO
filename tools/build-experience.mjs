@@ -54,6 +54,12 @@ function dotPlot(rows, value, { x0, x1, refAt, refLabel, xtitle, floor }) {
   const lo = Math.log10(x0), hi = Math.log10(x1);
   const lx = v => m.l + (Math.log10(Math.max(v, x0)) - lo) / (hi - lo) * pw;
   let g = '';
+  // The chart carries its own background, and that is not decoration. Every ink in it is a dark
+  // grey chosen for paper, and an SVG with no background of its own is transparent - so on a dark
+  // page it renders grey on near-black and vanishes. A page can put a card behind the image and
+  // the wiki does, but page styling cannot reach inside an <img>, so a chart that depends on its
+  // host to be legible is a chart that breaks the first time it is embedded somewhere else.
+  g += `<rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="#ffffff" stroke="#e5e7eb"/>`;
   g += `<style>
     .grid{stroke:#d7dbe0;stroke-width:.6}
     .ref{stroke:#6b7280;stroke-width:1.1;stroke-dasharray:4 3}
